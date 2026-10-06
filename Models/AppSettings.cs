@@ -79,6 +79,11 @@ namespace ModernKey.Models
         // OSD hiển thị trạng thái VI/EN
         public bool EnableStatusOsd { get; set; } = true;
 
+        // Cấu hình OSD Âm lượng (Style: "Vertical" dọc nhỏ hoặc "Horizontal" ngang to, Scale: 0.6 - 1.5, Opacity: 0.3 - 1.0)
+        public string VolumeOsdStyle { get; set; } = "Vertical";
+        public double VolumeOsdScale { get; set; } = 1.0;
+        public double VolumeOsdOpacity { get; set; } = 0.95;
+
         // Quản lý Clipboard (Lịch sử, phím tắt, lọc trùng, tự ẩn)
         public bool EnableClipboardHistory { get; set; } = true;
         public bool ClipboardAutoHide { get; set; } = true;

@@ -16,12 +16,14 @@ namespace ModernKey
     {
         private readonly ComfortShortcutManager _manager = ComfortShortcutManager.Instance;
         private ComfortShortcutItem _selectedItem;
+        private AppSettings _settings;
         private bool _isUpdatingUi = false;
         private readonly Dictionary<string, Button> _keyButtons = new Dictionary<string, Button>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, string> _originalKeyLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        public ComfortShortcutsWindow()
+        public ComfortShortcutsWindow(AppSettings settings = null)
         {
+            _settings = settings ?? App.CurrentSettings ?? Config.SettingsManager.LoadSettings();
             InitializeComponent();
             PopulateProfilesCombo();
             InitActionTypeCombo();
@@ -844,6 +846,29 @@ namespace ModernKey
             SldAudioStepSize.Value = item.AudioStepSize > 0 ? item.AudioStepSize : 5;
             TxtAudioStepVal.Text = (int)SldAudioStepSize.Value + "%";
 
+            // Đồng bộ cấu hình OSD Volume
+            string currentOsdStyle = _settings?.VolumeOsdStyle ?? "Vertical";
+            foreach (ComboBoxItem cbi in CmbVolumeOsdStyle.Items)
+            {
+                if (string.Equals(cbi.Tag?.ToString(), currentOsdStyle, StringComparison.OrdinalIgnoreCase))
+                {
+                    CmbVolumeOsdStyle.SelectedItem = cbi;
+                    break;
+                }
+            }
+            if (CmbVolumeOsdStyle.SelectedItem == null && CmbVolumeOsdStyle.Items.Count > 0)
+            {
+                CmbVolumeOsdStyle.SelectedIndex = 0;
+            }
+
+            double scaleVal = Math.Round((_settings?.VolumeOsdScale ?? 1.0) * 100);
+            SldVolumeOsdScale.Value = Math.Max(60, Math.Min(150, scaleVal));
+            TxtVolumeOsdScaleVal.Text = (int)SldVolumeOsdScale.Value + "%";
+
+            double opacityVal = Math.Round((_settings?.VolumeOsdOpacity ?? 0.95) * 100);
+            SldVolumeOsdOpacity.Value = Math.Max(30, Math.Min(100, opacityVal));
+            TxtVolumeOsdOpacityVal.Text = (int)SldVolumeOsdOpacity.Value + "%";
+
             // 5. Replace key
             bool foundReplaceKey = false;
             foreach (ComboBoxItem cbi in CmbReplaceWithKey.Items)
@@ -1488,6 +1513,40 @@ namespace ModernKey
             _selectedItem.AudioStepSize = step;
             TxtAudioStepVal.Text = step + "%";
             _selectedItem.LastChanged = DateTime.Now;
+        }
+
+        private void CmbVolumeOsdStyle_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isUpdatingUi || _settings == null) return;
+            if (CmbVolumeOsdStyle.SelectedItem is ComboBoxItem cbi && cbi.Tag is string style)
+            {
+                _settings.VolumeOsdStyle = style;
+                Config.SettingsManager.SaveSettings(_settings);
+            }
+        }
+
+        private void SldVolumeOsdScale_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isUpdatingUi || _settings == null) return;
+            int scalePct = (int)SldVolumeOsdScale.Value;
+            if (TxtVolumeOsdScaleVal != null) TxtVolumeOsdScaleVal.Text = scalePct + "%";
+            _settings.VolumeOsdScale = scalePct / 100.0;
+            Config.SettingsManager.SaveSettings(_settings);
+        }
+
+        private void SldVolumeOsdOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (_isUpdatingUi || _settings == null) return;
+            int opPct = (int)SldVolumeOsdOpacity.Value;
+            if (TxtVolumeOsdOpacityVal != null) TxtVolumeOsdOpacityVal.Text = opPct + "%";
+            _settings.VolumeOsdOpacity = opPct / 100.0;
+            Config.SettingsManager.SaveSettings(_settings);
+        }
+
+        private void BtnPreviewVolumeOsd_Click(object sender, RoutedEventArgs e)
+        {
+            // Hiển thị OSD Volume thử nghiệm với mức 65% trên màn hình
+            VolumeOsdWindow.Instance?.ShowVolume(0.65f, false);
         }
 
         #endregion

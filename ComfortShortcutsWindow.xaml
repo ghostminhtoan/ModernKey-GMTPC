@@ -463,6 +463,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <TextBlock Grid.Row="0" Text="Action type : Audio control" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" Margin="0,0,0,8" />
@@ -477,7 +478,7 @@
                                     <ListBoxItem Content="🎙 Change the default recording device" Tag="Change the default recording device" />
                                 </ListBox>
 
-                                <Grid x:Name="PanelAudioStepSize" Grid.Row="3">
+                                <Grid x:Name="PanelAudioStepSize" Grid.Row="3" Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
@@ -487,6 +488,55 @@
                                     <Slider x:Name="SldAudioStepSize" Grid.Column="1" Minimum="1" Maximum="50" Value="5" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="SldAudioStepSize_ValueChanged" />
                                     <TextBlock x:Name="TxtAudioStepVal" Grid.Column="2" Text="5%" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource CyberNeonCyan}" Margin="10,0,0,0" />
                                 </Grid>
+
+                                <!-- Cấu hình OSD Volume: Style (Dọc nhỏ / Ngang to), Size, Opacity & Preview -->
+                                <Border Grid.Row="4" Background="#141822" BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1" CornerRadius="4" Padding="12,10" Margin="0,5,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="CẤU HÌNH HIỂN THỊ OSD ÂM LƯỢNG" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" FontSize="12" Margin="0,0,0,10" />
+
+                                        <!-- Kiểu dáng OSD -->
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Kiểu dáng:" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{StaticResource CyberTextSecondary}" />
+                                            <ComboBox x:Name="CmbVolumeOsdStyle" Grid.Column="1" Height="26" FontFamily="Consolas" FontSize="11"
+                                                      Background="{StaticResource CyberInput}" Foreground="{StaticResource CyberTextPrimary}" BorderBrush="{StaticResource CyberBorderDim}"
+                                                      SelectionChanged="CmbVolumeOsdStyle_SelectionChanged">
+                                                <ComboBoxItem Content="📱 Dọc nhỏ (Cạnh phải - Tối ưu xem video)" Tag="Vertical" />
+                                                <ComboBoxItem Content="💻 Ngang to (Đáy màn hình - Cổ điển)" Tag="Horizontal" />
+                                            </ComboBox>
+                                        </Grid>
+
+                                        <!-- Kích thước (Size / Scale) -->
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="50" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Kích thước:" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{StaticResource CyberTextSecondary}" />
+                                            <Slider x:Name="SldVolumeOsdScale" Grid.Column="1" Minimum="60" Maximum="150" Value="100" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="SldVolumeOsdScale_ValueChanged" />
+                                            <TextBlock x:Name="TxtVolumeOsdScaleVal" Grid.Column="2" Text="100%" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource CyberNeonCyan}" Margin="8,0,0,0" TextAlignment="Right" />
+                                        </Grid>
+
+                                        <!-- Độ trong suốt (Opacity) -->
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="50" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Độ mờ đục:" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{StaticResource CyberTextSecondary}" />
+                                            <Slider x:Name="SldVolumeOsdOpacity" Grid.Column="1" Minimum="30" Maximum="100" Value="95" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="SldVolumeOsdOpacity_ValueChanged" />
+                                            <TextBlock x:Name="TxtVolumeOsdOpacityVal" Grid.Column="2" Text="95%" VerticalAlignment="Center" FontFamily="Consolas" FontWeight="Bold" Foreground="{StaticResource CyberNeonCyan}" Margin="8,0,0,0" TextAlignment="Right" />
+                                        </Grid>
+
+                                        <!-- Nút bấm xem thử OSD -->
+                                        <Button x:Name="BtnPreviewVolumeOsd" Content="👁 Xem thử giao diện OSD Volume" Height="26" FontFamily="Consolas" FontSize="11" Click="BtnPreviewVolumeOsd_Click" ToolTip="Kích hoạt hiển thị OSD ngay trên màn hình theo cấu hình đang chọn" />
+                                    </StackPanel>
+                                </Border>
                             </Grid>
 
                             <!-- ACTION TYPE: BLOCK KEY OR SHORTCUT (Chuẩn Comfort Keys Pro) -->

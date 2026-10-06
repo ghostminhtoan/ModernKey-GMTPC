@@ -26,12 +26,14 @@ namespace ModernKey
         private readonly List<Border> _barElements = new List<Border>(25);
         private readonly DispatcherTimer _hideTimer;
         private Storyboard _fadeStoryboard;
+        private DoubleAnimation _fadeAnim;
 
         // Frozen Brushes tối ưu hiệu năng bộ nhớ và render
         private static readonly SolidColorBrush _brushWhite;
         private static readonly SolidColorBrush _brushMuteRed;
         private static readonly SolidColorBrush _brushMutedBar;
         private static readonly SolidColorBrush _brushInactiveBar;
+        private static readonly SolidColorBrush _brushCyanAccent;
 
         static VolumeOsdWindow()
         {
@@ -45,6 +47,9 @@ namespace ModernKey
 
             _brushInactiveBar = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DDDDDD"));
             _brushInactiveBar.Freeze();
+
+            _brushCyanAccent = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#00F0FF"));
+            _brushCyanAccent.Freeze();
         }
 
         public static VolumeOsdWindow Instance { get; private set; }
@@ -54,7 +59,7 @@ namespace ModernKey
             InitializeComponent();
             Instance = this;
             Loaded += VolumeOsdWindow_Loaded;
-            InitializeVolumeBars();
+            InitializeHorizontalVolumeBars();
 
             _hideTimer = new DispatcherTimer(DispatcherPriority.Normal)
             {
@@ -72,7 +77,7 @@ namespace ModernKey
             SetWindowLong(helper.Handle, GWL_EXSTYLE, exStyle | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT);
         }
 
-        private void InitializeVolumeBars()
+        private void InitializeHorizontalVolumeBars()
         {
             VolumeBarsContainer.Children.Clear();
             _barElements.Clear();
@@ -96,17 +101,17 @@ namespace ModernKey
 
         private void InitFadeStoryboard()
         {
-            var anim = new DoubleAnimation
+            _fadeAnim = new DoubleAnimation
             {
-                From = 0.96,
+                From = 0.95,
                 To = 0.0,
                 Duration = TimeSpan.FromSeconds(0.25)
             };
 
             _fadeStoryboard = new Storyboard();
-            _fadeStoryboard.Children.Add(anim);
-            Storyboard.SetTarget(anim, RootBorder);
-            Storyboard.SetTargetProperty(anim, new PropertyPath(UIElement.OpacityProperty));
+            _fadeStoryboard.Children.Add(_fadeAnim);
+            Storyboard.SetTarget(_fadeAnim, RootContainer);
+            Storyboard.SetTargetProperty(_fadeAnim, new PropertyPath(UIElement.OpacityProperty));
             _fadeStoryboard.Completed += (s, ev) => Hide();
         }
 
@@ -125,40 +130,103 @@ namespace ModernKey
                 return;
             }
 
-            int activeCount = (int)Math.Round(Math.Max(0.0f, Math.Min(1.0f, volume)) * 25.0f);
+            var settings = App.CurrentSettings;
+            bool isVertical = string.Equals(settings?.VolumeOsdStyle, "Horizontal", StringComparison.OrdinalIgnoreCase) == false;
+            double scale = settings != null ? Math.Max(0.5, Math.Min(2.0, settings.VolumeOsdScale)) : 1.0;
+            double maxOpacity = settings != null ? Math.Max(0.2, Math.Min(1.0, settings.VolumeOsdOpacity)) : 0.95;
 
-            if (isMuted)
-            {
-                MuteSlash.Visibility = Visibility.Visible;
-                VolumeTriangle.Stroke = _brushMuteRed;
-            }
-            else
-            {
-                MuteSlash.Visibility = Visibility.Collapsed;
-                VolumeTriangle.Stroke = _brushWhite;
-            }
+            // Áp dụng scale
+            RootScaleTransform.ScaleX = scale;
+            RootScaleTransform.ScaleY = scale;
 
-            for (int i = 0; i < 25; i++)
+            float clampedVol = Math.Max(0.0f, Math.Min(1.0f, volume));
+
+            if (isVertical)
             {
-                var bar = _barElements[i];
-                if (i < activeCount)
+                // Chế độ 1: Dọc nhỏ (Slim Vertical Pill)
+                VerticalBorder.Visibility = Visibility.Visible;
+                HorizontalBorder.Visibility = Visibility.Collapsed;
+
+                // Chiều cao thanh rãnh là 120px
+                const double maxTrackHeight = 120.0;
+                double fillHeight = clampedVol * maxTrackHeight;
+                VerticalFillBar.Height = fillHeight;
+
+                if (isMuted)
                 {
-                    bar.Height = 26;
-                    bar.Background = isMuted ? _brushMutedBar : _brushWhite;
+                    VerticalSpeakerBody.Fill = _brushMuteRed;
+                    VerticalSoundWave.Visibility = Visibility.Collapsed;
+                    VerticalMuteSlash.Visibility = Visibility.Visible;
+                    VerticalFillBar.Background = _brushMutedBar;
+                    TxtVerticalPercent.Text = "MUTE";
+                    TxtVerticalPercent.Foreground = _brushMuteRed;
                 }
                 else
                 {
-                    bar.Height = 4.5;
-                    bar.Background = _brushInactiveBar;
+                    VerticalSpeakerBody.Fill = _brushWhite;
+                    VerticalSoundWave.Visibility = (clampedVol > 0.05f) ? Visibility.Visible : Visibility.Collapsed;
+                    VerticalMuteSlash.Visibility = Visibility.Collapsed;
+                    VerticalFillBar.Background = _brushCyanAccent;
+                    int pct = (int)Math.Round(clampedVol * 100.0f);
+                    TxtVerticalPercent.Text = pct + "%";
+                    TxtVerticalPercent.Foreground = _brushWhite;
+                }
+            }
+            else
+            {
+                // Chế độ 2: Ngang to (Horizontal Classic)
+                VerticalBorder.Visibility = Visibility.Collapsed;
+                HorizontalBorder.Visibility = Visibility.Visible;
+
+                int activeCount = (int)Math.Round(clampedVol * 25.0f);
+
+                if (isMuted)
+                {
+                    MuteSlash.Visibility = Visibility.Visible;
+                    VolumeTriangle.Stroke = _brushMuteRed;
+                }
+                else
+                {
+                    MuteSlash.Visibility = Visibility.Collapsed;
+                    VolumeTriangle.Stroke = _brushWhite;
+                }
+
+                for (int i = 0; i < 25; i++)
+                {
+                    var bar = _barElements[i];
+                    if (i < activeCount)
+                    {
+                        bar.Height = 26;
+                        bar.Background = isMuted ? _brushMutedBar : _brushWhite;
+                    }
+                    else
+                    {
+                        bar.Height = 4.5;
+                        bar.Background = _brushInactiveBar;
+                    }
                 }
             }
 
+            // Đo đạc layout và định vị tọa độ
+            UpdateLayout();
             var workArea = SystemParameters.WorkArea;
-            Left = workArea.Left + (workArea.Width - Width) / 2;
-            Top = workArea.Bottom - Height - 14;
+            double actualW = ActualWidth;
+            double actualH = ActualHeight;
+
+            if (isVertical)
+            {
+                Left = workArea.Right - actualW - 20;
+                Top = workArea.Top + (workArea.Height - actualH) / 2;
+            }
+            else
+            {
+                Left = workArea.Left + (workArea.Width - actualW) / 2;
+                Top = workArea.Bottom - actualH - 14;
+            }
 
             _fadeStoryboard.Stop();
-            RootBorder.Opacity = 0.96;
+            _fadeAnim.From = maxOpacity;
+            RootContainer.Opacity = maxOpacity;
             Show();
             Topmost = true;
 

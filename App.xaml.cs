@@ -36,6 +36,7 @@ namespace ModernKey
 
         public ClipboardHistoryManager ClipboardHistory => _clipboardHistory;
 
+        public static AppSettings CurrentSettings => ((App)Current)?._settings;
         public static SystemTrayManager CurrentTrayManager => ((App)Current)?._trayManager;
 
 
@@ -603,7 +604,7 @@ namespace ModernKey
             {
                 if (_comfortShortcutsWindow == null || !_comfortShortcutsWindow.IsLoaded)
                 {
-                    _comfortShortcutsWindow = new ComfortShortcutsWindow();
+                    _comfortShortcutsWindow = new ComfortShortcutsWindow(_settings);
                 }
                 _comfortShortcutsWindow.Show();
                 if (_comfortShortcutsWindow.WindowState == WindowState.Minimized)
@@ -615,7 +616,7 @@ namespace ModernKey
             catch (Exception ex)
             {
                 Debug.WriteLine("ShowComfortShortcutsWindow error: " + ex.Message);
-                _comfortShortcutsWindow = new ComfortShortcutsWindow();
+                _comfortShortcutsWindow = new ComfortShortcutsWindow(_settings);
                 _comfortShortcutsWindow.Show();
                 _comfortShortcutsWindow.Activate();
             }

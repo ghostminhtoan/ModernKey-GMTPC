@@ -558,6 +558,17 @@ namespace ModernKey.Config
                         case "EnableStatusOsd":
                             if (bool.TryParse(val, out var eso)) settings.EnableStatusOsd = eso;
                             break;
+                        case "VolumeOsdStyle":
+                            settings.VolumeOsdStyle = string.IsNullOrEmpty(val) ? "Vertical" : val;
+                            break;
+                        case "VolumeOsdScale":
+                            if (double.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var vos))
+                                settings.VolumeOsdScale = Math.Max(0.5, Math.Min(2.0, vos));
+                            break;
+                        case "VolumeOsdOpacity":
+                            if (double.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var voo))
+                                settings.VolumeOsdOpacity = Math.Max(0.2, Math.Min(1.0, voo));
+                            break;
                         case "SmartCodePassthrough":
                             if (bool.TryParse(val, out var scp)) settings.SmartCodePassthrough = scp;
                             break;
@@ -735,6 +746,9 @@ namespace ModernKey.Config
                 sb.AppendLine("AutoExcludeEnabled=" + settings.AutoExcludeEnabled);
                 sb.AppendLine("ExcludedApps=" + (settings.ExcludedApps != null ? string.Join(";", settings.ExcludedApps) : ""));
                 sb.AppendLine("EnableStatusOsd=" + settings.EnableStatusOsd);
+                sb.AppendLine("VolumeOsdStyle=" + (settings.VolumeOsdStyle ?? "Vertical"));
+                sb.AppendLine("VolumeOsdScale=" + settings.VolumeOsdScale.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                sb.AppendLine("VolumeOsdOpacity=" + settings.VolumeOsdOpacity.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 sb.AppendLine("EnableClipboardHistory=" + settings.EnableClipboardHistory);
                 sb.AppendLine("ClipboardAutoHide=" + settings.ClipboardAutoHide);
                 sb.AppendLine("ClipboardAlwaysOnTop=" + settings.ClipboardAlwaysOnTop);
