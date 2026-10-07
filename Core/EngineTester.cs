@@ -1981,6 +1981,23 @@ clóe // close # có khoảng trắng và comment inline
                     sb.AppendLine($"  FAIL UpperCaseFirstChar test exception: {ex.Message}\n{ex.StackTrace}");
                 }
 
+            // Test Chizuru & phím z không bị nuốt dấu, không bị đúp chữ đầu khi gõ Space
+            {
+                var chizuruSettings = new AppSettings { IsVietnamese = true, CurrentInputMethod = InputMethod.Telex, CheckSpelling = true, RestoreIfWrongSpelling = true };
+                var chizuruEngine = new VietnameseEngine(chizuruSettings, new MacroManager());
+                string resWord = SimulateTypingSentence(chizuruEngine, "chizuru");
+                string resSpace = SimulateTypingSentence(chizuruEngine, "chizuru ");
+                if (resWord == "chizuru" && resSpace == "chizuru ")
+                {
+                    sb.AppendLine("  PASS: Telex go 'chizuru' khong bi bien thanh chiiuu va khong bi dup chu dau 'cchizuru' khi Space!");
+                }
+                else
+                {
+                    allPassed = false;
+                    sb.AppendLine($"  FAIL chizuru test: resWord='{resWord}', resSpace='{resSpace}'");
+                }
+            }
+
             Test5Paragraphs(sb, ref allPassed);
 
             sb.AppendLine(allPassed ? "=== TAT CA CAC TEST DEU PASS 100% ===" : "=== CO TEST THAT BAI ===");

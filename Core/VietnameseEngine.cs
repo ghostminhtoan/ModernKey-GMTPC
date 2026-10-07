@@ -558,8 +558,9 @@ namespace ModernKey.Core
                         OpenKeySpelling.HasToneMarkOnVowel(displayWord) &&
                         !OpenKeySpelling.IsValidWord(displayWord, forceCheckVowel: true, _settings))
                     {
-                        backspaceCount = displayWord.Length;
-                        newString = rawWord;
+                        string convertedDisplay = CharsetConverter.FromUnicode(displayWord, _settings.CurrentCharset) ?? displayWord;
+                        backspaceCount = convertedDisplay.Length;
+                        newString = CharsetConverter.FromUnicode(rawWord, _settings.CurrentCharset) ?? rawWord;
                         trailingVkCode = isSpace ? 0x20 : (isReturn ? 0x0D : 0);
                         Reset();
                         return true;
@@ -707,8 +708,9 @@ namespace ModernKey.Core
                         OpenKeySpelling.HasToneMarkOnVowel(displayWord) &&
                         !OpenKeySpelling.IsValidWord(displayWord, forceCheckVowel: true, _settings))
                     {
-                        backspaceCount = displayWord.Length;
-                        newString = rawWord + (ch != '\0' ? ch.ToString() : "");
+                        string convertedDisplay = CharsetConverter.FromUnicode(displayWord, _settings.CurrentCharset) ?? displayWord;
+                        backspaceCount = convertedDisplay.Length;
+                        newString = (CharsetConverter.FromUnicode(rawWord, _settings.CurrentCharset) ?? rawWord) + (ch != '\0' ? ch.ToString() : "");
                         trailingVkCode = 0;
                         Reset();
                         return true;
@@ -1151,6 +1153,23 @@ namespace ModernKey.Core
                 backspaceCount = Math.Min(prevDisplayWord.Length, 15);
                 newString = CharsetConverter.FromUnicode(actualDisplayWord, _settings.CurrentCharset);
                 return true;
+            }
+
+            // 3.5. Smart English Bypass: Nếu toàn bộ từ thô tạo thành từ tiếng Anh thông dụng (vd: "post", "cost", "case", "test")
+            // CẦN KIỂM TRA TRƯỚC DELTA-CHANGE để không bị lọt các từ có phụ âm cuối như post, cost, test!
+            if (_settings.SmartEnglishBypass && _charBuffer.Count > 0)
+            {
+                string rawWord = new string(_charBuffer.ToArray());
+                if (EnglishDictionary.IsCommonEnglishWord(rawWord))
+                {
+                    if (actualDisplayWord != rawWord || (!string.IsNullOrEmpty(prevDisplayWord) && prevDisplayWord != rawWord.Substring(0, rawWord.Length - 1)))
+                    {
+                        backspaceCount = Math.Min(prevDisplayWord.Length, 15);
+                        newString = CharsetConverter.FromUnicode(EnforceCasingConsistency(rawWord, _charBuffer), _settings.CurrentCharset);
+                        _isRawWordOnScreen = true;
+                        return true;
+                    }
+                }
             }
 
             // 4. SO SÁNH DELTA-CHANGE:
@@ -2904,9 +2923,12 @@ namespace ModernKey.Core
                         }
                         if (lower == 'z')
                         {
-                            tone = 0;
-                            modified = true;
-                            continue;
+                            if (tone > 0)
+                            {
+                                tone = 0;
+                                modified = true;
+                                continue;
+                            }
                         }
                     }
 
@@ -3307,7 +3329,15 @@ namespace ModernKey.Core
                                 continue;
                             }
                         }
-                        if (lower == 'z') { tone = 0; modified = true; continue; }
+                        if (lower == 'z')
+                        {
+                            if (tone > 0)
+                            {
+                                tone = 0;
+                                modified = true;
+                                continue;
+                            }
+                        }
                     }
 
                     // 6: mũ a, e, o

@@ -1114,10 +1114,10 @@ namespace ModernKey.Hook
                             {
                                 _isInjecting = false;
                             }
-
-                            // Nuốt phím vừa gõ
-                            return (IntPtr)1;
                         }
+
+                        // Nuốt phím vừa gõ vì Engine đã xử lý
+                        return (IntPtr)1;
                     }
 
                     // Nếu trạng thái ngôn ngữ thay đổi bởi phím tắt
