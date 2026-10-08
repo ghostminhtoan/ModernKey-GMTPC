@@ -885,19 +885,6 @@ namespace ModernKey.Core
                     dirs.Add(Path.Combine(appDir, ".portable", "clipboard", "clipboard_cache", "favorites"));
                     dirs.Add(Path.Combine(appDir, ".portable", "clipboard_cache", "history"));
                     dirs.Add(Path.Combine(appDir, ".portable", "clipboard_cache", "favorites"));
-
-                    if (appDir.IndexOf(@"\bin\", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        string projectRoot = Path.GetFullPath(Path.Combine(appDir, @"..\..\.."));
-                        dirs.Add(Path.Combine(projectRoot, ".portable", "clipboard", "clipboard_cache", "history"));
-                        dirs.Add(Path.Combine(projectRoot, ".portable", "clipboard", "clipboard_cache", "favorites"));
-                        dirs.Add(Path.Combine(projectRoot, ".portable", "clipboard_cache", "history"));
-                        dirs.Add(Path.Combine(projectRoot, ".portable", "clipboard_cache", "favorites"));
-
-                        string projRoot2 = Path.GetFullPath(Path.Combine(appDir, @"..\.."));
-                        dirs.Add(Path.Combine(projRoot2, ".portable", "clipboard", "clipboard_cache", "history"));
-                        dirs.Add(Path.Combine(projRoot2, ".portable", "clipboard", "clipboard_cache", "favorites"));
-                    }
                 }
             }
             catch { }
@@ -1300,20 +1287,6 @@ namespace ModernKey.Core
                 string json = SerializeItemsToJson(snapshot);
                 File.WriteAllText(path, json, Encoding.UTF8);
 
-                // Đồng bộ ngay sang project root .portable nếu đang chạy trong thư mục build \bin\
-                try
-                {
-                    string appDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? AppDomain.CurrentDomain.BaseDirectory;
-                    if (appDir.IndexOf(@"\bin\", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        string projectRoot = Path.GetFullPath(Path.Combine(appDir, @"..\..\.."));
-                        string rootPortableHist = Path.Combine(projectRoot, ".portable", "clipboard", "clipboard_history.json");
-                        string rootClipDir = Path.GetDirectoryName(rootPortableHist);
-                        if (!Directory.Exists(rootClipDir)) Directory.CreateDirectory(rootClipDir);
-                        File.WriteAllText(rootPortableHist, json, Encoding.UTF8);
-                    }
-                }
-                catch { }
             }
             catch (Exception ex)
             {
@@ -1333,21 +1306,6 @@ namespace ModernKey.Core
                 });
                 string json = SerializeItemsToJson(snapshot);
                 File.WriteAllText(path, json, Encoding.UTF8);
-
-                // Đồng bộ ngay sang project root .portable nếu đang chạy trong thư mục build \bin\
-                try
-                {
-                    string appDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? AppDomain.CurrentDomain.BaseDirectory;
-                    if (appDir.IndexOf(@"\bin\", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        string projectRoot = Path.GetFullPath(Path.Combine(appDir, @"..\..\.."));
-                        string rootPortableFav = Path.Combine(projectRoot, ".portable", "clipboard", "clipboard_favorites.json");
-                        string rootClipDir = Path.GetDirectoryName(rootPortableFav);
-                        if (!Directory.Exists(rootClipDir)) Directory.CreateDirectory(rootClipDir);
-                        File.WriteAllText(rootPortableFav, json, Encoding.UTF8);
-                    }
-                }
-                catch { }
             }
             catch (Exception ex)
             {
@@ -1391,74 +1349,13 @@ namespace ModernKey.Core
 
             DispatchSafe(() =>
             {
-                if (!jsonExistsAndLoaded && (!File.Exists(path) || new FileInfo(path).Length <= 2))
-                {
-                    AutoRecoverOrphanedCacheImages();
-                }
                 TrimLimit();
             });
         }
 
         private void AutoRecoverOrphanedCacheImages()
         {
-            try
-            {
-                string histCacheDir = GetHistoryCacheDirectory();
-                if (!Directory.Exists(histCacheDir)) return;
-
-                var existingImageFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var item in Items)
-                {
-                    if (item.IsImage)
-                    {
-                        if (!string.IsNullOrEmpty(item.ImagePath)) existingImageFiles.Add(Path.GetFileName(item.ImagePath));
-                        if (!string.IsNullOrEmpty(item.ThumbPath)) existingImageFiles.Add(Path.GetFileName(item.ThumbPath));
-                    }
-                }
-
-                var pngFiles = Directory.GetFiles(histCacheDir, "*.png", SearchOption.TopDirectoryOnly);
-                bool recoveredAny = false;
-
-                foreach (var png in pngFiles)
-                {
-                    string fileName = Path.GetFileName(png);
-                    if (fileName.EndsWith("_t.png", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (existingImageFiles.Contains(fileName)) continue;
-
-                    try
-                    {
-                        var fi = new FileInfo(png);
-                        string thumbPath = Path.Combine(histCacheDir, Path.GetFileNameWithoutExtension(fileName) + "_t.png");
-                        if (!File.Exists(thumbPath)) thumbPath = png;
-
-                        var item = new ClipboardItem
-                        {
-                            Id = Guid.NewGuid().ToString("N"),
-                            ContentType = ClipboardContentType.Image,
-                            ImagePath = png,
-                            ThumbPath = thumbPath,
-                            PreviewText = $"[Hình ảnh] {fi.Name}",
-                            Timestamp = fi.LastWriteTime,
-                            ByteSize = fi.Length,
-                            IsFavorite = false
-                        };
-
-                        item.DetectMetadata();
-                        Items.Add(item);
-                        recoveredAny = true;
-                    }
-                    catch { }
-                }
-
-                if (recoveredAny)
-                {
-                    var sorted = Items.OrderByDescending(x => x.Timestamp).ToList();
-                    Items.Clear();
-                    foreach (var it in sorted) Items.Add(it);
-                    SaveHistoryAsync();
-                }
-            }
-            catch { }
+            // Vô hiệu hóa: không tự ý hồi sinh ảnh cache mồ côi để đảm bảo tính cô lập Portable và bảo mật dữ liệu
         }
 
         public void LoadFavorites()
@@ -1471,23 +1368,15 @@ namespace ModernKey.Core
                 try { content = File.ReadAllText(path, Encoding.UTF8); } catch { }
             }
 
-            // Nếu file chính rỗng hoặc chưa có, tìm ở các vị trí fallback / root .portable
+            // Nếu file chính rỗng hoặc chưa có, tìm ở các vị trí fallback trong thư mục cấu hình hiện tại
             if (string.IsNullOrWhiteSpace(content) || content.Trim() == "[]")
             {
                 string cfgDir = SettingsManager.GetConfigDirectory();
-                string appDir = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? AppDomain.CurrentDomain.BaseDirectory;
-                string projectRoot = Path.GetFullPath(Path.Combine(appDir, @"..\..\.."));
-
                 string[] fallbackPaths = new[]
                 {
                     Path.Combine(GetClipboardDirectory(), "favorites.json"),
                     Path.Combine(cfgDir, "clipboard_favorites.json"),
-                    Path.Combine(cfgDir, "favorites.json"),
-                    Path.Combine(projectRoot, ".portable", "clipboard", "clipboard_favorites.json"),
-                    Path.Combine(projectRoot, ".portable", "clipboard_favorites.json"),
-                    Path.Combine(projectRoot, ".portable", "clipboard", "favorites.json"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ModernKey", "clipboard", "clipboard_favorites.json"),
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ModernKey", "clipboard_favorites.json")
+                    Path.Combine(cfgDir, "favorites.json")
                 };
 
                 foreach (var fb in fallbackPaths)

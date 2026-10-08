@@ -13,3 +13,8 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+## Portable runtime data & user privacy
+.portable/
+*.log
+

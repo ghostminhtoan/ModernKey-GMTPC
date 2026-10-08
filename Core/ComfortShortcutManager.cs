@@ -182,15 +182,53 @@ namespace ModernKey.Core
         public string GetShortcutsFilePath(string profile = null)
         {
             string prof = profile ?? _currentProfile;
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            string dir = Path.Combine(appData, "ModernKey");
+            string dir = SettingsManager.GetConfigDirectory();
             if (!Directory.Exists(dir))
             {
-                Directory.CreateDirectory(dir);
+                try { Directory.CreateDirectory(dir); } catch { }
             }
+
+            // Đảm bảo 100% Portable: dọn dẹp và di dời file từ AppData\Roaming\ModernKey về thư mục .portable
+            MigrateAndCleanupLegacyAppData(dir);
+
             if (string.Equals(prof, "Default", StringComparison.OrdinalIgnoreCase))
                 return Path.Combine(dir, "comfort_shortcuts.json");
             return Path.Combine(dir, $"comfort_shortcuts_{prof.ToLower()}.json");
+        }
+
+        private static void MigrateAndCleanupLegacyAppData(string portableDir)
+        {
+            try
+            {
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                string legacyDir = Path.Combine(appData, "ModernKey");
+                if (Directory.Exists(legacyDir))
+                {
+                    string[] jsonFiles = Directory.GetFiles(legacyDir, "comfort_shortcuts*.json*");
+                    foreach (var f in jsonFiles)
+                    {
+                        string fn = Path.GetFileName(f);
+                        string dest = Path.Combine(portableDir, fn);
+                        try
+                        {
+                            if (!File.Exists(dest))
+                            {
+                                File.Copy(f, dest, false);
+                            }
+                            File.Delete(f);
+                        }
+                        catch { }
+                    }
+
+                    // Xóa sạch thư mục ModernKey trong AppData\Roaming để giữ cho máy sạch 100%
+                    try
+                    {
+                        Directory.Delete(legacyDir, true);
+                    }
+                    catch { }
+                }
+            }
+            catch { }
         }
 
         public void Load()
