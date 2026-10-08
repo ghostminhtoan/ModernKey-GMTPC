@@ -1211,7 +1211,7 @@ del ""%~f0""
             }
             else
             {
-                int fallback = (_settings.ClipboardMaxItems >= 5 && _settings.ClipboardMaxItems <= 99999) ? _settings.ClipboardMaxItems : 200;
+                int fallback = (_settings.ClipboardMaxItems >= 5 && _settings.ClipboardMaxItems <= 99999) ? _settings.ClipboardMaxItems : 500;
                 _settings.ClipboardMaxItems = fallback;
                 TxtClipboardMaxItems.Text = fallback.ToString();
             }

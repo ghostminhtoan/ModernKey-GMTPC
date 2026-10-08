@@ -7,19 +7,19 @@ namespace ModernKey.Models
     {
         public InputMethod CurrentInputMethod { get; set; } = InputMethod.Telex;
         public Charset CurrentCharset { get; set; } = Charset.Unicode;
-        public SwitchKeyMode SwitchMode { get; set; } = SwitchKeyMode.AltZ;
+        public SwitchKeyMode SwitchMode { get; set; } = SwitchKeyMode.CtrlZ;
 
         // Tùy chọn phím chuyển VI/EN tự do chuẩn OpenKey C++
-        public bool SwitchCtrl { get; set; } = false;
-        public bool SwitchAlt { get; set; } = true;
+        public bool SwitchCtrl { get; set; } = true;
+        public bool SwitchAlt { get; set; } = false;
         public bool SwitchWin { get; set; } = false;
         public bool SwitchShift { get; set; } = false;
         public string SwitchKeyChar { get; set; } = "Z";
         public bool IsVietnamese { get; set; } = true;
         public bool CheckSpelling { get; set; } = true;
         public bool UseMacro { get; set; } = true;
-        public bool StartWithWindows { get; set; } = false;
-        public bool StartAsAdmin { get; set; } = false;
+        public bool StartWithWindows { get; set; } = true;
+        public bool StartAsAdmin { get; set; } = true;
         public bool OpenDialogOnStartup { get; set; } = true;
         public bool SendViaClipboard { get; set; } = false;
         public bool ModernDarkTheme { get; set; } = true;
@@ -27,12 +27,12 @@ namespace ModernKey.Models
         public bool FreeMark { get; set; } = true; // Đặt dấu tự do (Free Mark)
         public bool AllowNumberInWordBreak { get; set; } = true; // Bao ve so thuan theo workflow.md
         public bool RestoreIfWrongSpelling { get; set; } = true;
-        public bool SwitchBeep { get; set; } = false;
+        public bool SwitchBeep { get; set; } = true;
 
         // Tùy chọn Gõ tắt nâng cao chuẩn OpenKey C++
         public bool AutoCapsMacro { get; set; } = true;
-        public bool UseMacroInEnglish { get; set; } = false;
-        public int MacroTriggerMask { get; set; } = 3; // 1: Space, 2: Enter, 4: 2x LShift, 8: 2x RShift
+        public bool UseMacroInEnglish { get; set; } = true;
+        public int MacroTriggerMask { get; set; } = 11; // 1: Space, 2: Enter, 4: 2x LShift, 8: 2x RShift (Mặc định: Space + Enter + Double RShift = 11)
         public bool MacroQuickListWinSpace { get; set; } = true; // Bấm Win+Space để hiển thị quick-list macro giống Comfort Keys Pro
 
         // Tùy chọn gõ tiếng Việt OpenKey C++
@@ -90,7 +90,7 @@ namespace ModernKey.Models
         public bool ClipboardAlwaysOnTop { get; set; } = false;
         public bool ClipboardIgnoreDuplicates { get; set; } = true;
         public bool ClipboardPasteAsPlainText { get; set; } = false;
-        public int ClipboardMaxItems { get; set; } = 200;
+        public int ClipboardMaxItems { get; set; } = 500;
         public string ClipboardStorageFolder { get; set; } = string.Empty; // Thư mục tùy chỉnh lưu trữ clipboard (nếu rỗng sẽ dùng clipboard\ mặc định)
 
         // Làm mờ Clipboard (Blur / Pixelated) với slider từ 0 đến 100
@@ -214,6 +214,10 @@ namespace ModernKey.Models
             else if (SwitchCtrl && !SwitchAlt && !SwitchWin && !SwitchShift && (key == "SPACE" || key == " "))
             {
                 SwitchMode = SwitchKeyMode.CtrlSpace;
+            }
+            else if (SwitchCtrl && !SwitchAlt && !SwitchWin && !SwitchShift && key == "Z")
+            {
+                SwitchMode = SwitchKeyMode.CtrlZ;
             }
             else
             {

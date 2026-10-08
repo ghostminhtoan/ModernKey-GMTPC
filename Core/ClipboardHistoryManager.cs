@@ -568,7 +568,7 @@ namespace ModernKey.Core
 
         private void TrimLimit()
         {
-            int max = (_settings.ClipboardMaxItems >= 5 && _settings.ClipboardMaxItems <= 99999) ? _settings.ClipboardMaxItems : 200;
+            int max = (_settings.ClipboardMaxItems >= 5 && _settings.ClipboardMaxItems <= 99999) ? _settings.ClipboardMaxItems : 500;
             if (Items.Count <= max) return;
 
             // Xóa các mục cũ nhất từ cuối danh sách History

@@ -31,7 +31,8 @@ namespace ModernKey.Core
         WinSpace = 2,
         CtrlSpace = 3,
         AltShift = 4,
-        Custom = 5
+        Custom = 5,
+        CtrlZ = 6
     }
 
     public enum TypingState

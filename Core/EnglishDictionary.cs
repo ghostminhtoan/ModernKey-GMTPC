@@ -66,7 +66,7 @@ namespace ModernKey.Core
             "same", "school", "second", "seem", "sentence", "side", "small", "some", "sound",
             "spell", "stand", "start", "state", "still", "story", "study", "such", "take",
             "talk", "tell", "than", "that", "them", "then", "there", "these", "they",
-            "thing", "think", "this", "those", "thought", "three", "through", "time",
+            "thing", "think", "those", "thought", "three", "through", "time",
             "together", "took", "tree", "turn", "under", "until", "walk", "want", "watch",
             "water", "well", "went", "were", "what", "when", "where", "which", "while",
             "white", "whole", "will", "with", "without", "word", "work", "world", "would",

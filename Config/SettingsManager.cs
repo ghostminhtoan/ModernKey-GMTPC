@@ -591,7 +591,7 @@ namespace ModernKey.Config
                             if (bool.TryParse(val, out var cpp)) settings.ClipboardPasteAsPlainText = cpp;
                             break;
                         case "ClipboardMaxItems":
-                            if (int.TryParse(val, out var cmi)) settings.ClipboardMaxItems = (cmi >= 5 && cmi <= 99999) ? cmi : 200;
+                            if (int.TryParse(val, out var cmi)) settings.ClipboardMaxItems = (cmi >= 5 && cmi <= 99999) ? cmi : 500;
                             break;
                         case "ClipboardStorageFolder":
                             settings.ClipboardStorageFolder = val ?? string.Empty;

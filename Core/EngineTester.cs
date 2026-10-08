@@ -1889,20 +1889,31 @@ clóe // close # có khoảng trắng và comment inline
                     swSettings.UpdateSwitchModeFromCustomKeys();
                     bool t6 = swSettings.SwitchMode == SwitchKeyMode.Custom;
 
+                    // Ctrl + Z
+                    swSettings.SwitchCtrl = true; swSettings.SwitchShift = false; swSettings.SwitchAlt = false; swSettings.SwitchWin = false; swSettings.SwitchKeyChar = "Z";
+                    swSettings.UpdateSwitchModeFromCustomKeys();
+                    bool t7 = swSettings.SwitchMode == SwitchKeyMode.CtrlZ;
+
+                    // Kiểm tra các giá trị mặc định chuẩn của AppSettings
+                    var def = new AppSettings();
+                    bool tDef = def.SwitchCtrl == true && def.SwitchAlt == false && def.SwitchKeyChar == "Z" && def.SwitchMode == SwitchKeyMode.CtrlZ
+                        && def.SwitchBeep == true && def.FreeMark == true && def.StartWithWindows == true && def.StartAsAdmin == true
+                        && def.UseMacroInEnglish == true && (def.MacroTriggerMask & 8) != 0 && def.ClipboardMaxItems == 500;
+
                     // Test VietnameseEngine không nuốt phím Alt+Z và không đổi ngôn ngữ ngầm
                     var engSettings = new AppSettings { IsVietnamese = true, SwitchMode = SwitchKeyMode.CtrlShift };
                     var engine = new VietnameseEngine(engSettings, new MacroManager());
                     bool handledAltZ = engine.ProcessKey('z', 0x5A, false, false, false, true, out int _, out string _);
                     bool langNotChanged = engSettings.IsVietnamese == true; // Vẫn giữ nguyên trạng thái
 
-                    if (t1 && t2 && t3 && t4 && t5 && t6 && !handledAltZ && langNotChanged)
+                    if (t1 && t2 && t3 && t4 && t5 && t6 && t7 && tDef && !handledAltZ && langNotChanged)
                     {
-                        sb.AppendLine("  PASS: Kiểm tra đồng bộ SwitchMode và loại bỏ hoàn toàn hardcode Alt+Z thành công 100%!");
+                        sb.AppendLine("  PASS: Kiểm tra đồng bộ SwitchMode và cấu hình mặc định (Ctrl+Z, Beep, Admin, FreeMark, Macro EN, RShift, Clip 500) thành công 100%!");
                     }
                     else
                     {
                         allPassed = false;
-                        sb.AppendLine($"  FAIL SwitchMode / AltZ test: t1={t1}, t2={t2}, t3={t3}, t4={t4}, t5={t5}, t6={t6}, handledAltZ={handledAltZ}, langNotChanged={langNotChanged}");
+                        sb.AppendLine($"  FAIL SwitchMode / AltZ / Defaults test: t1={t1}, t2={t2}, t3={t3}, t4={t4}, t5={t5}, t6={t6}, t7={t7}, tDef={tDef}, handledAltZ={handledAltZ}, langNotChanged={langNotChanged}");
                     }
                 }
                 catch (Exception ex)
