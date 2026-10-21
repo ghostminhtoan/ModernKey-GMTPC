@@ -586,7 +586,7 @@
                                                 <TextBlock Text="🔄" FontSize="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                 <TextBlock Text="Tự động thay thế phím hoặc tổ hợp phím (Replace with key or shortcut)" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" VerticalAlignment="Center" />
                                             </StackPanel>
-                                            <TextBlock Text="Khi nhấn phím hoặc tổ hợp phím gốc, ModernKey sẽ nuốt phím đó và phát ra phím thay thế kết hợp cùng các phím Shift/Ctrl/Alt/Win (nếu được chọn) tới hệ thống theo thời gian thực."
+                                            <TextBlock Text="Khi nhấn phím hoặc tổ hợp phím gốc, GhostKeyVN sẽ nuốt phím đó và phát ra phím thay thế kết hợp cùng các phím Shift/Ctrl/Alt/Win (nếu được chọn) tới hệ thống theo thời gian thực."
                                                        FontFamily="Consolas, Segoe UI" Foreground="{StaticResource CyberTextPrimary}" TextWrapping="Wrap" LineHeight="17" Margin="0,0,0,4" />
                                             <TextBlock Text="• Ví dụ: Thay phím Apps thành phím Win (5B - Win), hoặc gán phím tắt thay thế."
                                                        FontFamily="Consolas, Segoe UI" Foreground="{StaticResource CyberTextSecondary}" FontSize="11" />

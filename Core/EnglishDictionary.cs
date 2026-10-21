@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ModernKey.Core
@@ -10,76 +10,50 @@ namespace ModernKey.Core
     {
         private static readonly HashSet<string> CommonWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            // Từ vựng IT & Lập trình
             // Từ vựng IT & Lập trình (Chỉ giữ từ an toàn, không xung đột với tiếng Việt)
-            "post", "posts", "cost", "costs", "host", "hosts", "tests", "best", "fast",
-            "last", "past", "cast", "guest", "west", "east", "dust", "trust", "just",
-            "list", "lists", "most", "lost", "must", "risk", "task", "mask", "desk", "disk",
-            "scale", "server", "client", "game", "pass", "clear", "link", "free", "like",
-            "view", "case", "break", "true", "false", "null", "text", "user", "admin",
-            "root", "port", "load", "drop", "make", "take", "find", "send", "read",
-            "root", "port", "load", "drop", "send",
-            "open", "save", "stop", "play", "push", "pull", "fetch", "merge", "reset", "branch",
-            "commit", "status", "stage", "diff", "patch", "help", "info", "type", "date", "time",
-            "name", "code", "mode", "file", "path", "size", "data", "item", "page",
-            "site", "node", "edge", "call", "wait", "loop", "next", "prev", "back", "home",
-            "work", "team", "chat", "mail", "blog", "feed", "card", "form", "icon", "menu",
-            "base", "core", "rule", "unit", "byte", "bits", "hash", "auth", "token",
-            "commit", "status", "stage", "diff", "patch", "help", "info", "type",
-            "code", "mode", "file", "path", "size", "item", "page",
-            "site", "node", "edge", "call", "wait", "loop", "next", "prev", "back",
-            "team", "chat", "mail", "blog", "feed", "card", "form", "icon", "menu",
-            "base", "unit", "byte", "hash", "auth", "token",
-            "seed", "peer", "ping", "pong", "sync", "hook", "pipe", "pool", "lock", "sock",
-            "bind", "kill", "boot", "init", "exec", "scan", "dump", "sort", "seek", "grep",
-            "line", "word", "font", "bold", "fade", "hide", "show", "zoom", "move",
-            "response", "responses", "responsive",
-            "font", "bold", "fade", "hide", "show", "zoom", "move",
-            "drag", "pick", "fill", "crop", "edit", "copy", "cut", "paste", "undo", "redo",
-            "pack", "span", "flex", "grid", "wrap", "auto", "dark", "glow",
-            "pack", "span", "flex", "grid", "wrap", "dark", "glow",
-            "neon", "cyan", "pink", "gold", "blue", "gray", "thin", "wide", "tall",
-            "telex", "simpletelex", "tele", "new", "news", "knew", "chew", "flew", "grew",
-            "drew", "screw", "stew", "crew", "views", "review", "reviews", "interview", "interviews",
-            "complex", "duplex", "multiplex", "simplex", "index", "vertex", "matrix", "cortex",
-            "latex", "regex", "apex", "ajax", "inbox", "dropbox", "firefox", "netflix", "linux", "unix",
-            "latex", "regex", "apex", "inbox", "dropbox", "firefox", "netflix", "linux", "unix",
-            "pixel", "pixels", "proxy", "fax", "relax", "remix", "prefix", "suffix",
-            "fix", "fox", "qwen", "qwerty", "sweet", "swift", "switch", "tweet", "twenty", "twin", "two", "dwarf",
-            "fix", "fox", "qwen", "qwerty", "sweet", "swift", "switch", "tweet", "twenty", "twin", "dwarf",
+            "admin", "ajax", "apex", "auth", "auto", "back", "base", "best", "bind", "bits", "blue", "bold", "boot",
+            "branch", "break", "byte", "call", "card", "case", "cast", "chat", "chew", "clear", "client", "code",
+            "commit", "complex", "core", "cortex", "cost", "costs", "crew", "crop", "cyan", "dark", "data", "date",
+            "desk", "diff", "disk", "drag", "drew", "drop", "dropbox", "dump", "duplex", "dust", "dwarf", "east",
+            "edge", "edit", "exec", "fade", "false", "fast", "fax", "feed", "fetch", "file", "fill", "find",
+            "firefox", "fix", "flew", "flex", "font", "form", "fox", "free", "game", "glow", "gold", "gray",
+            "grep", "grew", "grid", "guest", "hash", "help", "hide", "home", "hook", "host", "hosts", "icon",
+            "index", "info", "init", "interview", "interviews", "item", "just", "kill", "knew", "last", "latex",
+            "like", "line", "link", "linux", "list", "lists", "load", "lock", "loop", "lost", "make", "mask",
+            "matrix", "menu", "merge", "mode", "most", "move", "multiplex", "must", "name", "neon", "netflix",
+            "new", "news", "next", "node", "null", "open", "pack", "page", "pass", "past", "paste", "patch",
+            "peer", "pick", "ping", "pink", "pipe", "pixel", "pixels", "play", "pong", "pool", "port", "post",
+            "posts", "prefix", "prev", "proxy", "pull", "push", "qwen", "qwerty", "read", "redo", "regex",
+            "relax", "remix", "reset", "response", "responses", "responsive", "review", "reviews", "risk", "root",
+            "rule", "save", "scale", "scan", "screw", "seed", "seek", "send", "server", "show", "simplex",
+            "simpletelex", "site", "size", "sock", "sort", "span", "stage", "status", "stew", "stop", "suffix",
+            "sweet", "swift", "switch", "sync", "take", "tall", "task", "team", "tele", "telex", "test", "tests",
+            "text", "thin", "time", "token", "true", "trust", "tweet", "twenty", "twin", "two", "type", "undo",
+            "unit", "unix", "user", "vertex", "view", "views", "wait", "west", "wide", "word", "work", "wrap", "zoom",
 
             // Từ vựng tiếng Anh thông dụng hay bị dính dấu oan
-            // Từ vựng tiếng Anh an toàn (Không trùng âm tiết hay tiền tố bỏ dấu tự do tiếng Việt)
             "about", "after", "again", "almost", "along", "also", "always", "among", "animal",
             "another", "answer", "around", "became", "become", "before", "behind", "being",
             "below", "between", "black", "board", "change", "check", "close", "color", "come",
             "could", "course", "cover", "cross", "direct", "draw", "early", "earth", "enough",
-            "every", "example", "family", "fast", "feel", "feet", "fire", "first", "fish",
-            "food", "form", "found", "four", "friend", "from", "front", "give", "given",
+            "every", "example", "family", "feel", "feet", "fire", "first", "fish",
+            "food", "found", "four", "friend", "from", "front", "give", "given",
             "good", "great", "green", "ground", "group", "grow", "half", "hand", "hard",
-            "have", "head", "hear", "heard", "help", "here", "high", "hold", "house",
-            "keep", "kind", "know", "land", "large", "last", "later", "learn", "leave",
-            "left", "life", "light", "line", "live", "look", "made", "make", "many",
-            "mean", "might", "mile", "miss", "more", "most", "move", "much", "must",
-            "name", "near", "need", "never", "next", "night", "number", "often", "once",
-            "only", "open", "order", "other", "part", "people", "picture", "place", "plant",
-            "play", "point", "press", "read", "real", "right", "river", "room", "round",
+            "have", "head", "hear", "heard", "here", "high", "hold", "house",
+            "keep", "kind", "know", "land", "large", "later", "learn", "leave",
+            "left", "life", "light", "live", "look", "made", "many",
+            "mean", "might", "mile", "miss", "more", "much",
+            "near", "need", "never", "night", "number", "often", "once",
+            "only", "order", "other", "part", "people", "picture", "place", "plant",
+            "point", "press", "problem", "public", "question", "real", "right", "river", "room", "round",
             "same", "school", "second", "seem", "sentence", "side", "small", "some", "sound",
-            "spell", "stand", "start", "state", "still", "story", "study", "such", "take",
+            "spell", "stand", "start", "state", "still", "story", "study", "such", "system",
             "talk", "tell", "than", "that", "them", "then", "there", "these", "they",
-            "thing", "think", "those", "thought", "three", "through", "time",
+            "thing", "think", "those", "thought", "three", "through",
             "together", "took", "tree", "turn", "under", "until", "walk", "want", "watch",
             "water", "well", "went", "were", "what", "when", "where", "which", "while",
-            "white", "whole", "will", "with", "without", "word", "work", "world", "would",
-            "write", "year", "young",
-            "below", "between", "black", "board", "could", "course", "cross", "direct",
-            "early", "earth", "enough", "every", "example", "family", "feel", "first",
-            "found", "friend", "front", "ground", "group", "large", "later", "learn",
-            "leave", "might", "never", "number", "often", "order", "other", "people",
-            "picture", "place", "plant", "point", "press", "problem", "public", "question",
-            "right", "river", "school", "second", "sentence", "small", "sound", "stand",
-            "start", "state", "still", "story", "study", "system", "thing", "think",
-            "thought", "through", "together", "under", "until", "young"
+            "white", "whole", "will", "with", "without", "world", "would",
+            "write", "year", "young"
         };
 
         private static readonly HashSet<string> CustomWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -142,4 +116,3 @@ namespace ModernKey.Core
         }
     }
 }
-

@@ -44,8 +44,8 @@
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
 
-  <Target Name="OrganizePortableBin" AfterTargets="Build">
-    <MakeDir Directories="$(TargetDir).portable\bin" Condition="!Exists('$(TargetDir).portable\bin')" />
+  <Target Name="OrganizeLibBin" AfterTargets="Build">
+    <MakeDir Directories="$(TargetDir)lib" Condition="!Exists('$(TargetDir)lib')" />
 
     <ItemGroup>
       <_LooseDlls Include="$(TargetDir)*.dll" />
@@ -53,11 +53,11 @@
     </ItemGroup>
 
     <!-- Copy loose DLLs to .portable\bin and remove from root -->
-    <Copy SourceFiles="@(_LooseDlls)" DestinationFolder="$(TargetDir).portable\bin" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LooseDlls)' != ''" />
+    <Copy SourceFiles="@(_LooseDlls)" DestinationFolder="$(TargetDir)lib" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LooseDlls)' != ''" />
     <Delete Files="@(_LooseDlls)" Condition="'@(_LooseDlls)' != ''" />
 
     <!-- Copy dependency PDBs to .portable\bin and remove from root -->
-    <Copy SourceFiles="@(_LoosePdbs)" DestinationFolder="$(TargetDir).portable\bin" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LoosePdbs)' != ''" />
+    <Copy SourceFiles="@(_LoosePdbs)" DestinationFolder="$(TargetDir)lib" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LoosePdbs)' != ''" />
     <Delete Files="@(_LoosePdbs)" Condition="'@(_LoosePdbs)' != ''" />
   </Target>
 

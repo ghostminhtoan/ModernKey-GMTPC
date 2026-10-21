@@ -1,7 +1,7 @@
 <Window x:Class="ModernKey.StatusOsdWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ModernKey OSD"
+        Title="GhostKeyVN OSD"
         Height="36" MinWidth="84" SizeToContent="Width"
         WindowStyle="None"
         AllowsTransparency="True"

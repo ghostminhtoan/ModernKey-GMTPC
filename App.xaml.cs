@@ -74,19 +74,22 @@ namespace ModernKey
                 string baseDir = Path.GetDirectoryName(typeof(App).Assembly.Location);
                 if (string.IsNullOrEmpty(baseDir)) baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
+                string libDir = Path.Combine(baseDir, "lib");
+                string libDirX64 = Path.Combine(libDir, "x64");
+                string libDirX86 = Path.Combine(libDir, "x86");
                 string portableBin = Path.Combine(baseDir, ".portable", "bin");
                 string portableBinX64 = Path.Combine(portableBin, "x64");
                 string portableBinX86 = Path.Combine(portableBin, "x86");
 
                 // 1. Set Win32 DLL directory to .portable\bin
-                if (Directory.Exists(portableBin))
+                if (Directory.Exists(libDir)) { SetDllDirectory(libDir); } else if (Directory.Exists(portableBin))
                 {
                     SetDllDirectory(portableBin);
                 }
 
                 // 2. Add .portable\bin directories to PATH environment variable for native DLLs
                 string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-                var pathsToAdd = new[] { portableBin, portableBinX64, portableBinX86 }
+                var pathsToAdd = new[] { libDir, libDirX64, libDirX86, portableBin, portableBinX64, portableBinX86 }
                     .Where(Directory.Exists)
                     .ToList();
 
@@ -106,6 +109,9 @@ namespace ModernKey
 
                         string[] searchDirs = new[]
                         {
+                            libDir,
+                            libDirX64,
+                            libDirX86,
                             portableBin,
                             portableBinX64,
                             portableBinX86
@@ -177,11 +183,11 @@ namespace ModernKey
                 ev.Handled = true;
             };
 
-            const string mutexName = "ModernKeyGMTPC_SingleInstance_Mutex";
+            const string mutexName = "GhostKeyVN_SingleInstance_Mutex";
             _appMutex = new Mutex(true, mutexName, out bool createdNew);
             if (!createdNew)
             {
-                MessageBox.Show("ModernKey GMTPC đang chạy trên hệ thống!", "Thông báo",
+                MessageBox.Show("GhostKeyVN đang chạy trên hệ thống!", "Thông báo",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
                 Shutdown();
                 return;
@@ -227,7 +233,7 @@ namespace ModernKey
                     {
                         if (p.Id == curPid) return false;
                         string n = p.ProcessName.ToLowerInvariant();
-                        return (n.Contains("openkey") || n.Contains("unikey") || n.Contains("evkey")) && !n.Contains("modernkey");
+                        return (n.Contains("openkey") || n.Contains("unikey") || n.Contains("evkey")) && !n.Contains("modernkey") && !n.Contains("ghostkey");
                     }
                     catch { return false; }
                 });

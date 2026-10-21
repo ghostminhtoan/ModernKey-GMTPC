@@ -1702,7 +1702,7 @@ namespace ModernKey
 
         private void BtnAbout_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("ModernKey GMTPC - Comfort Shortcuts Manager Cyber Edition\nTác giả: GMTPC (ghostminhtoan@gmail.com)", "Giới thiệu", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("GhostKeyVN - Comfort Shortcuts Manager Cyber Edition\nTác giả: GMTPC (ghostminhtoan@gmail.com)", "Giới thiệu", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnClose_Click(object sender, RoutedEventArgs e)

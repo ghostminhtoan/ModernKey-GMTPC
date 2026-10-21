@@ -1,7 +1,7 @@
 <Window x:Class="ModernKey.AudioDeviceOsdWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ModernKey Audio Device OSD"
+        Title="GhostKeyVN Audio Device OSD"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"

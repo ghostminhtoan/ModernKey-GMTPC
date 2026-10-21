@@ -119,8 +119,8 @@ namespace ModernKey.Config
                     Directory.CreateDirectory(targetFolder);
                 }
 
-                string srcIni = Path.Combine(GetConfigDirectory(), "modernkey.ini");
-                string targetIni = Path.Combine(targetFolder, "modernkey.ini");
+                string srcIni = GetConfigFilePath();
+                string targetIni = Path.Combine(targetFolder, "settings.ini");
                 if (File.Exists(srcIni))
                 {
                     File.Copy(srcIni, targetIni, true);
@@ -131,8 +131,8 @@ namespace ModernKey.Config
                     if (File.Exists(srcIni)) File.Copy(srcIni, targetIni, true);
                 }
 
-                string srcMacro = Path.Combine(GetConfigDirectory(), "macro.txt");
-                string targetMacro = Path.Combine(targetFolder, "macro.txt");
+                string srcMacro = GetMacroFilePath();
+                string targetMacro = Path.Combine(targetFolder, Path.GetFileName(srcMacro));
                 if (File.Exists(srcMacro))
                 {
                     File.Copy(srcMacro, targetMacro, true);
@@ -742,6 +742,7 @@ namespace ModernKey.Config
         public static void ApplyStartupConfig(bool enable, bool asAdmin)
         {
             string exePath = Assembly.GetExecutingAssembly().Location;
+            try { using (var k = Registry.CurrentUser.OpenSubKey(RunRegistryKey, true)) { k?.DeleteValue("ModernKey", false); } Process.Start(new ProcessStartInfo("schtasks", "/delete /tn \"ModernKey\" /f") { CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(); } catch { }
             try
             {
                 if (enable)
