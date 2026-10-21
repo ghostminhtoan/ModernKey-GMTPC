@@ -3221,7 +3221,8 @@ namespace ModernKey.Core
                             // 2. Móc cho 'a' (aw -> ă, uaw -> ưa)
                             if (prevLower == 'a')
                             {
-                                if (sb.Length >= 2 && char.ToLower(RemoveToneFromChar(sb[sb.Length - 2], out _)) == 'u')
+                                bool isQu = sb.Length >= 3 && char.ToLower(sb[sb.Length - 3]) == 'q';
+                                if (sb.Length >= 2 && char.ToLower(RemoveToneFromChar(sb[sb.Length - 2], out _)) == 'u' && !isQu)
                                 {
                                     bool uUpper = char.IsUpper(sb[sb.Length - 2]) || isCaps;
                                     sb[sb.Length - 2] = uUpper ? 'Ư' : 'ư';
@@ -3238,7 +3239,8 @@ namespace ModernKey.Core
                             // 3. Móc cho 'o' (ow -> ơ, uow -> ươ)
                             if (prevLower == 'o')
                             {
-                                if (sb.Length >= 2 && char.ToLower(RemoveToneFromChar(sb[sb.Length - 2], out _)) == 'u')
+                                bool isQu = sb.Length >= 3 && char.ToLower(sb[sb.Length - 3]) == 'q';
+                                if (sb.Length >= 2 && char.ToLower(RemoveToneFromChar(sb[sb.Length - 2], out _)) == 'u' && !isQu)
                                 {
                                     bool uUpper = char.IsUpper(sb[sb.Length - 2]) || isCaps;
                                     bool allUpper = isCaps || (sb.Length > 2 && IsAllLettersUpper(sb));
@@ -3365,7 +3367,8 @@ namespace ModernKey.Core
                         bool isUpper = char.IsUpper(prev) || IsCapsLockActive() || (sb.Length > 1 && IsAllLettersUpper(sb));
                         if (prevLower == 'o')
                         {
-                            if (sb.Length >= 2 && char.ToLower(sb[sb.Length - 2]) == 'u')
+                            bool isQu = sb.Length >= 3 && char.ToLower(sb[sb.Length - 3]) == 'q';
+                            if (sb.Length >= 2 && char.ToLower(sb[sb.Length - 2]) == 'u' && !isQu)
                             {
                                 bool uUpper = char.IsUpper(sb[sb.Length - 2]) || IsCapsLockActive();
                                 bool allUpper = IsCapsLockActive() || (sb.Length > 2 && IsAllLettersUpper(sb));

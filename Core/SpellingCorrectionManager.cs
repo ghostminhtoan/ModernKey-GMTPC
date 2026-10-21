@@ -91,6 +91,9 @@ rôt//root
 shơ//show
 dơn//down
 tơn//town
+réponsive//responsive
+réponse//response
+réponses//responses
 
 # --- Đây là phần người dùng thêm vào ---
 # (Gõ cặp từ sửa lỗi chính tả theo cú pháp: từ_dính_dấu//từ_đúng xuống dưới này)";

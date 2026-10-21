@@ -40,7 +40,7 @@ namespace ModernKey
             InitializeComponent();
             if (SettingsManager.IsPortableMode())
             {
-                Title = "ModernKey GMTPC [Portable]";
+                Title = "GhostKeyVN [Portable]";
             }
             InitializeControls();
             RefreshState();
@@ -801,7 +801,7 @@ namespace ModernKey
 
             if (string.IsNullOrEmpty(shortcut) || string.IsNullOrEmpty(replacement))
             {
-                MessageBox.Show("Vui lòng nhập cả từ viết tắt và cụm từ thay thế!", "ModernKey HUD",
+                MessageBox.Show("Vui lòng nhập cả từ viết tắt và cụm từ thay thế!", "GhostKeyVN",
                                 MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -848,7 +848,7 @@ namespace ModernKey
                         }
                     }
                 }
-                MessageBox.Show("Vui lòng chọn từ gõ tắt cần xóa!", "ModernKey HUD",
+                MessageBox.Show("Vui lòng chọn từ gõ tắt cần xóa!", "GhostKeyVN",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -863,7 +863,7 @@ namespace ModernKey
                 _macroManager.Save();
                 TxtMacroShortcut.Clear();
                 TxtMacroReplacement.Clear();
-                MessageBox.Show("Đã xóa toàn bộ danh sách gõ tắt!", "ModernKey HUD",
+                MessageBox.Show("Đã xóa toàn bộ danh sách gõ tắt!", "GhostKeyVN",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -887,12 +887,12 @@ namespace ModernKey
                 if (count > 0)
                 {
                     _macroManager.Save();
-                    MessageBox.Show($"Đã nạp thành công {count} mục gõ tắt từ file!", "ModernKey HUD",
+                    MessageBox.Show($"Đã nạp thành công {count} mục gõ tắt từ file!", "GhostKeyVN",
                                     MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    MessageBox.Show("Không tìm thấy mục gõ tắt hợp lệ nào trong file!", "ModernKey HUD",
+                    MessageBox.Show("Không tìm thấy mục gõ tắt hợp lệ nào trong file!", "GhostKeyVN",
                                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
@@ -910,7 +910,7 @@ namespace ModernKey
             if (dlg.ShowDialog() == true)
             {
                 _macroManager.ExportToFile(dlg.FileName);
-                MessageBox.Show("Đã xuất danh sách gõ tắt thành công!", "ModernKey HUD",
+                MessageBox.Show("Đã xuất danh sách gõ tắt thành công!", "GhostKeyVN",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -934,12 +934,12 @@ namespace ModernKey
                 if (count > 0)
                 {
                     _macroManager.Save();
-                    MessageBox.Show($"Đã chuyển đổi thành công {count} mục gõ tắt từ EVKey!", "ModernKey HUD",
+                    MessageBox.Show($"Đã chuyển đổi thành công {count} mục gõ tắt từ EVKey!", "GhostKeyVN",
                                     MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    MessageBox.Show("Không tìm thấy macro EVKey hợp lệ trong file!", "ModernKey HUD",
+                    MessageBox.Show("Không tìm thấy macro EVKey hợp lệ trong file!", "GhostKeyVN",
                                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
@@ -948,7 +948,7 @@ namespace ModernKey
         private void BtnSaveMacro_Click(object sender, RoutedEventArgs e)
         {
             _macroManager.Save();
-            MessageBox.Show("Đã lưu danh sách gõ tắt thành công!", "ModernKey HUD",
+            MessageBox.Show("Đã lưu danh sách gõ tắt thành công!", "GhostKeyVN",
                             MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
@@ -972,13 +972,13 @@ namespace ModernKey
                     Clipboard.SetText(converted);
                     TxtConvertInput.Text = text;
                     TxtConvertOutput.Text = converted;
-                    MessageBox.Show("Đã chuyển mã và sao chép vào Clipboard thành công!", "ModernKey HUD",
+                    MessageBox.Show("Đã chuyển mã và sao chép vào Clipboard thành công!", "GhostKeyVN",
                                     MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi chuyển mã Clipboard: " + ex.Message, "ModernKey HUD",
+                MessageBox.Show("Lỗi chuyển mã Clipboard: " + ex.Message, "GhostKeyVN",
                                 MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -994,7 +994,7 @@ namespace ModernKey
             SettingsManager.SaveSettings(_settings);
             SettingsManager.ApplyStartupConfig(_settings.StartWithWindows, _settings.StartAsAdmin);
             _trayManager?.BuildContextMenu();
-            MessageBox.Show("Đã lưu cấu hình ModernKey GMTPC thành công!", "ModernKey HUD",
+            MessageBox.Show("Đã lưu cấu hình GhostKeyVN thành công!", "GhostKeyVN",
                             MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
@@ -1133,7 +1133,7 @@ del ""%~f0""
                 _settings.ApplyProfile(profName);
                 SettingsManager.SaveSettings(_settings);
                 RefreshState();
-                MessageBox.Show($"Đã áp dụng thành công profile: [{profName}]!", "ModernKey Profile",
+                MessageBox.Show($"Đã áp dụng thành công profile: [{profName}]!", "GhostKeyVN Profile",
                                 MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -1255,7 +1255,7 @@ del ""%~f0""
                 if (res == MessageBoxResult.Yes)
                 {
                     app.ClipboardHistory.ClearAll(keepFavorites: true);
-                    MessageBox.Show("Đã làm sạch lịch sử clipboard!", "ModernKey HUD", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Đã làm sạch lịch sử clipboard!", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
         }
@@ -1269,7 +1269,7 @@ del ""%~f0""
                 if (res == MessageBoxResult.Yes)
                 {
                     app.ClipboardHistory.ClearAll(keepFavorites: false);
-                    MessageBox.Show("Đã xóa toàn bộ dữ liệu clipboard!", "ModernKey HUD", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Đã xóa toàn bộ dữ liệu clipboard!", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
         }
@@ -1297,7 +1297,7 @@ del ""%~f0""
                     SettingsManager.SaveSettings(_settings);
                     SettingsManager.SetupSyncWatcher(_settings.SyncFolderPath);
                     SettingsManager.ExportToSyncFolder(_settings.SyncFolderPath, _settings);
-                    MessageBox.Show("Đã thiết lập thư mục đồng bộ thành công!", "ModernKey Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Đã thiết lập thư mục đồng bộ thành công!", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
         }
@@ -1312,7 +1312,7 @@ del ""%~f0""
             }
 
             SettingsManager.ExportToSyncFolder(path, _settings);
-            MessageBox.Show("Đã đồng bộ cấu hình và file gõ tắt sang thư mục thành công!", "ModernKey Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show("Đã đồng bộ cấu hình và file gõ tắt sang thư mục thành công!", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnBrowseClipboardFolder_Click(object sender, RoutedEventArgs e)

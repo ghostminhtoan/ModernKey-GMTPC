@@ -161,7 +161,7 @@ namespace ModernKey.Tray
             string langStr = _settings.IsVietnamese ? "Tiếng Việt [VI]" : "English [EN]";
             string modeStr = _settings.CurrentInputMethod == InputMethod.TuBinhTran ? "Tư Bình Trần" : _settings.CurrentInputMethod.ToString();
             string portTag = SettingsManager.IsPortableMode() ? " (Portable)" : "";
-            _notifyIcon.Text = $"ModernKey GMTPC [{langStr} - {modeStr}]{portTag}";
+            _notifyIcon.Text = $"GhostKeyVN [{langStr} - {modeStr}]{portTag}";
         }
 
         public void BuildContextMenu()
@@ -397,7 +397,7 @@ namespace ModernKey.Tray
             var itemComfort = new ToolStripMenuItem("Phím tắt Comfort Keys Pro...", null, (s, e) => _showComfortShortcutsAction?.Invoke());
             menu.Items.Add(itemComfort);
 
-            var itemAbout = new ToolStripMenuItem("Giới thiệu ModernKey...", null, (s, e) =>
+            var itemAbout = new ToolStripMenuItem("Giới thiệu GhostKeyVN...", null, (s, e) =>
             {
                 _showMainWindowAction?.Invoke(7); // Mở Tab Thông tin (Tab index 7)
             });

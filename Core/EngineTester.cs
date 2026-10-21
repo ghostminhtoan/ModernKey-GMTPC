@@ -2009,6 +2009,39 @@ clóe // close # có khoảng trắng và comment inline
                 }
             }
 
+            // Test Telex / Simple Telex: char -> chả, rest -> rét, resst -> rest, responsive -> responsive, quawrng -> quẳng
+            {
+                var fixSettings = new AppSettings { IsVietnamese = true, CurrentInputMethod = InputMethod.Telex, SmartEnglishBypass = true, FreeMark = true };
+                var fixEngine = new VietnameseEngine(fixSettings, new MacroManager());
+
+                string resChar = SimulateTypingWord(fixEngine, "char");
+                string resRest = SimulateTypingWord(fixEngine, "rest");
+                string resResst = SimulateTypingWord(fixEngine, "resst");
+                string resResponsive = SimulateTypingWord(fixEngine, "responsive");
+                string resQuawrng = SimulateTypingWord(fixEngine, "quawrng");
+                string resQuawng = SimulateTypingWord(fixEngine, "quawng");
+                string resMuaw = SimulateTypingWord(fixEngine, "muaw");
+                string resQuow = SimulateTypingWord(fixEngine, "quow");
+
+                bool tChar = resChar == "chả";
+                bool tRest = resRest == "rét";
+                bool tResst = resResst == "rest";
+                bool tResp = resResponsive == "responsive";
+                bool tQuawrng = resQuawrng == "quẳng";
+                bool tQuawng = resQuawng == "quăng";
+                bool tMuaw = resMuaw == "mưa";
+                bool tQuow = resQuow == "quơ";
+
+                if (tChar && tRest && tResst && tResp && tQuawrng && tQuawng && tMuaw && tQuow)
+                {
+                    sb.AppendLine("  PASS: Test sua loi Telex: char->chả, rest->rét, resst->rest, responsive->responsive, quawrng->quẳng, quawng->quăng, muaw->mưa, quow->quơ");
+                }
+                else
+                {
+                    allPassed = false;
+                    sb.AppendLine($"  FAIL Telex bugfix: char='{resChar}'(chả), rest='{resRest}'(rét), resst='{resResst}'(rest), resp='{resResponsive}'(responsive), quawrng='{resQuawrng}'(quẳng), quawng='{resQuawng}'(quăng), muaw='{resMuaw}'(mưa), quow='{resQuow}'(quơ)");
+                }
+            }
             Test5Paragraphs(sb, ref allPassed);
 
             sb.AppendLine(allPassed ? "=== TAT CA CAC TEST DEU PASS 100% ===" : "=== CO TEST THAT BAI ===");

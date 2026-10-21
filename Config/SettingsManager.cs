@@ -12,7 +12,7 @@ namespace ModernKey.Config
 {
     public static class SettingsManager
     {
-        private const string AppName = "ModernKeyGMTPC";
+        private const string AppName = "GhostKeyVN";
         private const string RunRegistryKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         private static string GetAppDirectory()
@@ -558,7 +558,7 @@ namespace ModernKey.Config
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("# ModernKey GMTPC Configuration File");
+                sb.AppendLine("# GhostKeyVN Configuration File");
                 sb.AppendLine("InputMethod=" + settings.CurrentInputMethod);
                 sb.AppendLine("Charset=" + settings.CurrentCharset);
                 sb.AppendLine("SwitchMode=" + settings.SwitchMode);

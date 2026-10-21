@@ -1,7 +1,7 @@
 <Window x:Class="ModernKey.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MODERNKEY GMTPC // CYBER_EDITION"
+        Title="GHOSTKEY VN // CYBER_EDITION"
         Height="710" Width="820" MinWidth="600" MinHeight="500"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource CyberBlack}"
@@ -37,7 +37,7 @@
                             <Path Data="M 12 4 L 28 4 L 36 20 L 28 36 L 12 36 L 4 20 Z"
                                   Stroke="{StaticResource CyberNeonCyan}" StrokeThickness="1.8" Fill="#0D0218"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <TextBlock Text="MK" FontWeight="ExtraBold" FontSize="16" FontFamily="Consolas, Segoe UI"
+                            <TextBlock Text="GK" FontWeight="ExtraBold" FontSize="16" FontFamily="Consolas, Segoe UI"
                                        Foreground="{StaticResource CyberNeonYellow}" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="#FFE600" BlurRadius="6" ShadowDepth="0" Opacity="0.8"/>
@@ -48,12 +48,12 @@
 
                     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="ModernKey" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas, Segoe UI">
+                            <TextBlock Text="GhostKey" FontSize="22" FontWeight="ExtraBold" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas, Segoe UI">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="#00F0FF" BlurRadius="8" ShadowDepth="0" Opacity="0.75"/>
                                 </TextBlock.Effect>
                             </TextBlock>
-                            <TextBlock Text=" - GMTPC" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CyberNeonPink}" FontFamily="Consolas, Segoe UI" Margin="8,0,0,0">
+                            <TextBlock Text=" - VN" FontSize="22" FontWeight="Bold" Foreground="{StaticResource CyberNeonPink}" FontFamily="Consolas, Segoe UI" Margin="8,0,0,0">
                                 <TextBlock.Effect>
                                     <DropShadowEffect Color="#FF007F" BlurRadius="8" ShadowDepth="0" Opacity="0.75"/>
                                 </TextBlock.Effect>
@@ -476,7 +476,7 @@
 
                                 <!-- Cột Phải -->
                                 <StackPanel Grid.Row="1" Grid.Column="2">
-                                    <CheckBox x:Name="ChkShortcutF5" Content="F5 (Mở Cài đặt ModernKey)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Hiện bảng điều khiển chính của ModernKey" />
+                                    <CheckBox x:Name="ChkShortcutF5" Content="F5 (Mở Cài đặt GhostKeyVN)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Hiện bảng điều khiển chính của GhostKeyVN" />
 
                                     <!-- F6: Kiểu gõ 1 (Mặc định: Telex) -->
                                     <Grid Margin="0,0,0,10">
@@ -501,7 +501,7 @@
                                     <CheckBox x:Name="ChkShortcutF8" Content="F8 (Mở Bảng gõ tắt)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Mở bảng điều khiển và chọn ngay Tab Gõ tắt" />
                                     <CheckBox x:Name="ChkShortcutF9" Content="F9 (Bật / Tắt Gõ tắt)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Đảo trạng thái kích hoạt gõ tắt (Macro)" />
                                     <CheckBox x:Name="ChkShortcutF11" Content="F11 (Loại trừ ứng dụng)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Bật / Tắt tính năng loại trừ ứng dụng" />
-                                    <CheckBox x:Name="ChkShortcutF12" Content="F12 (Reset ModernKey Engine)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Khởi động lại engine và làm mới hook phím" />
+                                    <CheckBox x:Name="ChkShortcutF12" Content="F12 (Reset GhostKeyVN Engine)" Margin="0,0,0,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Khởi động lại engine và làm mới hook phím" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -782,7 +782,7 @@
             <TabItem Header="GIỚI THIỆU">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="24">
-                        <TextBlock Text="MODERNKEY GMTPC // CYBER_EDITION" FontSize="20" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" />
+                        <TextBlock Text="GHOSTKEY VN // CYBER_EDITION" FontSize="20" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" />
                         <TextBlock Text="VERSION 1.1.0-CYBER | .NET FRAMEWORK 4.7.2 | C# 7.3" Margin="0,4,0,14" FontFamily="Consolas" Foreground="{StaticResource CyberNeonYellow}" />
 
                         <TextBlock Text="[CORE FEATURES]:" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonPink}" Margin="0,0,0,6" />

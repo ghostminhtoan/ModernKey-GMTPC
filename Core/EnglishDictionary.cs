@@ -13,7 +13,7 @@ namespace ModernKey.Core
             // Từ vựng IT & Lập trình
             // Từ vựng IT & Lập trình (Chỉ giữ từ an toàn, không xung đột với tiếng Việt)
             "post", "posts", "cost", "costs", "host", "hosts", "tests", "best", "fast",
-            "last", "past", "cast", "guest", "west", "east", "rest", "dust", "trust", "just",
+            "last", "past", "cast", "guest", "west", "east", "dust", "trust", "just",
             "list", "lists", "most", "lost", "must", "risk", "task", "mask", "desk", "disk",
             "scale", "server", "client", "game", "pass", "clear", "link", "free", "like",
             "view", "case", "break", "true", "false", "null", "text", "user", "admin",
@@ -32,7 +32,8 @@ namespace ModernKey.Core
             "base", "unit", "byte", "hash", "auth", "token",
             "seed", "peer", "ping", "pong", "sync", "hook", "pipe", "pool", "lock", "sock",
             "bind", "kill", "boot", "init", "exec", "scan", "dump", "sort", "seek", "grep",
-            "line", "word", "char", "font", "bold", "fade", "hide", "show", "zoom", "move",
+            "line", "word", "font", "bold", "fade", "hide", "show", "zoom", "move",
+            "response", "responses", "responsive",
             "font", "bold", "fade", "hide", "show", "zoom", "move",
             "drag", "pick", "fill", "crop", "edit", "copy", "cut", "paste", "undo", "redo",
             "pack", "span", "flex", "grid", "wrap", "auto", "dark", "glow",

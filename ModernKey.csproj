@@ -5,7 +5,7 @@
     <TargetFramework>net472</TargetFramework>
     <UseWPF>true</UseWPF>
     <LangVersion>7.3</LangVersion>
-    <AssemblyName>ModernKey</AssemblyName>
+    <AssemblyName>GhostKeyVN</AssemblyName>
     <RootNamespace>ModernKey</RootNamespace>
     <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
