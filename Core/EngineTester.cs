@@ -941,9 +941,9 @@ namespace ModernKey.Core
             try
             {
                 const string originalText = "VanBanGocTruocKhiGoTat_12345";
-                System.Windows.Forms.Clipboard.Clear();
+                for (int r = 0; r < 5; r++) { try { System.Windows.Forms.Clipboard.Clear(); System.Threading.Thread.Sleep(50); System.Windows.Forms.Clipboard.SetText(originalText); break; } catch { System.Threading.Thread.Sleep(100); } } // Init clipboard
                 System.Threading.Thread.Sleep(50);
-                System.Windows.Forms.Clipboard.SetText(originalText);
+
                 System.Threading.Thread.Sleep(100);
 
                 ModernKey.Hook.KeySender.SendViaClipboardPaste("ChuoiMacroThayThe_67890");
@@ -1896,7 +1896,7 @@ clóe // close # có khoảng trắng và comment inline
 
                     // Kiểm tra các giá trị mặc định chuẩn của AppSettings
                     var def = new AppSettings();
-                    bool tDef = def.SwitchCtrl == true && def.SwitchAlt == false && def.SwitchKeyChar == "Z" && def.SwitchMode == SwitchKeyMode.CtrlZ
+                    bool tDef = def.SwitchCtrl == true && def.SwitchShift == true && def.SwitchAlt == false && def.SwitchWin == false && string.IsNullOrEmpty(def.SwitchKeyChar) && def.SwitchMode == SwitchKeyMode.CtrlShift
                         && def.SwitchBeep == true && def.FreeMark == true && def.StartWithWindows == true && def.StartAsAdmin == true
                         && def.UseMacroInEnglish == true && (def.MacroTriggerMask & 8) != 0 && def.ClipboardMaxItems == 500;
 
@@ -1908,7 +1908,7 @@ clóe // close # có khoảng trắng và comment inline
 
                     if (t1 && t2 && t3 && t4 && t5 && t6 && t7 && tDef && !handledAltZ && langNotChanged)
                     {
-                        sb.AppendLine("  PASS: Kiểm tra đồng bộ SwitchMode và cấu hình mặc định (Ctrl+Z, Beep, Admin, FreeMark, Macro EN, RShift, Clip 500) thành công 100%!");
+                        sb.AppendLine("  PASS: Kiểm tra đồng bộ SwitchMode và cấu hình mặc định (Ctrl+Shift, Beep, Admin, FreeMark, Macro EN, RShift, Clip 500) thành công 100%!");
                     }
                     else
                     {

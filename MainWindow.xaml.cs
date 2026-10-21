@@ -1112,9 +1112,9 @@ del ""%~f0""
                 if (CompactPanel != null) CompactPanel.Visibility = Visibility.Collapsed;
                 if (MainTabControl != null) MainTabControl.Visibility = Visibility.Visible;
                 if (MainFooter != null) MainFooter.Visibility = Visibility.Visible;
-                if (BtnToggleCompact != null) BtnToggleCompact.Content = "[HUD COMPACT]";
+                if (BtnToggleCompact != null) BtnToggleCompact.Content = "[COMPACT]";
                 Height = 720;
-                Width = 820;
+                Width = 900;
                 ResizeMode = ResizeMode.CanResize;
             }
         }

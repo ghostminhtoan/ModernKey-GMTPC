@@ -123,6 +123,7 @@ namespace ModernKey.Hook
 
         private int _modifierFlag = 0;
         private int _lastModifierFlag = 0;
+        private bool _modifierHotKeyCancelled = false;
 
         private bool _ctrlDown = false;
         private bool _shiftDown = false;
@@ -134,6 +135,7 @@ namespace ModernKey.Hook
         {
             _modifierFlag = 0;
             _lastModifierFlag = 0;
+            _modifierHotKeyCancelled = false;
             _ctrlDown = false;
             _shiftDown = false;
             _altDown = false;
@@ -695,6 +697,8 @@ namespace ModernKey.Hook
 
                     if (ComfortShortcutManager.Instance.TryHandleBlockOrReplaceKeyDown(vkCode, isComfortCtrl, isComfortAlt, isComfortShift, isComfortWin))
                     {
+                        _lastModifierFlag = 0;
+                        _modifierHotKeyCancelled = true;
                         _engine?.Reset();
                         return (IntPtr)1;
                     }
@@ -715,7 +719,14 @@ namespace ModernKey.Hook
                         else if (vkCode == 0x12 || vkCode == 0xA4 || vkCode == 0xA5) _modifierFlag |= MASK_ALT;
                         else if (vkCode == 0x5B || vkCode == 0x5C) _modifierFlag |= MASK_WIN;
 
-                        if (_lastModifierFlag == 0 || _lastModifierFlag < _modifierFlag)
+                        int targetSwitchMask = GetSwitchModifierMask();
+                        if (targetSwitchMask != 0 && (_modifierFlag & ~targetSwitchMask) != 0)
+                        {
+                            _modifierHotKeyCancelled = true;
+                            _lastModifierFlag = 0;
+                        }
+
+                        if (!_modifierHotKeyCancelled && (_lastModifierFlag == 0 || _lastModifierFlag < _modifierFlag))
                         {
                             _lastModifierFlag = _modifierFlag;
                         }
@@ -730,7 +741,8 @@ namespace ModernKey.Hook
                     }
 
                     // Nếu là phím thường (không phải modifier)
-                    _lastModifierFlag = 0; // Hủy ngay phiên modifier hotkey chuẩn OpenKey C++
+                    _lastModifierFlag = 0;
+            _modifierHotKeyCancelled = true; // Hủy ngay phiên modifier hotkey chuẩn OpenKey C++
                     _lastDoubleShiftKey = 0;
 
                     // Self-healing: Tự đồng bộ lại cờ modifier từ bàn phím phần cứng khi gõ phím thường chuẩn OpenKey C++
@@ -1231,7 +1243,7 @@ namespace ModernKey.Hook
                         _winDown = (_modifierFlag & MASK_WIN) != 0;
 
                         // Kiểm tra phím chuyển E/V thuần Modifier khi nhả phím chuẩn OpenKey C++
-                        if (prevLastFlag > _modifierFlag)
+                        if (!_modifierHotKeyCancelled && prevLastFlag > _modifierFlag)
                         {
                             int targetSwitchMask = GetSwitchModifierMask();
                             if (targetSwitchMask != 0 && prevLastFlag == targetSwitchMask)
@@ -1260,6 +1272,7 @@ namespace ModernKey.Hook
                         if (_modifierFlag == 0)
                         {
                             _lastModifierFlag = 0;
+            _modifierHotKeyCancelled = false;
                         }
 
                         return CallNextHookEx(_keyboardHookId, nCode, wParam, lParam);
