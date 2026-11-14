@@ -190,35 +190,6 @@ namespace ModernKey.Config
                 string pPortableOpenKey = Path.Combine(cfgDir, "openkeymacro.txt");
                 if (File.Exists(pPortableOpenKey)) return pPortableOpenKey;
 
-                // Tự động sao chép từ thư mục cha nếu có sẵn
-                string pAppWpf = Path.Combine(GetAppDirectory(), "openkeymacro wpf.txt");
-                if (File.Exists(pAppWpf))
-                {
-                    try
-                    {
-                        File.Copy(pAppWpf, pPortableWpf, false);
-                        return pPortableWpf;
-                    }
-                    catch
-                    {
-                        return pAppWpf;
-                    }
-                }
-
-                string pAppOpenKey = Path.Combine(GetAppDirectory(), "openkeymacro.txt");
-                if (File.Exists(pAppOpenKey))
-                {
-                    try
-                    {
-                        File.Copy(pAppOpenKey, pPortableWpf, false);
-                        return pPortableWpf;
-                    }
-                    catch
-                    {
-                        return pAppOpenKey;
-                    }
-                }
-
                 return pPortableWpf;
             }
 

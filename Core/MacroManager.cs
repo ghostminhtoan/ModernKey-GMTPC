@@ -22,17 +22,9 @@ namespace ModernKey.Core
             MacroList.Clear();
             string path = SettingsManager.GetMacroFilePath();
 
-            // Nếu file cấu hình macro chưa tồn tại, thử tìm nạp từ file C++ release
+            // Nếu file cấu hình macro chưa tồn tại, chỉ nạp ví dụ mặc định
             if (!File.Exists(path))
             {
-                string cppPath = @"R:\HDD R\ZC SYMLINK\USERS\source\repos\ghostminhtoan\openkey\Sources\OpenKey\win32\OpenKey\x64\Release\openkeymacro.txt";
-                if (File.Exists(cppPath))
-                {
-                    ImportFromFile(cppPath, false);
-                    Save();
-                    return;
-                }
-
                 // Ví dụ mặc định
                 MacroList.Add(new MacroEntry("vn", "Việt Nam"));
                 MacroList.Add(new MacroEntry("mk", "ModernKey GMTPC"));
@@ -47,17 +39,6 @@ namespace ModernKey.Core
                 foreach (var item in items)
                 {
                     AddOrUpdate(item.Shortcut, item.Replacement);
-                }
-
-                // Nếu file đang có nhưng bị rỗng (0 mục), thử nạp từ C++ nếu có
-                if (MacroList.Count == 0)
-                {
-                    string cppPath = @"R:\HDD R\ZC SYMLINK\USERS\source\repos\ghostminhtoan\openkey\Sources\OpenKey\win32\OpenKey\x64\Release\openkeymacro.txt";
-                    if (File.Exists(cppPath))
-                    {
-                        ImportFromFile(cppPath, false);
-                        Save();
-                    }
                 }
             }
             catch
