@@ -844,7 +844,7 @@ namespace ModernKey
                 try { _caretIndicatorWindow?.Close(); } catch { }
                 try { _keyboardHook?.Dispose(); } catch { }
                 try { _clipboardListener?.Dispose(); } catch { }
-                try { _clipboardHistory?.SaveHistoryNow(); } catch { }
+                try { _clipboardHistory?.SaveAllNow(); } catch { }
                 try { _trayManager?.Dispose(); } catch { }
                 try { _statusOsdWindow?.Close(); } catch { }
                 try { _volumeOsdWindow?.Close(); } catch { }
@@ -865,6 +865,16 @@ namespace ModernKey
             }
         }
 
+        protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+        {
+            try
+            {
+                _clipboardHistory?.SaveAllNow();
+            }
+            catch { }
+            base.OnSessionEnding(e);
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             try
@@ -874,7 +884,7 @@ namespace ModernKey
                 try { _caretIndicatorWindow?.Close(); } catch { }
                 try { _keyboardHook?.Dispose(); } catch { }
                 try { _clipboardListener?.Dispose(); } catch { }
-                try { _clipboardHistory?.SaveHistoryNow(); } catch { }
+                try { _clipboardHistory?.SaveAllNow(); } catch { }
                 try { _trayManager?.Dispose(); } catch { }
             }
             catch { }

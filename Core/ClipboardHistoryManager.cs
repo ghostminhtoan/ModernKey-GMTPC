@@ -25,6 +25,9 @@ namespace ModernKey.Core
         // 2. Danh sách Mục Yêu thích độc lập (Favorites - chuẩn Comfort Keys Pro)
         public ObservableCollection<ClipboardItem> FavoriteItems { get; } = new ObservableCollection<ClipboardItem>();
 
+        private volatile bool _isHistoryLoaded = false;
+        private volatile bool _isFavoritesLoaded = false;
+
         public ClipboardHistoryManager(AppSettings settings)
         {
             _settings = settings;
@@ -1274,8 +1277,65 @@ namespace ModernKey.Core
             return sb.ToString();
         }
 
+        private static void AtomicWriteTextWithBackup(string targetPath, string text)
+        {
+            if (string.IsNullOrEmpty(targetPath)) return;
+            string dir = Path.GetDirectoryName(targetPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                try { Directory.CreateDirectory(dir); } catch { }
+            }
+
+            string tmpPath = targetPath + ".tmp";
+            string bakPath = targetPath + ".bak";
+
+            // 1. Ghi vào file .tmp và flush triệt để xuống disk
+            using (var fs = new FileStream(tmpPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var sw = new StreamWriter(fs, Encoding.UTF8))
+            {
+                sw.Write(text);
+                sw.Flush();
+                fs.Flush(true);
+            }
+
+            // 2. Tạo backup file .bak nếu file target đã tồn tại và hợp lệ
+            try
+            {
+                if (File.Exists(targetPath))
+                {
+                    var fi = new FileInfo(targetPath);
+                    if (fi.Length > 2) // Lớn hơn []
+                    {
+                        File.Copy(targetPath, bakPath, true);
+                    }
+                }
+            }
+            catch { }
+
+            // 3. Thay thế nguyên tử (Replace hoặc Move)
+            try
+            {
+                if (File.Exists(targetPath))
+                {
+                    File.Delete(targetPath);
+                }
+                File.Move(tmpPath, targetPath);
+            }
+            catch
+            {
+                // Fallback nếu rename bị trục trặc
+                try
+                {
+                    File.Copy(tmpPath, targetPath, true);
+                    File.Delete(tmpPath);
+                }
+                catch { }
+            }
+        }
+
         private void SaveHistoryInternal()
         {
+            if (!_isHistoryLoaded) return;
             try
             {
                 string path = GetHistoryFilePath();
@@ -1284,9 +1344,9 @@ namespace ModernKey.Core
                 {
                     snapshot = new List<ClipboardItem>(Items);
                 });
+                if (snapshot == null) return;
                 string json = SerializeItemsToJson(snapshot);
-                File.WriteAllText(path, json, Encoding.UTF8);
-
+                AtomicWriteTextWithBackup(path, json);
             }
             catch (Exception ex)
             {
@@ -1296,6 +1356,7 @@ namespace ModernKey.Core
 
         private void SaveFavoritesInternal()
         {
+            if (!_isFavoritesLoaded) return;
             try
             {
                 string path = GetFavoritesFilePath();
@@ -1304,8 +1365,9 @@ namespace ModernKey.Core
                 {
                     snapshot = new List<ClipboardItem>(FavoriteItems);
                 });
+                if (snapshot == null) return;
                 string json = SerializeItemsToJson(snapshot);
-                File.WriteAllText(path, json, Encoding.UTF8);
+                AtomicWriteTextWithBackup(path, json);
             }
             catch (Exception ex)
             {
@@ -1316,30 +1378,49 @@ namespace ModernKey.Core
         public void LoadHistory()
         {
             string path = GetHistoryFilePath();
+            string bakPath = path + ".bak";
             bool jsonExistsAndLoaded = false;
+            string content = null;
+
             if (File.Exists(path))
+            {
+                try { content = File.ReadAllText(path, Encoding.UTF8); } catch { }
+            }
+
+            // Nếu file chính bị hỏng, rỗng hoặc chỉ có "[]", tự động phục hồi từ file .bak
+            if ((string.IsNullOrWhiteSpace(content) || content.Trim() == "[]") && File.Exists(bakPath))
             {
                 try
                 {
-                    string content = File.ReadAllText(path, Encoding.UTF8);
-                    if (!string.IsNullOrWhiteSpace(content))
+                    string bakContent = File.ReadAllText(bakPath, Encoding.UTF8);
+                    if (!string.IsNullOrWhiteSpace(bakContent) && bakContent.Trim() != "[]")
                     {
-                        var list = ParseJsonItems(content);
-                        DispatchSafe(() =>
-                        {
-                            Items.Clear();
-                            foreach (var item in list)
-                            {
-                                item.DetectMetadata();
-                                if (item.IsImage)
-                                {
-                                    EnsureHistoryImageInHistoryFolder(item);
-                                }
-                                Items.Add(item);
-                            }
-                        });
-                        jsonExistsAndLoaded = (list != null && list.Count > 0);
+                        content = bakContent;
+                        try { File.WriteAllText(path, content, Encoding.UTF8); } catch { }
                     }
+                }
+                catch { }
+            }
+
+            if (!string.IsNullOrWhiteSpace(content))
+            {
+                try
+                {
+                    var list = ParseJsonItems(content);
+                    DispatchSafe(() =>
+                    {
+                        Items.Clear();
+                        foreach (var item in list)
+                        {
+                            item.DetectMetadata();
+                            if (item.IsImage)
+                            {
+                                EnsureHistoryImageInHistoryFolder(item);
+                            }
+                            Items.Add(item);
+                        }
+                    });
+                    jsonExistsAndLoaded = (list != null && list.Count > 0);
                 }
                 catch (Exception ex)
                 {
@@ -1351,6 +1432,8 @@ namespace ModernKey.Core
             {
                 TrimLimit();
             });
+
+            _isHistoryLoaded = true;
         }
 
         private void AutoRecoverOrphanedCacheImages()
@@ -1361,6 +1444,7 @@ namespace ModernKey.Core
         public void LoadFavorites()
         {
             string path = GetFavoritesFilePath();
+            string bakPath = path + ".bak";
             string content = null;
 
             if (File.Exists(path))
@@ -1368,7 +1452,22 @@ namespace ModernKey.Core
                 try { content = File.ReadAllText(path, Encoding.UTF8); } catch { }
             }
 
-            // Nếu file chính rỗng hoặc chưa có, tìm ở các vị trí fallback trong thư mục cấu hình hiện tại
+            // Nếu file chính rỗng hoặc "[]", thử đọc từ .bak
+            if ((string.IsNullOrWhiteSpace(content) || content.Trim() == "[]") && File.Exists(bakPath))
+            {
+                try
+                {
+                    string bakContent = File.ReadAllText(bakPath, Encoding.UTF8);
+                    if (!string.IsNullOrWhiteSpace(bakContent) && bakContent.Trim() != "[]")
+                    {
+                        content = bakContent;
+                        try { File.WriteAllText(path, content, Encoding.UTF8); } catch { }
+                    }
+                }
+                catch { }
+            }
+
+            // Nếu vẫn rỗng, tìm ở các vị trí fallback trong thư mục cấu hình hiện tại
             if (string.IsNullOrWhiteSpace(content) || content.Trim() == "[]")
             {
                 string cfgDir = SettingsManager.GetConfigDirectory();
@@ -1404,40 +1503,44 @@ namespace ModernKey.Core
                 }
             }
 
-            if (string.IsNullOrWhiteSpace(content)) return;
-
-            try
+            if (!string.IsNullOrWhiteSpace(content))
             {
-                var list = ParseJsonItems(content);
-                if (list == null || list.Count == 0) return;
-
-                DispatchSafe(() =>
+                try
                 {
-                    FavoriteItems.Clear();
-                    foreach (var item in list)
+                    var list = ParseJsonItems(content);
+                    if (list != null && list.Count > 0)
                     {
-                        item.DetectMetadata();
-                        item.IsFavorite = true;
-                        if (item.IsImage)
+                        DispatchSafe(() =>
                         {
-                            EnsureFavoriteImageInFavoritesFolder(item);
-                        }
-                        FavoriteItems.Add(item);
+                            FavoriteItems.Clear();
+                            foreach (var item in list)
+                            {
+                                item.DetectMetadata();
+                                item.IsFavorite = true;
+                                if (item.IsImage)
+                                {
+                                    EnsureFavoriteImageInFavoritesFolder(item);
+                                }
+                                FavoriteItems.Add(item);
+                            }
+                            // Đồng bộ cờ IsFavorite cho các mục tương ứng trong Items
+                            foreach (var histItem in Items)
+                            {
+                                if (FindMatchingItem(FavoriteItems, histItem) != null)
+                                {
+                                    histItem.IsFavorite = true;
+                                }
+                            }
+                        });
                     }
-                    // Đồng bộ cờ IsFavorite cho các mục tương ứng trong Items
-                    foreach (var histItem in Items)
-                    {
-                        if (FindMatchingItem(FavoriteItems, histItem) != null)
-                        {
-                            histItem.IsFavorite = true;
-                        }
-                    }
-                });
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Error loading clipboard favorites: " + ex.Message);
+                }
             }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Error loading clipboard favorites: " + ex.Message);
-            }
+
+            _isFavoritesLoaded = true;
         }
 
         public static ClipboardItem FindMatchingItem(IEnumerable<ClipboardItem> collection, ClipboardItem target)
@@ -1707,41 +1810,111 @@ namespace ModernKey.Core
         public List<ClipboardItem> ParseJsonItems(string json)
         {
             var result = new List<ClipboardItem>();
-            // Tách từng object {...}
-            var matches = Regex.Matches(json, @"\{(?<obj>.*?)\}(?=\s*,\s*\{|\s*\])", RegexOptions.Singleline);
-            foreach (Match m in matches)
+            if (string.IsNullOrWhiteSpace(json)) return result;
+
+            // 1. Quét theo depth-counter parsing an toàn (không bị vỡ khi chuỗi con chứa '{', '}', JSON lồng hoặc regex lỗi)
+            var blocks = ExtractJsonBlocks(json);
+            if (blocks.Count == 0)
             {
-                string block = m.Groups["obj"].Value;
-                var item = new ClipboardItem();
-
-                item.Id = ExtractJsonString(block, "Id") ?? Guid.NewGuid().ToString("N");
-                item.ContentType = (ClipboardContentType)ExtractJsonInt(block, "ContentType", 0);
-                item.DropEffect = ExtractJsonInt(block, "DropEffect", 1);
-                item.CharCount = ExtractJsonInt(block, "CharCount", 0);
-                item.ByteSize = ExtractJsonLong(block, "ByteSize", 0);
-                item.IsFavorite = ExtractJsonBool(block, "IsFavorite", false);
-                item.IsBlurred = ExtractJsonBool(block, "IsBlurred", false);
-                item.BlurMode = ExtractJsonString(block, "BlurMode") ?? "None";
-                item.BlurRadius = ExtractJsonDouble(block, "BlurRadius", 0.0);
-                item.PixelateSize = ExtractJsonDouble(block, "PixelateSize", 0.0);
-                item.GroupName = ExtractJsonString(block, "GroupName") ?? string.Empty;
-                item.ImagePath = ResolveCachePath(ExtractJsonString(block, "ImagePath"));
-                item.ThumbPath = ResolveCachePath(ExtractJsonString(block, "ThumbPath"));
-                item.SourceApp = ExtractJsonString(block, "SourceApp");
-                item.SourceIconPath = ResolveCachePath(ExtractJsonString(block, "SourceIconPath"));
-                item.PreviewText = ExtractJsonString(block, "PreviewText");
-                item.TextContent = ExtractJsonString(block, "TextContent");
-
-                string timeStr = ExtractJsonString(block, "Timestamp");
-                if (!string.IsNullOrEmpty(timeStr) && DateTime.TryParse(timeStr, out var dt))
+                // Fallback bằng regex nếu depth scanning không bắt được
+                var matches = Regex.Matches(json, @"\{(?<obj>.*?)\}(?=\s*,\s*\{|\s*\])", RegexOptions.Singleline);
+                foreach (Match m in matches)
                 {
-                    item.Timestamp = dt;
+                    blocks.Add(m.Groups["obj"].Value);
                 }
+            }
 
-                result.Add(item);
+            foreach (string block in blocks)
+            {
+                try
+                {
+                    var item = new ClipboardItem();
+
+                    item.Id = ExtractJsonString(block, "Id") ?? Guid.NewGuid().ToString("N");
+                    item.ContentType = (ClipboardContentType)ExtractJsonInt(block, "ContentType", 0);
+                    item.DropEffect = ExtractJsonInt(block, "DropEffect", 1);
+                    item.CharCount = ExtractJsonInt(block, "CharCount", 0);
+                    item.ByteSize = ExtractJsonLong(block, "ByteSize", 0);
+                    item.IsFavorite = ExtractJsonBool(block, "IsFavorite", false);
+                    item.IsBlurred = ExtractJsonBool(block, "IsBlurred", false);
+                    item.BlurMode = ExtractJsonString(block, "BlurMode") ?? "None";
+                    item.BlurRadius = ExtractJsonDouble(block, "BlurRadius", 0.0);
+                    item.PixelateSize = ExtractJsonDouble(block, "PixelateSize", 0.0);
+                    item.GroupName = ExtractJsonString(block, "GroupName") ?? string.Empty;
+                    item.ImagePath = ResolveCachePath(ExtractJsonString(block, "ImagePath"));
+                    item.ThumbPath = ResolveCachePath(ExtractJsonString(block, "ThumbPath"));
+                    item.SourceApp = ExtractJsonString(block, "SourceApp");
+                    item.SourceIconPath = ResolveCachePath(ExtractJsonString(block, "SourceIconPath"));
+                    item.PreviewText = ExtractJsonString(block, "PreviewText");
+                    item.TextContent = ExtractJsonString(block, "TextContent");
+
+                    string timeStr = ExtractJsonString(block, "Timestamp");
+                    if (!string.IsNullOrEmpty(timeStr) && DateTime.TryParse(timeStr, out var dt))
+                    {
+                        item.Timestamp = dt;
+                    }
+
+                    result.Add(item);
+                }
+                catch { }
             }
 
             return result;
+        }
+
+        private static List<string> ExtractJsonBlocks(string json)
+        {
+            var blocks = new List<string>();
+            int len = json.Length;
+            int depth = 0;
+            int startIndex = -1;
+            bool inString = false;
+            bool isEscaped = false;
+
+            for (int i = 0; i < len; i++)
+            {
+                char c = json[i];
+                if (inString)
+                {
+                    if (isEscaped)
+                    {
+                        isEscaped = false;
+                    }
+                    else if (c == '\\')
+                    {
+                        isEscaped = true;
+                    }
+                    else if (c == '"')
+                    {
+                        inString = false;
+                    }
+                }
+                else
+                {
+                    if (c == '"')
+                    {
+                        inString = true;
+                    }
+                    else if (c == '{')
+                    {
+                        if (depth == 0)
+                        {
+                            startIndex = i + 1;
+                        }
+                        depth++;
+                    }
+                    else if (c == '}')
+                    {
+                        depth--;
+                        if (depth == 0 && startIndex != -1)
+                        {
+                            blocks.Add(json.Substring(startIndex, i - startIndex));
+                            startIndex = -1;
+                        }
+                    }
+                }
+            }
+            return blocks;
         }
 
         private static double ExtractJsonDouble(string block, string key, double defVal)

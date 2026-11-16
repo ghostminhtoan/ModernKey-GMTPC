@@ -18,6 +18,8 @@ namespace ModernKey.Hook
     {
         private const int WM_CLIPBOARDUPDATE = 0x031D;
         private const int WM_HOTKEY = 0x0312;
+        private const int WM_QUERYENDSESSION = 0x0011;
+        private const int WM_ENDSESSION = 0x0016;
         private const uint MOD_ALT = 0x0001;
         private const uint MOD_CONTROL = 0x0002;
         private const uint MOD_SHIFT = 0x0004;
@@ -149,6 +151,15 @@ namespace ModernKey.Hook
 
         private IntPtr HwndHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
+            if (msg == WM_QUERYENDSESSION || msg == WM_ENDSESSION)
+            {
+                try
+                {
+                    _historyManager?.SaveAllNow();
+                }
+                catch { }
+                return new IntPtr(1);
+            }
             if (msg == WM_CLIPBOARDUPDATE)
             {
                 OnClipboardUpdate();
