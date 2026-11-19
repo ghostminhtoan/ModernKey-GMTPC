@@ -398,6 +398,7 @@ namespace ModernKey
             {
                 LstClipboard.SelectedItem = match;
                 LstClipboard.ScrollIntoView(match);
+                UpdatePreview(match);
             }
             else if (LstClipboard.Items.Count > 0)
             {
@@ -407,6 +408,7 @@ namespace ModernKey
                 if (firstItem != null)
                 {
                     LstClipboard.ScrollIntoView(firstItem);
+                    UpdatePreview(firstItem);
                 }
             }
             else
@@ -1484,6 +1486,10 @@ namespace ModernKey
                 {
                     KeySender.SuppressClipboardMonitoring = true;
                     SafeSetClipboardText(text);
+
+                    // Thêm trực tiếp vào danh sách Clipboard History để xuất hiện ngay trong bảng
+                    _historyManager?.AddText(text, "GhostKeyVN", null);
+
                     if (TxtStatus != null)
                     {
                         TxtStatus.Text = paths.Count == 1
