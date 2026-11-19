@@ -177,7 +177,10 @@ namespace ModernKey
                         }
                     }
 
-                    EnsureAppropriateSelection();
+                    if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Remove)
+                    {
+                        EnsureAppropriateSelection();
+                    }
                 }
             }));
         }
@@ -208,7 +211,10 @@ namespace ModernKey
                         }
                     }
 
-                    EnsureAppropriateSelection();
+                    if (e.Action != System.Collections.Specialized.NotifyCollectionChangedAction.Remove)
+                    {
+                        EnsureAppropriateSelection();
+                    }
                 }
             }));
         }
@@ -1912,9 +1918,12 @@ namespace ModernKey
                 if (newIdx >= 0)
                 {
                     LstClipboard.SelectedIndex = newIdx;
-                    if (LstClipboard.SelectedItem != null)
+                    if (LstClipboard.SelectedItem is ClipboardItem selItem)
                     {
-                        LstClipboard.ScrollIntoView(LstClipboard.SelectedItem);
+                        _lastActiveItemId = selItem.Id;
+                        LstClipboard.ScrollIntoView(selItem);
+                        var container = LstClipboard.ItemContainerGenerator.ContainerFromItem(selItem) as ListBoxItem;
+                        container?.Focus();
                     }
                 }
             }
@@ -3793,7 +3802,7 @@ namespace ModernKey
                     }
                 }
             }
-            else if ((e.Key == Key.Down || e.Key == Key.Up) && TxtSearch.IsFocused)
+            else if ((e.Key == Key.Down || e.Key == Key.Up) && (TxtSearch.IsFocused || !LstClipboard.IsKeyboardFocusWithin))
             {
                 if (LstClipboard.Items.Count > 0)
                 {
