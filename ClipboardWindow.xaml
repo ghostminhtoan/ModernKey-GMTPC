@@ -930,6 +930,118 @@
                     </Grid>
                 </Grid>
             </Border>
+
+            <!-- 6. Date Range Picker Flyout Modal (Chọn ngày theo phạm vi chỉ định) -->
+            <Border x:Name="PnlDateRangePicker" Grid.Row="0" Grid.RowSpan="4"
+                    Background="#FA080C14" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1.5"
+                    CornerRadius="4" Margin="30" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    MinWidth="520" MaxWidth="620">
+                <Border.Effect>
+                    <DropShadowEffect Color="#00F0FF" BlurRadius="25" ShadowDepth="0" Opacity="0.85" />
+                </Border.Effect>
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Border Grid.Row="0" Background="{StaticResource CyberDark}" CornerRadius="3" Padding="12,8" Margin="0,0,0,14"
+                            BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="📅 PHẠM VI NGÀY // " FontWeight="Bold" FontSize="12" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" />
+                                <TextBlock Text="LỌC CLIPBOARD THEO LỊCH CHỈ ĐỊNH" FontWeight="Bold" FontSize="12" Foreground="{StaticResource CyberNeonYellow}" FontFamily="Consolas" />
+                            </StackPanel>
+                            <Button Click="BtnCloseDateRangePicker_Click" Width="26" Height="22" Padding="0"
+                                    Background="#2B0914" BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}"
+                                    FontWeight="Bold" ToolTip="Đóng (Esc)">
+                                <TextBlock Text="✕" FontSize="11" FontWeight="Bold" Foreground="{StaticResource CyberNeonPink}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Selectors: Từ ngày & Đến ngày chuẩn Dropdown Lịch -->
+                    <Border Grid.Row="1" Background="{StaticResource CyberPanel}" BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1" CornerRadius="3" Padding="14,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Hàng 1: Từ ngày (From Date) -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Từ ngày:" FontFamily="Consolas" FontWeight="Bold" FontSize="12"
+                                       Foreground="{StaticResource CyberNeonCyan}" VerticalAlignment="Center" />
+
+                            <ComboBox x:Name="CboFromDay" Grid.Row="0" Grid.Column="1" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn ngày bắt đầu" />
+                            <ComboBox x:Name="CboFromMonth" Grid.Row="0" Grid.Column="3" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn tháng bắt đầu" />
+                            <ComboBox x:Name="CboFromYear" Grid.Row="0" Grid.Column="5" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn năm bắt đầu" />
+
+                            <!-- Hàng 2: Đến ngày (To Date) -->
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Đến ngày:" FontFamily="Consolas" FontWeight="Bold" FontSize="12"
+                                       Foreground="{StaticResource CyberNeonCyan}" VerticalAlignment="Center" />
+
+                            <ComboBox x:Name="CboToDay" Grid.Row="2" Grid.Column="1" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn ngày kết thúc" />
+                            <ComboBox x:Name="CboToMonth" Grid.Row="2" Grid.Column="3" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn tháng kết thúc" />
+                            <ComboBox x:Name="CboToYear" Grid.Row="2" Grid.Column="5" Height="28" FontFamily="Consolas" FontSize="12"
+                                      ToolTip="Chọn năm kết thúc" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Quick Presets -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,10" VerticalAlignment="Center">
+                        <TextBlock Text="Chọn nhanh:" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource CyberTextDim}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="Hôm nay" Click="BtnPresetDate_Click" Tag="TODAY" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                        <Button Content="Hôm qua" Click="BtnPresetDate_Click" Tag="YESTERDAY" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                        <Button Content="7 ngày qua" Click="BtnPresetDate_Click" Tag="7DAYS" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                        <Button Content="Tháng này" Click="BtnPresetDate_Click" Tag="THISMONTH" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                        <Button Content="Tháng trước" Click="BtnPresetDate_Click" Tag="LASTMONTH" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                        <Button Content="Năm nay" Click="BtnPresetDate_Click" Tag="THISYEAR" Padding="8,3" Margin="0,0,5,0"
+                                Background="#10141E" BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10" Cursor="Hand" />
+                    </StackPanel>
+
+                    <!-- Footer Buttons -->
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TxtDateRangeSummary" Text="Chọn phạm vi ngày để lọc" FontFamily="Consolas" FontSize="11"
+                                   Foreground="{StaticResource CyberNeonYellow}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="✓ ÁP DỤNG LỌC" Click="BtnApplyDateRange_Click"
+                                    Background="#1D2A1F" BorderBrush="#00FF66" Foreground="#00FF66" FontWeight="Bold" Padding="14,6" Margin="0,0,8,0" Cursor="Hand" />
+                            <Button Content="HỦY BỎ" Click="BtnCloseDateRangePicker_Click"
+                                    Background="#2B0914" BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}" FontWeight="Bold" Padding="12,6" Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
     </Border>
 </Grid>

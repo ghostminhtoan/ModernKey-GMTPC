@@ -83,6 +83,8 @@ namespace ModernKey
         private IntPtr _lastTargetHwnd = IntPtr.Zero;
         private ICollectionView _itemsView;
         private string _activeFilter = "ALL";
+        private DateTime? _customFilterDateFrom = null;
+        private DateTime? _customFilterDateTo = null;
         private string _currentMode = "HISTORY";
         public string CurrentMode => _currentMode;
         private string _activeGroupFilter = null;
@@ -421,8 +423,14 @@ namespace ModernKey
 
             if (_activeFilter == "SESSION" && item.Timestamp < _sessionStartTime) return false;
             if (_activeFilter == "TODAY" && item.Timestamp.Date != DateTime.Today) return false;
+            if (_activeFilter == "YESTERDAY" && item.Timestamp.Date != DateTime.Today.AddDays(-1)) return false;
             if (_activeFilter == "WEEK" && item.Timestamp < DateTime.Now.AddDays(-7)) return false;
             if (_activeFilter == "MONTH" && (item.Timestamp.Year != DateTime.Now.Year || item.Timestamp.Month != DateTime.Now.Month)) return false;
+            if (_activeFilter == "CUSTOM_RANGE")
+            {
+                if (_customFilterDateFrom.HasValue && item.Timestamp.Date < _customFilterDateFrom.Value.Date) return false;
+                if (_customFilterDateTo.HasValue && item.Timestamp.Date > _customFilterDateTo.Value.Date) return false;
+            }
 
             // 1.1. Lọc theo Group Yêu thích (Chuẩn Comfort Keys Pro)
             if (_currentMode == "FAVORITES" && !string.IsNullOrEmpty(_activeGroupFilter) && _activeGroupFilter != "-All-")
@@ -603,8 +611,15 @@ namespace ModernKey
             int allCount = targetItems.Count;
             int sessionCount = targetItems.Count(x => x.Timestamp >= _sessionStartTime);
             int todayCount = targetItems.Count(x => x.Timestamp.Date == DateTime.Today);
+            int yesterdayCount = targetItems.Count(x => x.Timestamp.Date == DateTime.Today.AddDays(-1));
             int weekCount = targetItems.Count(x => x.Timestamp >= DateTime.Now.AddDays(-7));
             int monthCount = targetItems.Count(x => x.Timestamp.Year == DateTime.Now.Year && x.Timestamp.Month == DateTime.Now.Month);
+
+            int customRangeCount = 0;
+            if (_customFilterDateFrom.HasValue && _customFilterDateTo.HasValue)
+            {
+                customRangeCount = targetItems.Count(x => x.Timestamp.Date >= _customFilterDateFrom.Value.Date && x.Timestamp.Date <= _customFilterDateTo.Value.Date);
+            }
 
             int txtCount = targetItems.Count(x => x.ContentType == ClipboardContentType.Text);
             int imgCount = targetItems.Count(x => x.ContentType == ClipboardContentType.Image);
@@ -644,8 +659,30 @@ namespace ModernKey
             AddFilterItem("- Tất cả -", "ALL", allCount, "• ");
             AddFilterItem("Phiên này (This session)", "SESSION", sessionCount, "• ");
             AddFilterItem("Hôm nay (Today)", "TODAY", todayCount, "• ");
+            AddFilterItem("Hôm qua (Yesterday)", "YESTERDAY", yesterdayCount, "• ");
             AddFilterItem("Tuần này (This week)", "WEEK", weekCount, "• ");
             AddFilterItem("Tháng này (This month)", "MONTH", monthCount, "• ");
+
+            // Tùy chọn Chọn ngày theo phạm vi chỉ định (Lịch từ ngày - đến ngày)
+            string customRangeHeader = (_customFilterDateFrom.HasValue && _customFilterDateTo.HasValue)
+                ? $"Phạm vi ngày ({_customFilterDateFrom.Value:dd/MM} - {_customFilterDateTo.Value:dd/MM})"
+                : "Phạm vi ngày chỉ định...";
+
+            var miCustomRange = new MenuItem
+            {
+                Header = $"📅 {customRangeHeader} ({customRangeCount})",
+                Style = (Style)FindResource("CyberMenuItem")
+            };
+            if (_activeFilter == "CUSTOM_RANGE")
+            {
+                miCustomRange.FontWeight = FontWeights.Bold;
+                miCustomRange.Foreground = (System.Windows.Media.Brush)FindResource("CyberNeonCyan");
+            }
+            miCustomRange.Click += (s, ev) =>
+            {
+                ShowDateRangePicker();
+            };
+            cm.Items.Add(miCustomRange);
 
             cm.Items.Add(new Separator { Style = (Style)FindResource("CyberMenuSeparator") });
 
@@ -3505,6 +3542,23 @@ namespace ModernKey
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            // Nếu khung chọn ngày theo phạm vi đang mở
+            if (PnlDateRangePicker != null && PnlDateRangePicker.Visibility == Visibility.Visible)
+            {
+                if (e.Key == Key.Escape)
+                {
+                    CloseDateRangePicker();
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.Enter)
+                {
+                    ApplyDateRange();
+                    e.Handled = true;
+                    return;
+                }
+            }
+
             // Nếu khung Quick Look Inspector đang mở
             if (PnlQuickLook != null && PnlQuickLook.Visibility == Visibility.Visible)
             {
@@ -4256,5 +4310,211 @@ namespace ModernKey
                 host.Effect = null;
             }
         }
+
+        #region Date Range Picker (Lọc ngày theo phạm vi chỉ định)
+
+        private bool _isDateRangeInitialized = false;
+
+        private void InitDateRangeControls()
+        {
+            if (_isDateRangeInitialized) return;
+            _isDateRangeInitialized = true;
+
+            // 1. Ngày: 1 - 31
+            for (int d = 1; d <= 31; d++)
+            {
+                CboFromDay.Items.Add(d);
+                CboToDay.Items.Add(d);
+            }
+
+            // 2. Tháng: 1 - 12 (Hiển thị "Tháng 1" .. "Tháng 12" như ảnh người dùng gửi)
+            for (int m = 1; m <= 12; m++)
+            {
+                CboFromMonth.Items.Add($"Tháng {m}");
+                CboToMonth.Items.Add($"Tháng {m}");
+            }
+
+            // 3. Năm: từ năm hiện tại - 5 đến năm hiện tại + 2
+            int curYear = DateTime.Now.Year;
+            for (int y = curYear - 5; y <= curYear + 2; y++)
+            {
+                CboFromYear.Items.Add(y);
+                CboToYear.Items.Add(y);
+            }
+
+            // Mặc định chọn ngày hiện tại hoặc giá trị đã lọc trước đó
+            SetDateRangeControls(
+                _customFilterDateFrom ?? DateTime.Today,
+                _customFilterDateTo ?? DateTime.Today
+            );
+        }
+
+        private void SetDateRangeControls(DateTime fromDate, DateTime toDate)
+        {
+            InitDateRangeControls();
+
+            CboFromDay.SelectedItem = fromDate.Day;
+            CboFromMonth.SelectedIndex = fromDate.Month - 1;
+            CboFromYear.SelectedItem = fromDate.Year;
+
+            CboToDay.SelectedItem = toDate.Day;
+            CboToMonth.SelectedIndex = toDate.Month - 1;
+            CboToYear.SelectedItem = toDate.Year;
+
+            UpdateDateRangeSummary();
+        }
+
+        private void UpdateDateRangeSummary()
+        {
+            if (TxtDateRangeSummary == null) return;
+            if (TryGetDateRangeFromControls(out DateTime fromDate, out DateTime toDate))
+            {
+                if (fromDate > toDate)
+                {
+                    TxtDateRangeSummary.Text = "⚠ Ngày bắt đầu không được lớn hơn ngày kết thúc!";
+                    TxtDateRangeSummary.Foreground = (System.Windows.Media.Brush)FindResource("CyberNeonPink");
+                }
+                else
+                {
+                    TxtDateRangeSummary.Text = $"Từ {fromDate:dd/MM/yyyy} đến {toDate:dd/MM/yyyy}";
+                    TxtDateRangeSummary.Foreground = (System.Windows.Media.Brush)FindResource("CyberNeonYellow");
+                }
+            }
+        }
+
+        private bool TryGetDateRangeFromControls(out DateTime fromDate, out DateTime toDate)
+        {
+            fromDate = DateTime.MinValue;
+            toDate = DateTime.MaxValue;
+
+            try
+            {
+                int fDay = CboFromDay.SelectedItem is int fd ? fd : 1;
+                int fMonth = CboFromMonth.SelectedIndex >= 0 ? CboFromMonth.SelectedIndex + 1 : 1;
+                int fYear = CboFromYear.SelectedItem is int fy ? fy : DateTime.Now.Year;
+
+                int maxFDays = DateTime.DaysInMonth(fYear, fMonth);
+                if (fDay > maxFDays) fDay = maxFDays;
+                fromDate = new DateTime(fYear, fMonth, fDay);
+
+                int tDay = CboToDay.SelectedItem is int td ? td : DateTime.Now.Day;
+                int tMonth = CboToMonth.SelectedIndex >= 0 ? CboToMonth.SelectedIndex + 1 : DateTime.Now.Month;
+                int tYear = CboToYear.SelectedItem is int ty ? ty : DateTime.Now.Year;
+
+                int maxTDays = DateTime.DaysInMonth(tYear, tMonth);
+                if (tDay > maxTDays) tDay = maxTDays;
+                toDate = new DateTime(tYear, tMonth, tDay);
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public void ShowDateRangePicker()
+        {
+            InitDateRangeControls();
+            SetDateRangeControls(
+                _customFilterDateFrom ?? DateTime.Today,
+                _customFilterDateTo ?? DateTime.Today
+            );
+
+            if (PnlDateRangePicker != null)
+            {
+                PnlDateRangePicker.Visibility = Visibility.Visible;
+            }
+        }
+
+        public void CloseDateRangePicker()
+        {
+            if (PnlDateRangePicker != null)
+            {
+                PnlDateRangePicker.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void BtnCloseDateRangePicker_Click(object sender, RoutedEventArgs e)
+        {
+            CloseDateRangePicker();
+        }
+
+        private void BtnPresetDate_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(sender is FrameworkElement fe) || !(fe.Tag is string tag)) return;
+
+            DateTime today = DateTime.Today;
+            DateTime from = today;
+            DateTime to = today;
+
+            switch (tag)
+            {
+                case "TODAY":
+                    from = today;
+                    to = today;
+                    break;
+                case "YESTERDAY":
+                    from = today.AddDays(-1);
+                    to = today.AddDays(-1);
+                    break;
+                case "7DAYS":
+                    from = today.AddDays(-7);
+                    to = today;
+                    break;
+                case "THISMONTH":
+                    from = new DateTime(today.Year, today.Month, 1);
+                    to = today;
+                    break;
+                case "LASTMONTH":
+                    DateTime firstOfThisMonth = new DateTime(today.Year, today.Month, 1);
+                    DateTime lastOfPrevMonth = firstOfThisMonth.AddDays(-1);
+                    from = new DateTime(lastOfPrevMonth.Year, lastOfPrevMonth.Month, 1);
+                    to = lastOfPrevMonth;
+                    break;
+                case "THISYEAR":
+                    from = new DateTime(today.Year, 1, 1);
+                    to = today;
+                    break;
+            }
+
+            SetDateRangeControls(from, to);
+        }
+
+        private void BtnApplyDateRange_Click(object sender, RoutedEventArgs e)
+        {
+            ApplyDateRange();
+        }
+
+        private void ApplyDateRange()
+        {
+            if (!TryGetDateRangeFromControls(out DateTime fromDate, out DateTime toDate))
+            {
+                return;
+            }
+
+            if (fromDate > toDate)
+            {
+                // Hoán đổi nếu người dùng chọn ngược
+                var tmp = fromDate;
+                fromDate = toDate;
+                toDate = tmp;
+            }
+
+            _customFilterDateFrom = fromDate;
+            _customFilterDateTo = toDate;
+            _activeFilter = "CUSTOM_RANGE";
+
+            if (TxtFilterCurrentLabel != null)
+            {
+                TxtFilterCurrentLabel.Text = $"LỌC: {fromDate:dd/MM} - {toDate:dd/MM}";
+            }
+
+            CloseDateRangePicker();
+            _itemsView?.Refresh();
+            EnsureAppropriateSelection();
+        }
+
+        #endregion
     }
 }
