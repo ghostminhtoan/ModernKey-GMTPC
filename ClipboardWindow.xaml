@@ -502,11 +502,12 @@
                         </ListBox.LayoutTransform>
                         <ListBox.ContextMenu>
                             <ContextMenu Style="{StaticResource CyberContextMenu}" Opened="ContextMenu_Opened">
-                                <MenuItem Header="Dán (Paste)" InputGestureText="Enter / Ins" Click="CtxMenuPaste_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="📋 Dán (Paste)" InputGestureText="Enter / Ins" Click="CtxMenuPaste_Click" Style="{StaticResource CyberMenuItem}" />
                                 <MenuItem Header="📂 Mở tệp/ảnh gốc bằng ứng dụng mặc định" InputGestureText="Ctrl+MClick" Click="CtxMenuOpenFile_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem x:Name="CtxMenuCopyPath" Header="📄 Sao chép đường dẫn (Copy Path)" Click="CtxMenuCopyPath_Click" Style="{StaticResource CyberMenuItem}" />
                                 <MenuItem Header="📌 Ghim ra cửa sổ nổi (Sticky Note)..." Click="CtxMenuStickyNote_Click" Style="{StaticResource CyberMenuItem}" />
                                 <MenuItem Header="⭐ Thêm / Chọn Group Yêu thích..." InputGestureText="Ctrl+D" Click="CtxMenuToggleFav_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Bỏ khỏi Yêu thích" Click="CtxMenuRemoveFav_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="☆ Bỏ khỏi Yêu thích" Click="CtxMenuRemoveFav_Click" Style="{StaticResource CyberMenuItem}" />
                                 
                                 <MenuItem x:Name="CtxMenuWebAi" Header="🌐 Trích xuất chữ qua Web AI" Style="{StaticResource CyberMenuItem}">
                                     <MenuItem Header="🌐 1. Google Dịch Ảnh (Tự động OCR 1 chạm)" Click="MnuWebAiTranslate_Click" Style="{StaticResource CyberMenuItem}" />
@@ -518,7 +519,7 @@
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
                                 <!-- Tính năng Làm mờ Clipboard: chỉ áp dụng cho mục đang chọn (Selective Item Blur) -->
                                 <MenuItem x:Name="MnuBlurRoot" Header="🎭 Làm mờ mục đã chọn" Style="{StaticResource CyberMenuItem}">
-                                    <MenuItem x:Name="MnuToggleBlur" Header="Bật/Tắt làm mờ mục này" Click="MnuToggleBlur_Click" Style="{StaticResource CyberMenuItem}" />
+                                    <MenuItem x:Name="MnuToggleBlur" Header="👁 Bật/Tắt làm mờ mục này" Click="MnuToggleBlur_Click" Style="{StaticResource CyberMenuItem}" />
                                     <Separator Style="{StaticResource CyberMenuSeparator}" />
                                     <MenuItem x:Name="MnuBlurBlur" StaysOpenOnClick="True" Style="{StaticResource CyberMenuItem}">
                                         <MenuItem.Header>
@@ -546,28 +547,28 @@
                                 </MenuItem>
 
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem Header="Chỉnh sửa (Edit)" InputGestureText="Alt+Enter" Click="CtxMenuEdit_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Xem trước (Preview)" InputGestureText="Space" Click="CtxMenuPreview_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Lưu thành tệp... (Save As...)" InputGestureText="Ctrl+S" Click="CtxMenuSaveAs_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Xóa (Delete)" InputGestureText="Del" Click="CtxMenuDelete_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Xóa tất cả (Delete All)" Click="CtxMenuDeleteAll_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="✏️ Chỉnh sửa (Edit)" InputGestureText="Alt+Enter" Click="CtxMenuEdit_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="👁️ Xem trước (Preview)" InputGestureText="Space" Click="CtxMenuPreview_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="💾 Lưu thành tệp... (Save As...)" InputGestureText="Ctrl+S" Click="CtxMenuSaveAs_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="🗑️ Xóa (Delete)" InputGestureText="Del" Click="CtxMenuDelete_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="❌ Xóa tất cả (Delete All)" Click="CtxMenuDeleteAll_Click" Style="{StaticResource CyberMenuItem}" />
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem Header="Sao chép vào Clipboard" InputGestureText="Ctrl+C" Click="CtxMenuCopy_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Gộp các đoạn văn bản đã chọn" Click="CtxMenuMerge_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="📄 Sao chép vào Clipboard" InputGestureText="Ctrl+C" Click="CtxMenuCopy_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="📑 Gộp các đoạn văn bản đã chọn" Click="CtxMenuMerge_Click" Style="{StaticResource CyberMenuItem}" />
                                 <MenuItem x:Name="CtxMenuMergeFiles" Header="📁 Gộp các tệp đã chọn thành 1 danh sách" Click="CtxMenuMergeFiles_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Tùy chọn định dạng gộp..." Click="BtnMergeOptionsMenu_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="⚙️ Tùy chọn định dạng gộp..." Click="BtnMergeOptionsMenu_Click" Style="{StaticResource CyberMenuItem}" />
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem x:Name="CtxMenuMergeImagesVertical" Header="Gộp ảnh đã chọn: Ghép dọc (↕ Trên - Dưới)" Click="CtxMenuMergeImagesVertical_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem x:Name="CtxMenuMergeImagesHorizontal" Header="Gộp ảnh đã chọn: Ghép ngang (↔ Trái - Phải)" Click="CtxMenuMergeImagesHorizontal_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem x:Name="CtxMenuMergeImagesVertical" Header="↕️ Gộp ảnh đã chọn: Ghép dọc (↕ Trên - Dưới)" Click="CtxMenuMergeImagesVertical_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem x:Name="CtxMenuMergeImagesHorizontal" Header="↔️ Gộp ảnh đã chọn: Ghép ngang (↔ Trái - Phải)" Click="CtxMenuMergeImagesHorizontal_Click" Style="{StaticResource CyberMenuItem}" />
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem Header="Chọn tất cả (Select All)" InputGestureText="Ctrl+A" Click="CtxMenuSelectAll_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="☑️ Chọn tất cả (Select All)" InputGestureText="Ctrl+A" Click="CtxMenuSelectAll_Click" Style="{StaticResource CyberMenuItem}" />
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem Header="Di chuyển lên (Move Up)" InputGestureText="Ctrl+Up" Click="CtxMenuMoveUp_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Di chuyển xuống (Move Down)" InputGestureText="Ctrl+Down" Click="CtxMenuMoveDown_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="⬆️ Di chuyển lên (Move Up)" InputGestureText="Ctrl+Up" Click="CtxMenuMoveUp_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="⬇️ Di chuyển xuống (Move Down)" InputGestureText="Ctrl+Down" Click="CtxMenuMoveDown_Click" Style="{StaticResource CyberMenuItem}" />
                                 <Separator Style="{StaticResource CyberMenuSeparator}" />
-                                <MenuItem Header="Sao lưu mục đã chọn (ZIP)..." Click="CtxMenuBackup_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Sao lưu toàn bộ Clipboard (ZIP)..." Click="CtxMenuBackupAll_Click" Style="{StaticResource CyberMenuItem}" />
-                                <MenuItem Header="Khôi phục từ tệp sao lưu (ZIP / JSON)..." Click="CtxMenuRestore_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="📦 Sao lưu mục đã chọn (ZIP)..." Click="CtxMenuBackup_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="🗄️ Sao lưu toàn bộ Clipboard (ZIP)..." Click="CtxMenuBackupAll_Click" Style="{StaticResource CyberMenuItem}" />
+                                <MenuItem Header="🔄 Khôi phục từ tệp sao lưu (ZIP / JSON)..." Click="CtxMenuRestore_Click" Style="{StaticResource CyberMenuItem}" />
                             </ContextMenu>
                         </ListBox.ContextMenu>
                         <ListBox.ItemTemplate>

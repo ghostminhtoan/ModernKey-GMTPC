@@ -1454,6 +1454,61 @@ namespace ModernKey
             }
         }
 
+        private void CtxMenuCopyPath_Click(object sender, RoutedEventArgs e)
+        {
+            var selected = LstClipboard?.SelectedItems?.Cast<ClipboardItem>().ToList();
+            if (selected == null || selected.Count == 0) return;
+
+            var paths = new List<string>();
+            foreach (var it in selected)
+            {
+                if (it.ContentType == ClipboardContentType.Files)
+                {
+                    paths.AddRange(it.FilePaths);
+                }
+                else if (it.ContentType == ClipboardContentType.Image)
+                {
+                    string p = ClipboardItem.GetFullImagePath(it);
+                    if (!string.IsNullOrEmpty(p)) paths.Add(p);
+                }
+                else if (!string.IsNullOrEmpty(it.TextContent) && (File.Exists(it.TextContent.Trim()) || Directory.Exists(it.TextContent.Trim())))
+                {
+                    paths.Add(it.TextContent.Trim());
+                }
+            }
+
+            if (paths.Count > 0)
+            {
+                string text = string.Join(Environment.NewLine, paths.Distinct());
+                try
+                {
+                    KeySender.SuppressClipboardMonitoring = true;
+                    SafeSetClipboardText(text);
+                    if (TxtStatus != null)
+                    {
+                        TxtStatus.Text = paths.Count == 1
+                            ? $"✓ Đã sao chép đường dẫn: {paths[0]}"
+                            : $"✓ Đã sao chép {paths.Count} đường dẫn tệp/thư mục!";
+                    }
+                }
+                finally
+                {
+                    ThreadPool.QueueUserWorkItem(_ =>
+                    {
+                        Thread.Sleep(500);
+                        KeySender.SuppressClipboardMonitoring = false;
+                    });
+                }
+            }
+            else
+            {
+                if (TxtStatus != null)
+                {
+                    TxtStatus.Text = "⚠ Không tìm thấy đường dẫn tệp/thư mục hợp lệ trong mục đã chọn.";
+                }
+            }
+        }
+
         private void BtnPasteDirect_Click(object sender, RoutedEventArgs e)
         {
             ExecutePasteSelected(false, false);
@@ -4115,6 +4170,10 @@ namespace ModernKey
             }
 
             int fileSelCount = selectedList.Count(x => x.ContentType == ClipboardContentType.Files);
+            if (CtxMenuCopyPath != null)
+            {
+                CtxMenuCopyPath.Visibility = (fileSelCount > 0 || isImage) ? Visibility.Visible : Visibility.Collapsed;
+            }
             if (CtxMenuMergeFiles != null)
             {
                 CtxMenuMergeFiles.IsEnabled = fileSelCount >= 2;
