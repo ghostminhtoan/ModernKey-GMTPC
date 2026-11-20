@@ -880,7 +880,7 @@
                     <!-- WebView2 Container & Loading State -->
                     <Border Grid.Row="1" Background="#0A0210" CornerRadius="4"
                             BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1.5">
-                        <Grid>
+                        <Grid x:Name="AiWebViewContainer">
                             <wv2:WebView2 x:Name="AiWebView" Visibility="Visible" />
 
                             <!-- Overlay hướng dẫn khi khởi tạo hoặc chưa cài WebView2 Runtime -->

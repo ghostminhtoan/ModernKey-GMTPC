@@ -1526,7 +1526,27 @@ del ""%~f0""
 
         private async void EnsureAiWorkspaceInitialized()
         {
-            if (_isAiInitialized || AiWebView == null) return;
+            if (_isAiInitialized) return;
+
+            // Nếu control AiWebView đã bị Dispose hoặc chưa có trong container, tạo mới instance sạch
+            if (AiWebView == null || AiWebViewContainer != null && !AiWebViewContainer.Children.Contains(AiWebView))
+            {
+                if (AiWebViewContainer != null)
+                {
+                    AiWebViewContainer.Children.Clear();
+                    AiWebView = new Microsoft.Web.WebView2.Wpf.WebView2
+                    {
+                        Visibility = Visibility.Visible
+                    };
+                    AiWebViewContainer.Children.Add(AiWebView);
+                    if (PnlAiNotice != null)
+                    {
+                        AiWebViewContainer.Children.Add(PnlAiNotice);
+                    }
+                }
+            }
+
+            if (AiWebView == null) return;
 
             try
             {
@@ -1682,11 +1702,11 @@ del ""%~f0""
 
         private void MnuAiOpenWeb_Click(object sender, RoutedEventArgs e)
         {
+            EnsureAiWorkspaceInitialized();
             if (AiWebView != null)
             {
                 AiWebView.Visibility = Visibility.Visible;
             }
-            EnsureAiWorkspaceInitialized();
             if (_isAiInitialized && AiWebView?.CoreWebView2 != null && !string.IsNullOrEmpty(_currentAiUrl))
             {
                 AiWebView.CoreWebView2.Navigate(_currentAiUrl);
@@ -1704,6 +1724,11 @@ del ""%~f0""
                 if (AiWebView != null)
                 {
                     AiWebView.Dispose();
+                    if (AiWebViewContainer != null && AiWebViewContainer.Children.Contains(AiWebView))
+                    {
+                        AiWebViewContainer.Children.Remove(AiWebView);
+                    }
+                    AiWebView = null;
                     _isAiInitialized = false;
                 }
 
