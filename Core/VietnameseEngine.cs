@@ -261,11 +261,16 @@ namespace ModernKey.Core
                 ch = targetUpper ? char.ToUpper(ch) : char.ToLower(ch);
             }
 
-            try
+            // Ghi nhận thống kê trên luồng nền (ThreadPool) để không gây giật/lag luồng bàn phím
+            bool isCurrentVietnamese = _settings.IsVietnamese;
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
             {
-                TypingStatsManager.Instance.RecordKeystroke(isWordBreak: false, isVietnamese: _settings.IsVietnamese);
-            }
-            catch { }
+                try
+                {
+                    TypingStatsManager.Instance.RecordKeystroke(isWordBreak: false, isVietnamese: isCurrentVietnamese);
+                }
+                catch { }
+            });
 
             // 0. Phím ESC: hoàn tác từ tiếng Việt về ký tự gốc nếu bật EscKeyUndo, hoặc reset engine
             if (vkCode == 0x1B)

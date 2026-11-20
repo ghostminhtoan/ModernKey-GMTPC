@@ -270,6 +270,7 @@ namespace ModernKey.Core
                             Shortcuts.Add(item);
                         }
                         EnsureBlockAndReplacePresets();
+                        RebuildFastLookup();
                         return;
                     }
                 }
@@ -282,6 +283,7 @@ namespace ModernKey.Core
             // Tạo các mục mẫu chuẩn xác mô phỏng trọn vẹn Đợt 1 đến Đợt 5 từ Comfort Keys Pro
             LoadDefaultPresets();
             Save();
+            RebuildFastLookup();
         }
 
         private void EnsureBlockAndReplacePresets()
@@ -320,6 +322,7 @@ namespace ModernKey.Core
                 }
                 string json = SerializeJson(Shortcuts.ToList());
                 File.WriteAllText(path, json, Encoding.UTF8);
+                RebuildFastLookup();
             }
             catch { }
         }
@@ -649,12 +652,62 @@ namespace ModernKey.Core
         private readonly HashSet<uint> _currentlyBlockedKeys = new HashSet<uint>();
         private readonly Dictionary<uint, ActiveKeyReplacement> _activeReplacements = new Dictionary<uint, ActiveKeyReplacement>();
 
+        // Cache bảng tra cứu O(1) tăng tốc tối đa luồng bàn phím
+        private readonly Dictionary<string, ComfortShortcutItem> _shortcutLookup = new Dictionary<string, ComfortShortcutItem>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<uint, ComfortShortcutItem> _singleKeyBlockOrReplaceLookup = new Dictionary<uint, ComfortShortcutItem>();
+        private volatile bool _hasActiveReplacementsOrBlocks = false;
+
+        public void RebuildFastLookup()
+        {
+            lock (_lockObj)
+            {
+                _shortcutLookup.Clear();
+                _singleKeyBlockOrReplaceLookup.Clear();
+                bool hasAnyBlockOrReplace = false;
+
+                foreach (var s in Shortcuts)
+                {
+                    if (s == null || !s.IsEnabled || string.IsNullOrEmpty(s.KeyCombination)) continue;
+
+                    string combo = s.KeyCombination.Trim();
+                    if (!_shortcutLookup.ContainsKey(combo))
+                    {
+                        _shortcutLookup[combo] = s;
+                    }
+
+                    string norm = NormalizeShortcutTokens(combo);
+                    if (!string.IsNullOrEmpty(norm) && !_shortcutLookup.ContainsKey(norm))
+                    {
+                        _shortcutLookup[norm] = s;
+                    }
+
+                    if (s.ActionType == ShortcutActionType.ReplaceKey || s.ActionType == ShortcutActionType.BlockKey)
+                    {
+                        hasAnyBlockOrReplace = true;
+                        // Nếu là phím đơn (không có modifier như Apps, F1..)
+                        if (combo.IndexOf('+') < 0)
+                        {
+                            uint vk = GetVkFromFriendlyName(combo);
+                            if (vk > 0 && !_singleKeyBlockOrReplaceLookup.ContainsKey(vk))
+                            {
+                                _singleKeyBlockOrReplaceLookup[vk] = s;
+                            }
+                        }
+                    }
+                }
+
+                _hasActiveReplacementsOrBlocks = hasAnyBlockOrReplace;
+            }
+        }
+
         public void GetActiveRemappedModifiers(out bool remappedCtrl, out bool remappedAlt, out bool remappedShift, out bool remappedWin)
         {
             remappedCtrl = false;
             remappedAlt = false;
             remappedShift = false;
             remappedWin = false;
+
+            if (_activeReplacements.Count == 0) return;
 
             lock (_lockObj)
             {
@@ -670,6 +723,11 @@ namespace ModernKey.Core
 
         public bool TryHandleBlockOrReplaceKeyDown(uint vk, bool ctrl, bool alt, bool shift, bool win)
         {
+            if (!_hasActiveReplacementsOrBlocks && _currentlyBlockedKeys.Count == 0 && _activeReplacements.Count == 0)
+            {
+                return false;
+            }
+
             string combo = BuildCombinationString(vk, ctrl, alt, shift, win);
             ComfortShortcutItem match = null;
 
@@ -682,12 +740,18 @@ namespace ModernKey.Core
             // thì kiểm tra xem chính phím này có rule ReplaceKey hoặc BlockKey độc lập không
             if (match == null)
             {
-                string singleKeyName = GetKeyFriendlyName(vk);
-                if (!string.IsNullOrEmpty(singleKeyName))
+                lock (_lockObj)
                 {
-                    match = Shortcuts.FirstOrDefault(s => s.IsEnabled &&
-                                                          (s.ActionType == ShortcutActionType.ReplaceKey || s.ActionType == ShortcutActionType.BlockKey) &&
-                                                          string.Equals(s.KeyCombination, singleKeyName, StringComparison.OrdinalIgnoreCase));
+                    if (!_singleKeyBlockOrReplaceLookup.TryGetValue(vk, out match))
+                    {
+                        string singleKeyName = GetKeyFriendlyName(vk);
+                        if (!string.IsNullOrEmpty(singleKeyName))
+                        {
+                            match = Shortcuts.FirstOrDefault(s => s.IsEnabled &&
+                                                                  (s.ActionType == ShortcutActionType.ReplaceKey || s.ActionType == ShortcutActionType.BlockKey) &&
+                                                                  string.Equals(s.KeyCombination, singleKeyName, StringComparison.OrdinalIgnoreCase));
+                        }
+                    }
                 }
             }
 
@@ -828,12 +892,26 @@ namespace ModernKey.Core
         {
             if (string.IsNullOrEmpty(combo)) return null;
 
+            lock (_lockObj)
+            {
+                if (_shortcutLookup.TryGetValue(combo, out var fastMatch))
+                {
+                    return fastMatch;
+                }
+
+                string normalizedTarget = NormalizeShortcutTokens(combo);
+                if (!string.IsNullOrEmpty(normalizedTarget) && _shortcutLookup.TryGetValue(normalizedTarget, out var fastNormMatch))
+                {
+                    return fastNormMatch;
+                }
+            }
+
             var match = Shortcuts.FirstOrDefault(s => string.Equals(s.KeyCombination, combo, StringComparison.OrdinalIgnoreCase));
             if (match != null) return match;
 
             // So sánh chuẩn hóa không phân biệt thứ tự modifier (Ctrl+Win+Left == Win+Ctrl+Left)
-            string normalizedTarget = NormalizeShortcutTokens(combo);
-            match = Shortcuts.FirstOrDefault(s => string.Equals(NormalizeShortcutTokens(s.KeyCombination), normalizedTarget, StringComparison.OrdinalIgnoreCase));
+            string normTarget = NormalizeShortcutTokens(combo);
+            match = Shortcuts.FirstOrDefault(s => string.Equals(NormalizeShortcutTokens(s.KeyCombination), normTarget, StringComparison.OrdinalIgnoreCase));
             if (match != null) return match;
 
             // Thử các biến thể tương thích (Num <-> Nm, Menu <-> Apps, Pause <-> Break)

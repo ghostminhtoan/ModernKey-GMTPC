@@ -2042,6 +2042,7 @@ clóe // close # có khoảng trắng và comment inline
                     sb.AppendLine($"  FAIL Telex bugfix: char='{resChar}'(chả), rest='{resRest}'(rét), resst='{resResst}'(rest), resp='{resResponsive}'(responsive), quawrng='{resQuawrng}'(quẳng), quawng='{resQuawng}'(quăng), muaw='{resMuaw}'(mưa), quow='{resQuow}'(quơ)");
                 }
             }
+            TestUserPassageAllMethods(sb, ref allPassed);
             Test5Paragraphs(sb, ref allPassed);
 
             sb.AppendLine(allPassed ? "=== TAT CA CAC TEST DEU PASS 100% ===" : "=== CO TEST THAT BAI ===");
@@ -2165,6 +2166,61 @@ clóe // close # có khoảng trắng và comment inline
             }
 
             return screen.ToString();
+        }
+
+        private static void TestUserPassageAllMethods(StringBuilder sb, ref bool allPassed)
+        {
+            sb.AppendLine("[TEST USER PASSAGE - TELEX, VNI, SIMPLETELEX, TUBINHTRAN]");
+            string expected = "Sáng sớm, dì Tư bưng tô phở nóng hổi ra sân vườn. Những chiếc lá bàng khẽ rung rinh trước gió thu se lạnh. Chú mèo mướp nằm cuộn tròn bên bậc thềm đá, lim dim mắt tận hưởng ánh nắng vàng rực rỡ. Xa xa, tiếng chuông chùa ngân vang trầm ấm, báo hiệu một ngày mới bình yên và rạng rỡ bắt đầu.";
+
+            // Telex
+            string telexInput = "Sangs sowsm, dif Tuw buwng too phowr nosng hoori ra saan vuowfn. Nhuwngx chieecs las bangf khex rung rinh truowsc gios thu se lanhj. Chus meof muowsp nawfm cuoojn trofn been baajc theefm ddas, lim dim mawts taajn huowrng asnh nawngs vangf ruwcj rowx. Xa xa, tieengs chuoong chuaf ngaan vang traafm aams, baos hieeuj mootj ngayf mowsi binhf yeen vaf rangj rowx bawts ddaauf.";
+
+            // VNI
+            string vniInput = "Sang1 so7m1, di2 Tu7 bu7ng to6 pho73 nong1 ho6i3 ra sa6n vu7o7n2. Nhu7ng4 chie6c1 la1 bang2 khe4 rung rinh tru7o7c1 gio1 thu se lanh5. Chu1 meo2 mu7o7p1 na8m2 cuo6n5 tron2 be6n ba6c5 the6m2 d9a1, lim dim ma8t1 ta6n5 hu7o7ng3 anh1 na8ng1 vang2 ru7c5 ro74. Xa xa, tie6ng1 chuo6ng chua2 nga6n vang tra6m2 a6m1, bao1 hie6u5 mo6t5 ngay2 mo7i1 binh2 ye6n va2 rang5 ro74 ba8t1 d9a6u2.";
+
+            // Simple Telex
+            string simpleTelexInput = "Sangs sowsm, dif Tuw buwng too phowr nosng hoori ra saan vuowfn. Nhuwngx chieecs las bangf khex rung rinh truowsc gios thu se lanhj. Chus meof muowsp nawfm cuoojn trofn been baajc theefm ddas, lim dim mawts taajn huowrng asnh nawngs vangf ruwcj rowx. Xa xa, tieengs chuoong chuaf ngaan vang traafm aams, baos hieeuj mootj ngayf mowsi binhf yeen vaf rangj rowx bawts ddaauf.";
+
+            // Tư Bình Trần:
+            // Sáng: Sang1, sớm: s]m1, dì: di2, Tư: T[, bưng: b[ng, tô: t8, phở: ph]3, nóng: nong1, hổi: h8i3 (hoặc hoi33 / h8i3)
+            // ra: ra, sân: s6n, vườn: v[]n2.
+            // Những: Nh[ng4, chiếc: chi7c1, lá: la1, bàng: bang2, khẽ: khe4, rung: rung, rinh: rinh, trước: tr[]c1, gió: gio1, thu: thu, se: se, lạnh: lanh5.
+            // Chú: Chu1, mèo: meo2, mướp: m[]p1, nằm: n9m2, cuộn: cu8n5, tròn: tron2, bên: b7n, bậc: b6c5, thềm: th7m2, đá: dda1,
+            // lim: lim, dim: dim, mắt: m9t1, tận: t6n5, hưởng: h[]ng3, ánh: anh1, nắng: n9ng1, vàng: vang2, rực: r[c5, rỡ: r]4.
+            // Xa: Xa, xa: xa, tiếng: ti7ng1, chuông: chu8ng, chùa: chua2, ngân: ng6n, vang: vang, trầm: tr6m2, ấm: 6m1,
+            // báo: bao1, hiệu: hi7u5, một: m8t5, ngày: ngay2, mới: m]i1, bình: binh2, yên: y7n, và: va2, rạng: rang5, rỡ: r]4, bắt: b9t1, đầu: dd6u2.
+            string tbtInput = "Sang1 s]m1, di2 T[ b[ng t8 ph]3 nong1 h8i3 ra s6n v[]n2. Nh[ng4 chi7c1 la1 bang2 khe4 rung rinh tr[]c1 gio1 thu se lanh5. Chu1 meo2 m[]p1 n9m2 cu8n5 tron2 b7n b6c5 th7m2 dda1, lim dim m9t1 t6n5 h[]ng3 anh1 n9ng1 vang2 r[c5 r]4. Xa xa, ti7ng1 chu8ng chua2 ng6n vang tr6m2 6m1, bao1 hi7u5 m8t5 ngay2 m]i1 binh2 y7n va2 rang5 r]4 b9t1 dd6u2.";
+
+            var testSuite = new (InputMethod method, string input)[]
+            {
+                (InputMethod.Telex, telexInput),
+                (InputMethod.Vni, vniInput),
+                (InputMethod.SimpleTelex, simpleTelexInput),
+                (InputMethod.TuBinhTran, tbtInput)
+            };
+
+            foreach (var item in testSuite)
+            {
+                var settings = new AppSettings
+                {
+                    IsVietnamese = true,
+                    CurrentInputMethod = item.method,
+                    ModernToneRules = true,
+                    UpperCaseFirstChar = false
+                };
+                var engine = new VietnameseEngine(settings, new MacroManager());
+                string actual = SimulateTypingSentence(engine, item.input);
+                if (actual == expected)
+                {
+                    sb.AppendLine($"  PASS {item.method} User Passage");
+                }
+                else
+                {
+                    allPassed = false;
+                    sb.AppendLine($"  FAIL {item.method} User Passage:\n    Ket qua : '{actual}'\n    Mong doi: '{expected}'");
+                }
+            }
         }
 
         private static void Test5Paragraphs(StringBuilder sb, ref bool allPassed)

@@ -11,10 +11,28 @@ namespace ModernKey.Core
     public class MacroManager
     {
         public ObservableCollection<MacroEntry> MacroList { get; } = new ObservableCollection<MacroEntry>();
+        private readonly Dictionary<string, string> _macroLookup = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly object _macroLock = new object();
 
         public MacroManager()
         {
+            MacroList.CollectionChanged += (s, e) => RebuildLookup();
             Load();
+        }
+
+        private void RebuildLookup()
+        {
+            lock (_macroLock)
+            {
+                _macroLookup.Clear();
+                foreach (var item in MacroList)
+                {
+                    if (item != null && !string.IsNullOrEmpty(item.Shortcut))
+                    {
+                        _macroLookup[item.Shortcut] = item.Replacement;
+                    }
+                }
+            }
         }
 
         public void Load()
@@ -71,50 +89,50 @@ namespace ModernKey.Core
             replacement = null;
             if (string.IsNullOrEmpty(word)) return false;
 
-            foreach (var item in MacroList)
+            string rep = null;
+            lock (_macroLock)
             {
-                if (string.Equals(item.Shortcut, word, StringComparison.OrdinalIgnoreCase))
+                if (!_macroLookup.TryGetValue(word, out rep))
                 {
-                    string rep = item.Replacement;
-
-                    if (autoCaps && rep.Length > 0)
-                    {
-                        // Kiểm tra nếu word viết hoa toàn bộ: ví dụ "VN" -> "VIỆT NAM"
-                        bool allUpper = true;
-                        bool hasLetter = false;
-                        for (int i = 0; i < word.Length; i++)
-                        {
-                            if (char.IsLetter(word[i]))
-                            {
-                                hasLetter = true;
-                                if (!char.IsUpper(word[i]))
-                                {
-                                    allUpper = false;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (allUpper && hasLetter && word.Length > 1)
-                        {
-                            rep = rep.ToUpper();
-                        }
-                        else if (char.IsUpper(word[0]))
-                        {
-                            rep = char.ToUpper(rep[0]) + (rep.Length > 1 ? rep.Substring(1) : string.Empty);
-                        }
-                    }
-
-                    if (rep != null && rep.IndexOf('{') >= 0)
-                    {
-                        rep = ExpandDynamicPlaceholders(rep);
-                    }
-
-                    replacement = rep;
-                    return true;
+                    return false;
                 }
             }
-            return false;
+
+            if (autoCaps && rep.Length > 0)
+            {
+                // Kiểm tra nếu word viết hoa toàn bộ: ví dụ "VN" -> "VIỆT NAM"
+                bool allUpper = true;
+                bool hasLetter = false;
+                for (int i = 0; i < word.Length; i++)
+                {
+                    if (char.IsLetter(word[i]))
+                    {
+                        hasLetter = true;
+                        if (!char.IsUpper(word[i]))
+                        {
+                            allUpper = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (allUpper && hasLetter && word.Length > 1)
+                {
+                    rep = rep.ToUpper();
+                }
+                else if (char.IsUpper(word[0]))
+                {
+                    rep = char.ToUpper(rep[0]) + (rep.Length > 1 ? rep.Substring(1) : string.Empty);
+                }
+            }
+
+            if (rep != null && rep.IndexOf('{') >= 0)
+            {
+                rep = ExpandDynamicPlaceholders(rep);
+            }
+
+            replacement = rep;
+            return true;
         }
 
         public static string ExpandDynamicPlaceholders(string text)

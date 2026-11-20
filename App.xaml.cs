@@ -195,6 +195,13 @@ namespace ModernKey
 
             base.OnStartup(e);
 
+            // Tối ưu độ trễ bộ gõ: Nâng Process Priority lên High để Hook Message Loop phản hồi tức thì
+            try
+            {
+                Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
+            }
+            catch { }
+
             // 0. Đảm bảo khởi tạo thư mục .portable riêng biệt cho folder chứa file exe
             SettingsManager.EnsurePortableDirectory();
             try
