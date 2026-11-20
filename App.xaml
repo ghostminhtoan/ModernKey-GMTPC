@@ -271,7 +271,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="MenuItem">
-                        <Border x:Name="border" Background="Transparent" CornerRadius="2" Padding="{TemplateBinding Padding}" Margin="1,1">
+                        <Border x:Name="border" Background="#0D111A" CornerRadius="2" Padding="{TemplateBinding Padding}" Margin="1,1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" MinWidth="22" />
@@ -280,7 +280,11 @@
                                 </Grid.ColumnDefinitions>
                                 <ContentPresenter Grid.Column="0" ContentSource="Icon" Margin="0,0,6,0" VerticalAlignment="Center" />
                                 <ContentPresenter Grid.Column="1" x:Name="contentPresenter" ContentSource="Header"
-                                                  RecognizesAccessKey="True" VerticalAlignment="Center" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                                  RecognizesAccessKey="True" VerticalAlignment="Center" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}">
+                                    <TextBlock.Foreground>
+                                        <SolidColorBrush Color="#80DEEA" />
+                                    </TextBlock.Foreground>
+                                </ContentPresenter>
                                 <TextBlock Grid.Column="2" x:Name="txtGesture" Text="{TemplateBinding InputGestureText}"
                                            Foreground="{StaticResource CyberNeonYellow}" FontFamily="Consolas" FontSize="10"
                                            VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0" />
@@ -314,11 +318,11 @@
                             </Trigger>
                             <Trigger Property="IsHighlighted" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#1A293E" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="Foreground" Value="#00F0FF" />
                             </Trigger>
                             <Trigger Property="IsSubmenuOpen" Value="True">
                                 <Setter TargetName="border" Property="Background" Value="#1A293E" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="Foreground" Value="#00F0FF" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Foreground" Value="#55657E" />

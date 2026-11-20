@@ -784,7 +784,7 @@
                 <TabItem.Header>
                     <TextBlock Text="AI WORKSPACE">
                         <TextBlock.ContextMenu>
-                            <ContextMenu>
+                            <ContextMenu Background="#0D111A" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1.2">
                                 <MenuItem Header="⚡ Mở Web AI (Bật lại Chromium WebView2)" Click="MnuAiOpenWeb_Click" />
                                 <MenuItem Header="🛑 Đóng Web AI (Giải phóng 100% RAM / Tiết kiệm tài nguyên)" Click="MnuAiCloseWeb_Click" />
                             </ContextMenu>

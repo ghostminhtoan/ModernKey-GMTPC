@@ -1583,11 +1583,20 @@ del ""%~f0""
 
         private void NavigateToAiService(string url, string name)
         {
-            _currentAiUrl = url;
             if (TxtAiCurrentService != null)
             {
                 TxtAiCurrentService.Text = $"[{name.ToUpper()} // SẴN SÀNG]";
             }
+
+            HighlightActiveAiButton(name);
+
+            // Nếu người dùng chọn đúng dịch vụ đang mở, giữ nguyên phiên làm việc và hội thoại hiện tại (không refresh/navigate lại)
+            if (!string.IsNullOrEmpty(_currentAiUrl) && string.Equals(_currentAiUrl.TrimEnd('/'), url.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            _currentAiUrl = url;
 
             if (_isAiInitialized && AiWebView?.CoreWebView2 != null)
             {
@@ -1597,8 +1606,6 @@ del ""%~f0""
                 }
                 catch { }
             }
-
-            HighlightActiveAiButton(name);
         }
 
         private void HighlightActiveAiButton(string activeName)
@@ -1689,10 +1696,29 @@ del ""%~f0""
                 AiWebView.Focus();
                 string escaped = text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
                 string script = @"(function() {
-                    var target = document.querySelector('div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
-                    if (target) {
-                        target.focus();
-                        document.execCommand('insertText', false, """ + escaped + @""");
+                    function tryInsert() {
+                        var target = document.querySelector('rich-textarea div[contenteditable=""true""], div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
+                        if (target && target !== document.body) {
+                            target.focus();
+                            // Thử execCommand
+                            var ok = document.execCommand('insertText', false, """ + escaped + @""");
+                            if (!ok) {
+                                if ('value' in target) {
+                                    target.value = """ + escaped + @""";
+                                    target.dispatchEvent(new Event('input', { bubbles: true }));
+                                    target.dispatchEvent(new Event('change', { bubbles: true }));
+                                } else {
+                                    target.innerText = """ + escaped + @""";
+                                    target.dispatchEvent(new Event('input', { bubbles: true }));
+                                }
+                            }
+                            return true;
+                        }
+                        return false;
+                    }
+                    if (!tryInsert()) {
+                        setTimeout(tryInsert, 400);
+                        setTimeout(tryInsert, 1000);
                     }
                 })();";
                 await AiWebView.CoreWebView2.ExecuteScriptAsync(script);
@@ -1768,6 +1794,17 @@ del ""%~f0""
         {
             try
             {
+                if (AiWebView == null)
+                {
+                    EnsureAiWorkspaceInitialized();
+                }
+
+                // Bảo toàn trực tiếp instance WebView2 và toàn bộ ngữ cảnh/dữ liệu/hội thoại hiện tại sang cửa sổ riêng
+                if (AiWebViewContainer != null && AiWebView != null && AiWebViewContainer.Children.Contains(AiWebView))
+                {
+                    AiWebViewContainer.Children.Remove(AiWebView);
+                }
+
                 var standalone = new Window
                 {
                     Title = $"GHOSTKEY VN // AI WORKSPACE FULL SCREEN - {_currentAiUrl}",
@@ -1779,16 +1816,32 @@ del ""%~f0""
                 };
 
                 var grid = new Grid();
-                var wv = new Microsoft.Web.WebView2.Wpf.WebView2();
-                grid.Children.Add(wv);
+                if (AiWebView != null)
+                {
+                    grid.Children.Add(AiWebView);
+                }
                 standalone.Content = grid;
 
-                standalone.Loaded += async (s, ev) =>
+                if (TxtAiCurrentService != null)
                 {
-                    string userDataFolder = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "ai_webview2_data");
-                    var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, userDataFolder);
-                    await wv.EnsureCoreWebView2Async(env);
-                    wv.CoreWebView2.Navigate(_currentAiUrl);
+                    TxtAiCurrentService.Text = "[WEB AI ĐANG CHẠY TẠI CỬA SỔ RIÊNG]";
+                }
+
+                standalone.Closed += (s, ev) =>
+                {
+                    try
+                    {
+                        grid.Children.Clear();
+                        if (AiWebViewContainer != null && AiWebView != null && !AiWebViewContainer.Children.Contains(AiWebView))
+                        {
+                            AiWebViewContainer.Children.Add(AiWebView);
+                        }
+                        if (TxtAiCurrentService != null && !string.IsNullOrEmpty(_currentAiUrl))
+                        {
+                            TxtAiCurrentService.Text = $"[{_currentAiUrl.ToUpper()} // SẴN SÀNG]";
+                        }
+                    }
+                    catch { }
                 };
 
                 standalone.Show();
@@ -1845,18 +1898,7 @@ del ""%~f0""
                     return;
                 }
 
-                // Thực hiện Focus vào WebView và dán nội dung an toàn
-                AiWebView.Focus();
-                string escaped = clipText.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
-                string simpleScript = @"(function() {
-                    var target = document.querySelector('div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
-                    if (target) {
-                        target.focus();
-                        document.execCommand('insertText', false, """ + escaped + @""");
-                    }
-                })();";
-
-                await AiWebView.CoreWebView2.ExecuteScriptAsync(simpleScript);
+                PasteContentToAi(clipText);
             }
             catch (Exception ex)
             {
