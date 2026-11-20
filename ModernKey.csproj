@@ -17,6 +17,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" GeneratePathProperty="true" />
     <PackageReference Include="System.Buffers" Version="4.6.1" />
     <PackageReference Include="System.Memory" Version="4.6.3" />
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
@@ -52,11 +53,16 @@
       <_LoosePdbs Include="$(TargetDir)*.pdb" Exclude="$(TargetDir)$(TargetName).pdb" />
     </ItemGroup>
 
-    <!-- Copy loose DLLs to .portable\bin and remove from root -->
+    <!-- Copy loose DLLs to lib and remove from root (trừ WebView2Loader.dll nếu cần) -->
     <Copy SourceFiles="@(_LooseDlls)" DestinationFolder="$(TargetDir)lib" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LooseDlls)' != ''" />
     <Delete Files="@(_LooseDlls)" Condition="'@(_LooseDlls)' != ''" />
 
-    <!-- Copy dependency PDBs to .portable\bin and remove from root -->
+    <!-- Copy native WebView2Loader.dll cho cả x64 và x86 vào lib -->
+    <Copy SourceFiles="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" DestinationFolder="$(TargetDir)lib\x64" SkipUnchangedFiles="true" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll')" />
+    <Copy SourceFiles="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x86\native\WebView2Loader.dll" DestinationFolder="$(TargetDir)lib\x86" SkipUnchangedFiles="true" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x86\native\WebView2Loader.dll')" />
+    <Copy SourceFiles="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" DestinationFolder="$(TargetDir)runtimes\win-x64\native" SkipUnchangedFiles="true" Condition="Exists('$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll')" />
+
+    <!-- Copy dependency PDBs to lib and remove from root -->
     <Copy SourceFiles="@(_LoosePdbs)" DestinationFolder="$(TargetDir)lib" SkipUnchangedFiles="true" OverwriteReadOnlyFiles="true" Condition="'@(_LoosePdbs)' != ''" />
     <Delete Files="@(_LoosePdbs)" Condition="'@(_LoosePdbs)' != ''" />
   </Target>

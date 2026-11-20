@@ -69,9 +69,16 @@ namespace ModernKey
             {
                 MainTabControl.SelectionChanged += (s, e) =>
                 {
-                    if (e.Source == MainTabControl && MainTabControl.SelectedIndex == 6)
+                    if (e.Source == MainTabControl)
                     {
-                        RenderTypingStats();
+                        if (MainTabControl.SelectedIndex == 6)
+                        {
+                            RenderTypingStats();
+                        }
+                        else if (MainTabControl.SelectedIndex == 7) // Tab AI Workspace
+                        {
+                            EnsureAiWorkspaceInitialized();
+                        }
                     }
                 };
             }
@@ -1511,6 +1518,193 @@ del ""%~f0""
             }
             catch { }
         }
+
+        #region AI Workspace (WebView2 Portable Multi-Service)
+
+        private bool _isAiInitialized = false;
+        private string _currentAiUrl = "https://gemini.google.com/app";
+
+        private async void EnsureAiWorkspaceInitialized()
+        {
+            if (_isAiInitialized || AiWebView == null) return;
+
+            try
+            {
+                if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Visible;
+                if (TxtAiNoticeTitle != null) TxtAiNoticeTitle.Text = "⚡ KHỞI TẠO AI WORKSPACE...";
+                if (TxtAiNoticeDesc != null) TxtAiNoticeDesc.Text = "Đang thiết lập Chromium WebView2 Portable Session độc lập...";
+
+                // Lưu dữ liệu người dùng (Cookie, Session, Lịch sử đăng nhập Google) chuẩn Portable
+                string userDataFolder = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "ai_webview2_data");
+                if (!System.IO.Directory.Exists(userDataFolder))
+                {
+                    System.IO.Directory.CreateDirectory(userDataFolder);
+                }
+
+                var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, userDataFolder);
+                await AiWebView.EnsureCoreWebView2Async(env);
+
+                AiWebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                AiWebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
+
+                _isAiInitialized = true;
+                if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Collapsed;
+
+                NavigateToAiService(_currentAiUrl, "Google Gemini");
+            }
+            catch (Exception ex)
+            {
+                if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Visible;
+                if (TxtAiNoticeTitle != null) TxtAiNoticeTitle.Text = "⚠ CHƯA CÀI ĐẶT WEBVIEW2 RUNTIME";
+                if (TxtAiNoticeDesc != null) TxtAiNoticeDesc.Text = "Hệ thống Windows cần Microsoft Edge WebView2 Runtime để mở AI trực tiếp. Nhấn nút dưới đây để tải về từ Microsoft (hoặc Windows Update đã có sẵn trên Win 10/11).\nChi tiết lỗi: " + ex.Message;
+                if (BtnInstallWebView2 != null) BtnInstallWebView2.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void NavigateToAiService(string url, string name)
+        {
+            _currentAiUrl = url;
+            if (TxtAiCurrentService != null)
+            {
+                TxtAiCurrentService.Text = $"[{name.ToUpper()} // SẴN SÀNG]";
+            }
+
+            if (_isAiInitialized && AiWebView?.CoreWebView2 != null)
+            {
+                try
+                {
+                    AiWebView.CoreWebView2.Navigate(url);
+                }
+                catch { }
+            }
+
+            HighlightActiveAiButton(name);
+        }
+
+        private void HighlightActiveAiButton(string activeName)
+        {
+            var btnList = new[]
+            {
+                (BtnAiGemini, "Google Gemini", _brushCyan, _brushCyanBg),
+                (BtnAiChatGPT, "ChatGPT", new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0x66)), new SolidColorBrush(Color.FromRgb(0x0F, 0x1F, 0x17))),
+                (BtnAiDeepSeek, "DeepSeek", new SolidColorBrush(Color.FromRgb(0xA0, 0x66, 0xFF)), new SolidColorBrush(Color.FromRgb(0x1E, 0x17, 0x38))),
+                (BtnAiClaude, "Claude", new SolidColorBrush(Color.FromRgb(0xFF, 0x99, 0x33)), new SolidColorBrush(Color.FromRgb(0x26, 0x1A, 0x13))),
+                (BtnAiGoogleTranslate, "Google Dịch", new SolidColorBrush(Color.FromRgb(0x00, 0xAA, 0xFF)), new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x2B)))
+            };
+
+            foreach (var item in btnList)
+            {
+                if (item.Item1 == null) continue;
+                bool isTarget = string.Equals(item.Item2, activeName, StringComparison.OrdinalIgnoreCase);
+                item.Item1.BorderBrush = isTarget ? _brushPink : item.Item3;
+                item.Item1.Foreground = isTarget ? _brushPink : item.Item3;
+            }
+        }
+
+        private void BtnAiGemini_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://gemini.google.com/app", "Google Gemini");
+        }
+
+        private void BtnAiChatGPT_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://chatgpt.com", "ChatGPT");
+        }
+
+        private void BtnAiDeepSeek_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://chat.deepseek.com", "DeepSeek");
+        }
+
+        private void BtnAiClaude_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://claude.ai", "Claude");
+        }
+
+        private void BtnAiGoogleTranslate_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://translate.google.com/?sl=auto&tl=vi&op=translate", "Google Dịch");
+        }
+
+        private void BtnAiReload_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isAiInitialized && AiWebView?.CoreWebView2 != null)
+            {
+                AiWebView.CoreWebView2.Reload();
+            }
+        }
+
+        private void BtnAiOpenExternal_Click(object sender, RoutedEventArgs e)
+        {
+            if (!string.IsNullOrEmpty(_currentAiUrl))
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = _currentAiUrl,
+                        UseShellExecute = true
+                    });
+                }
+                catch { }
+            }
+        }
+
+        private async void BtnAiPasteClipboard_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_isAiInitialized || AiWebView?.CoreWebView2 == null)
+            {
+                MessageBox.Show("AI Workspace chưa sẵn sàng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                string clipText = string.Empty;
+                if (Clipboard.ContainsText())
+                {
+                    clipText = Clipboard.GetText();
+                }
+
+                if (string.IsNullOrEmpty(clipText))
+                {
+                    MessageBox.Show("Clipboard hiện tại không có văn bản!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                // Thực hiện Focus vào WebView và dán nội dung an toàn
+                AiWebView.Focus();
+                string escaped = clipText.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
+                string simpleScript = @"(function() {
+                    var target = document.querySelector('div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
+                    if (target) {
+                        target.focus();
+                        document.execCommand('insertText', false, """ + escaped + @""");
+                    }
+                })();";
+
+                await AiWebView.CoreWebView2.ExecuteScriptAsync(simpleScript);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi dán vào AI: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void BtnInstallWebView2_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
+                    UseShellExecute = true
+                });
+            }
+            catch { }
+        }
+
+        #endregion
 
         protected override void OnClosing(CancelEventArgs e)
         {

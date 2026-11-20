@@ -397,9 +397,15 @@ namespace ModernKey.Tray
             var itemComfort = new ToolStripMenuItem("Phím tắt Comfort Keys Pro...", null, (s, e) => _showComfortShortcutsAction?.Invoke());
             menu.Items.Add(itemComfort);
 
+            var itemAiWorkspace = new ToolStripMenuItem("AI Workspace (Gemini, ChatGPT)...", null, (s, e) =>
+            {
+                _showMainWindowAction?.Invoke(7); // Mở Tab AI Workspace (Tab index 7)
+            });
+            menu.Items.Add(itemAiWorkspace);
+
             var itemAbout = new ToolStripMenuItem("Giới thiệu GhostKeyVN...", null, (s, e) =>
             {
-                _showMainWindowAction?.Invoke(7); // Mở Tab Thông tin (Tab index 7)
+                _showMainWindowAction?.Invoke(8); // Mở Tab Giới thiệu (Tab index 8)
             });
             menu.Items.Add(itemAbout);
 

@@ -1,6 +1,7 @@
 <Window x:Class="ModernKey.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="GHOSTKEY VN // CYBER_EDITION"
         Height="710" Width="900" MinWidth="850" MinHeight="500"
         WindowStartupLocation="CenterScreen"
@@ -776,6 +777,98 @@
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 8: AI Workspace (Gemini, ChatGPT, DeepSeek, Claude) -->
+            <TabItem Header="AI WORKSPACE">
+                <Grid Margin="12,10">
+                    <Grid.RowDefinitions>
+                        <!-- Top Switcher & Control Toolbar -->
+                        <RowDefinition Height="Auto" />
+                        <!-- Browser / Status Area -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Cyberpunk Quick Switcher Toolbar -->
+                    <Border Grid.Row="0" Background="#11051F" CornerRadius="4" Padding="10,8" Margin="0,0,0,10"
+                            BorderBrush="{StaticResource CyberNeonPink}" BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- AI Engine Buttons -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="BtnAiGemini" Content="★ GOOGLE GEMINI" Click="BtnAiGemini_Click"
+                                        Padding="12,5" Margin="0,0,6,0" Background="#0C2028"
+                                        BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
+                                        FontWeight="Bold" FontSize="11" ToolTip="Google Gemini 2.0 (Đăng nhập tài khoản Google trực tiếp)" />
+
+                                <Button x:Name="BtnAiChatGPT" Content="CHATGPT" Click="BtnAiChatGPT_Click"
+                                        Padding="10,5" Margin="0,0,6,0" Background="#0F1F17"
+                                        BorderBrush="#00FF66" Foreground="#00FF66"
+                                        FontWeight="Bold" FontSize="11" ToolTip="OpenAI ChatGPT (Hỗ trợ đăng nhập Google/OpenAI)" />
+
+                                <Button x:Name="BtnAiDeepSeek" Content="DEEPSEEK" Click="BtnAiDeepSeek_Click"
+                                        Padding="10,5" Margin="0,0,6,0" Background="#1E1738"
+                                        BorderBrush="#A066FF" Foreground="#A066FF"
+                                        FontWeight="Bold" FontSize="11" ToolTip="DeepSeek R1 / V3 Reasoning" />
+
+                                <Button x:Name="BtnAiClaude" Content="CLAUDE" Click="BtnAiClaude_Click"
+                                        Padding="10,5" Margin="0,0,6,0" Background="#261A13"
+                                        BorderBrush="#FF9933" Foreground="#FF9933"
+                                        FontWeight="Bold" FontSize="11" ToolTip="Anthropic Claude" />
+
+                                <Button x:Name="BtnAiGoogleTranslate" Content="GOOGLE DỊCH" Click="BtnAiGoogleTranslate_Click"
+                                        Padding="10,5" Margin="0,0,6,0" Background="#14142B"
+                                        BorderBrush="#00AAFF" Foreground="#00AAFF"
+                                        FontSize="11" ToolTip="Google Dịch đa ngôn ngữ" />
+                            </StackPanel>
+
+                            <!-- URL / Status Indicator -->
+                            <TextBlock x:Name="TxtAiCurrentService" Grid.Column="1" VerticalAlignment="Center"
+                                       HorizontalAlignment="Center" FontFamily="Consolas" FontSize="11"
+                                       Foreground="{StaticResource CyberNeonYellow}" Text="[GOOGLE GEMINI // SẴN SÀNG ĐĂNG NHẬP]" />
+
+                            <!-- Utility Actions (Reload, Send Clipboard, Open External) -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="📋 DÁN TỪ CLIPBOARD" Click="BtnAiPasteClipboard_Click"
+                                        Padding="10,5" Margin="0,0,6,0" Background="#2E1C06"
+                                        BorderBrush="#FFCC00" Foreground="#FFCC00"
+                                        FontSize="11" FontWeight="Bold" ToolTip="Tự động lấy văn bản trong Clipboard và dán vào ô hỏi đáp AI" />
+
+                                <Button Content="⟳ RELOAD" Click="BtnAiReload_Click"
+                                        Padding="8,5" Margin="0,0,6,0" Background="#180424"
+                                        BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}"
+                                        FontSize="11" ToolTip="Tải lại trang Web AI hiện tại" />
+
+                                <Button Content="↗ BẬT TRÌNH DUYỆT NGOÀI" Click="BtnAiOpenExternal_Click"
+                                        Padding="8,5" Background="#181822"
+                                        BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberTextSecondary}"
+                                        FontSize="11" ToolTip="Mở dịch vụ AI này trên trình duyệt mặc định của máy tính" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- WebView2 Container & Loading State -->
+                    <Border Grid.Row="1" Background="#0A0210" CornerRadius="4"
+                            BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1.5">
+                        <Grid>
+                            <wv2:WebView2 x:Name="AiWebView" Visibility="Visible" />
+
+                            <!-- Overlay hướng dẫn khi khởi tạo hoặc chưa cài WebView2 Runtime -->
+                            <Border x:Name="PnlAiNotice" Background="#12041D" Visibility="Collapsed" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="6" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1.5" MaxWidth="560">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock x:Name="TxtAiNoticeTitle" Text="⚡ KHỞI TẠO AI WORKSPACE..." FontSize="16" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                                    <TextBlock x:Name="TxtAiNoticeDesc" Text="Đang chuẩn bị môi trường WebView2 độc lập và cấu hình Portable Session..." TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource CyberTextPrimary}" Margin="0,0,0,16" />
+                                    <Button x:Name="BtnInstallWebView2" Content="TẢI WEBVIEW2 RUNTIME TỪ MICROSOFT" Click="BtnInstallWebView2_Click" Padding="14,8" Background="#0C2028" BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}" FontWeight="Bold" HorizontalAlignment="Center" Visibility="Collapsed" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
             </TabItem>
 
             <!-- Tab 7: Giới thiệu -->
