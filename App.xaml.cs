@@ -504,9 +504,14 @@ namespace ModernKey
 
         public void ShowMainWindow(int tabIndex)
         {
+            ShowMainWindow(tabIndex, null, null);
+        }
+
+        public void ShowMainWindow(int tabIndex, string aiServiceUrl, string pasteContent)
+        {
             if (Dispatcher != null && !Dispatcher.CheckAccess())
             {
-                Dispatcher.BeginInvoke(new Action(() => ShowMainWindow(tabIndex)));
+                Dispatcher.BeginInvoke(new Action(() => ShowMainWindow(tabIndex, aiServiceUrl, pasteContent)));
                 return;
             }
 
@@ -522,6 +527,11 @@ namespace ModernKey
                 if (tabIndex >= 0)
                 {
                     _mainWindow.SelectTab(tabIndex);
+                }
+
+                if (!string.IsNullOrEmpty(aiServiceUrl))
+                {
+                    _mainWindow.ActivateAiServiceFromExternal(aiServiceUrl, pasteContent);
                 }
 
                 if (_mainWindow.WindowState == WindowState.Minimized)

@@ -780,7 +780,17 @@
             </TabItem>
 
             <!-- Tab 8: AI Workspace (Gemini, ChatGPT, DeepSeek, Claude) -->
-            <TabItem Header="AI WORKSPACE">
+            <TabItem x:Name="TabItemAiWorkspace">
+                <TabItem.Header>
+                    <TextBlock Text="AI WORKSPACE">
+                        <TextBlock.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="⚡ Mở Web AI (Bật lại Chromium WebView2)" Click="MnuAiOpenWeb_Click" />
+                                <MenuItem Header="🛑 Đóng Web AI (Giải phóng 100% RAM / Tiết kiệm tài nguyên)" Click="MnuAiCloseWeb_Click" />
+                            </ContextMenu>
+                        </TextBlock.ContextMenu>
+                    </TextBlock>
+                </TabItem.Header>
                 <Grid Margin="12,10">
                     <Grid.RowDefinitions>
                         <!-- Top Switcher & Control Toolbar -->
@@ -802,29 +812,39 @@
                             <!-- AI Engine Buttons -->
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button x:Name="BtnAiGemini" Content="★ GOOGLE GEMINI" Click="BtnAiGemini_Click"
-                                        Padding="12,5" Margin="0,0,6,0" Background="#0C2028"
+                                        Padding="10,5" Margin="0,0,5,0" Background="#0C2028"
                                         BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
                                         FontWeight="Bold" FontSize="11" ToolTip="Google Gemini 2.0 (Đăng nhập tài khoản Google trực tiếp)" />
 
                                 <Button x:Name="BtnAiChatGPT" Content="CHATGPT" Click="BtnAiChatGPT_Click"
-                                        Padding="10,5" Margin="0,0,6,0" Background="#0F1F17"
+                                        Padding="9,5" Margin="0,0,5,0" Background="#0F1F17"
                                         BorderBrush="#00FF66" Foreground="#00FF66"
                                         FontWeight="Bold" FontSize="11" ToolTip="OpenAI ChatGPT (Hỗ trợ đăng nhập Google/OpenAI)" />
 
                                 <Button x:Name="BtnAiDeepSeek" Content="DEEPSEEK" Click="BtnAiDeepSeek_Click"
-                                        Padding="10,5" Margin="0,0,6,0" Background="#1E1738"
+                                        Padding="9,5" Margin="0,0,5,0" Background="#1E1738"
                                         BorderBrush="#A066FF" Foreground="#A066FF"
                                         FontWeight="Bold" FontSize="11" ToolTip="DeepSeek R1 / V3 Reasoning" />
 
                                 <Button x:Name="BtnAiClaude" Content="CLAUDE" Click="BtnAiClaude_Click"
-                                        Padding="10,5" Margin="0,0,6,0" Background="#261A13"
+                                        Padding="9,5" Margin="0,0,5,0" Background="#261A13"
                                         BorderBrush="#FF9933" Foreground="#FF9933"
                                         FontWeight="Bold" FontSize="11" ToolTip="Anthropic Claude" />
 
                                 <Button x:Name="BtnAiGoogleTranslate" Content="GOOGLE DỊCH" Click="BtnAiGoogleTranslate_Click"
-                                        Padding="10,5" Margin="0,0,6,0" Background="#14142B"
+                                        Padding="8,5" Margin="0,0,5,0" Background="#14142B"
                                         BorderBrush="#00AAFF" Foreground="#00AAFF"
-                                        FontSize="11" ToolTip="Google Dịch đa ngôn ngữ" />
+                                        FontSize="11" ToolTip="Google Dịch văn bản đa ngôn ngữ" />
+
+                                <Button x:Name="BtnAiGoogleLens" Content="GOOGLE LENS" Click="BtnAiGoogleLens_Click"
+                                        Padding="8,5" Margin="0,0,5,0" Background="#1A180E"
+                                        BorderBrush="#FFB703" Foreground="#FFB703"
+                                        FontSize="11" ToolTip="Google Lens tìm kiếm thông tin bằng hình ảnh" />
+
+                                <Button x:Name="BtnAiGoogleImageTranslate" Content="GOOGLE DỊCH ẢNH" Click="BtnAiGoogleImageTranslate_Click"
+                                        Padding="8,5" Margin="0,0,5,0" Background="#1E0D25"
+                                        BorderBrush="#FB5607" Foreground="#FB5607"
+                                        FontSize="11" ToolTip="Google Dịch Hình ảnh (OCR và dịch chữ trong ảnh)" />
                             </StackPanel>
 
                             <!-- URL / Status Indicator -->
@@ -832,22 +852,27 @@
                                        HorizontalAlignment="Center" FontFamily="Consolas" FontSize="11"
                                        Foreground="{StaticResource CyberNeonYellow}" Text="[GOOGLE GEMINI // SẴN SÀNG ĐĂNG NHẬP]" />
 
-                            <!-- Utility Actions (Reload, Send Clipboard, Open External) -->
+                            <!-- Utility Actions (Reload, Send Clipboard, Open External Window) -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button Content="📋 DÁN TỪ CLIPBOARD" Click="BtnAiPasteClipboard_Click"
-                                        Padding="10,5" Margin="0,0,6,0" Background="#2E1C06"
+                                        Padding="9,5" Margin="0,0,5,0" Background="#2E1C06"
                                         BorderBrush="#FFCC00" Foreground="#FFCC00"
                                         FontSize="11" FontWeight="Bold" ToolTip="Tự động lấy văn bản trong Clipboard và dán vào ô hỏi đáp AI" />
 
                                 <Button Content="⟳ RELOAD" Click="BtnAiReload_Click"
-                                        Padding="8,5" Margin="0,0,6,0" Background="#180424"
+                                        Padding="7,5" Margin="0,0,5,0" Background="#180424"
                                         BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}"
                                         FontSize="11" ToolTip="Tải lại trang Web AI hiện tại" />
 
-                                <Button Content="↗ BẬT TRÌNH DUYỆT NGOÀI" Click="BtnAiOpenExternal_Click"
-                                        Padding="8,5" Background="#181822"
+                                <Button Content="🗖 CỬA SỔ RIÊNG" Click="BtnAiOpenStandaloneWindow_Click"
+                                        Padding="8,5" Margin="0,0,5,0" Background="#0C1B2A"
+                                        BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
+                                        FontSize="11" FontWeight="Bold" ToolTip="Mở toàn màn hình Web AI sang cửa sổ riêng biệt để vừa làm việc vừa tra cứu" />
+
+                                <Button Content="↗ TRÌNH DUYỆT NGOÀI" Click="BtnAiOpenExternal_Click"
+                                        Padding="7,5" Background="#181822"
                                         BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberTextSecondary}"
-                                        FontSize="11" ToolTip="Mở dịch vụ AI này trên trình duyệt mặc định của máy tính" />
+                                        FontSize="11" ToolTip="Mở dịch vụ AI này trên trình duyệt mặc định của Windows" />
                             </StackPanel>
                         </Grid>
                     </Border>

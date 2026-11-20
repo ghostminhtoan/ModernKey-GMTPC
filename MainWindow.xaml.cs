@@ -1589,7 +1589,9 @@ del ""%~f0""
                 (BtnAiChatGPT, "ChatGPT", new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0x66)), new SolidColorBrush(Color.FromRgb(0x0F, 0x1F, 0x17))),
                 (BtnAiDeepSeek, "DeepSeek", new SolidColorBrush(Color.FromRgb(0xA0, 0x66, 0xFF)), new SolidColorBrush(Color.FromRgb(0x1E, 0x17, 0x38))),
                 (BtnAiClaude, "Claude", new SolidColorBrush(Color.FromRgb(0xFF, 0x99, 0x33)), new SolidColorBrush(Color.FromRgb(0x26, 0x1A, 0x13))),
-                (BtnAiGoogleTranslate, "Google Dịch", new SolidColorBrush(Color.FromRgb(0x00, 0xAA, 0xFF)), new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x2B)))
+                (BtnAiGoogleTranslate, "Google Dịch", new SolidColorBrush(Color.FromRgb(0x00, 0xAA, 0xFF)), new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x2B))),
+                (BtnAiGoogleLens, "Google Lens", new SolidColorBrush(Color.FromRgb(0xFF, 0xB7, 0x03)), new SolidColorBrush(Color.FromRgb(0x1A, 0x18, 0x0E))),
+                (BtnAiGoogleImageTranslate, "Google Dịch Ảnh", new SolidColorBrush(Color.FromRgb(0xFB, 0x56, 0x07)), new SolidColorBrush(Color.FromRgb(0x1E, 0x0D, 0x25)))
             };
 
             foreach (var item in btnList)
@@ -1624,6 +1626,152 @@ del ""%~f0""
         private void BtnAiGoogleTranslate_Click(object sender, RoutedEventArgs e)
         {
             NavigateToAiService("https://translate.google.com/?sl=auto&tl=vi&op=translate", "Google Dịch");
+        }
+
+        private void BtnAiGoogleLens_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://lens.google.com/", "Google Lens");
+        }
+
+        private void BtnAiGoogleImageTranslate_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://translate.google.com/?op=images", "Google Dịch Ảnh");
+        }
+
+        public void ActivateAiServiceFromExternal(string serviceUrl, string pasteContent)
+        {
+            string sName = "Google Gemini";
+            if (serviceUrl.Contains("chatgpt")) sName = "ChatGPT";
+            else if (serviceUrl.Contains("deepseek")) sName = "DeepSeek";
+            else if (serviceUrl.Contains("claude")) sName = "Claude";
+            else if (serviceUrl.Contains("lens")) sName = "Google Lens";
+            else if (serviceUrl.Contains("images")) sName = "Google Dịch Ảnh";
+            else if (serviceUrl.Contains("translate")) sName = "Google Dịch";
+
+            EnsureAiWorkspaceInitialized();
+            NavigateToAiService(serviceUrl, sName);
+
+            if (!string.IsNullOrEmpty(pasteContent))
+            {
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(async () =>
+                {
+                    await System.Threading.Tasks.Task.Delay(1200);
+                    PasteContentToAi(pasteContent);
+                }));
+            }
+        }
+
+        private async void PasteContentToAi(string text)
+        {
+            if (!_isAiInitialized || AiWebView?.CoreWebView2 == null || string.IsNullOrEmpty(text)) return;
+            try
+            {
+                AiWebView.Focus();
+                string escaped = text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
+                string script = @"(function() {
+                    var target = document.querySelector('div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
+                    if (target) {
+                        target.focus();
+                        document.execCommand('insertText', false, """ + escaped + @""");
+                    }
+                })();";
+                await AiWebView.CoreWebView2.ExecuteScriptAsync(script);
+            }
+            catch { }
+        }
+
+        private void MnuAiOpenWeb_Click(object sender, RoutedEventArgs e)
+        {
+            if (AiWebView != null)
+            {
+                AiWebView.Visibility = Visibility.Visible;
+            }
+            EnsureAiWorkspaceInitialized();
+            if (_isAiInitialized && AiWebView?.CoreWebView2 != null && !string.IsNullOrEmpty(_currentAiUrl))
+            {
+                AiWebView.CoreWebView2.Navigate(_currentAiUrl);
+            }
+            if (TxtAiCurrentService != null)
+            {
+                TxtAiCurrentService.Text = "[WEB AI ĐÃ ĐƯỢC MỞ LẠI // SẴN SÀNG]";
+            }
+        }
+
+        private void MnuAiCloseWeb_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (AiWebView != null)
+                {
+                    AiWebView.Dispose();
+                    _isAiInitialized = false;
+                }
+
+                // Dọn dẹp bộ nhớ và gọi TrimWorkingSet để trả lại RAM cho hệ thống
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                App.TrimWorkingSet();
+
+                if (PnlAiNotice != null)
+                {
+                    PnlAiNotice.Visibility = Visibility.Visible;
+                }
+                if (TxtAiNoticeTitle != null)
+                {
+                    TxtAiNoticeTitle.Text = "🛑 ĐÃ ĐÓNG WEB AI // GIẢI PHÓNG 100% RAM";
+                }
+                if (TxtAiNoticeDesc != null)
+                {
+                    TxtAiNoticeDesc.Text = "Chromium WebView2 đã được giải phóng hoàn toàn để tiết kiệm RAM tối đa cho máy tính.\nNhấp chuột phải vào Tab [AI WORKSPACE] -> Chọn 'Mở Web AI' bất kỳ lúc nào để bật lại.";
+                }
+                if (BtnInstallWebView2 != null)
+                {
+                    BtnInstallWebView2.Visibility = Visibility.Collapsed;
+                }
+                if (TxtAiCurrentService != null)
+                {
+                    TxtAiCurrentService.Text = "[WEB AI: ĐÃ ĐÓNG ĐỂ TIẾT KIỆM RAM]";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi đóng Web AI: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void BtnAiOpenStandaloneWindow_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var standalone = new Window
+                {
+                    Title = $"GHOSTKEY VN // AI WORKSPACE FULL SCREEN - {_currentAiUrl}",
+                    Width = 1100,
+                    Height = 750,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                    Background = new SolidColorBrush(Color.FromRgb(0x0A, 0x02, 0x10)),
+                    Icon = this.Icon
+                };
+
+                var grid = new Grid();
+                var wv = new Microsoft.Web.WebView2.Wpf.WebView2();
+                grid.Children.Add(wv);
+                standalone.Content = grid;
+
+                standalone.Loaded += async (s, ev) =>
+                {
+                    string userDataFolder = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "ai_webview2_data");
+                    var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, userDataFolder);
+                    await wv.EnsureCoreWebView2Async(env);
+                    wv.CoreWebView2.Navigate(_currentAiUrl);
+                };
+
+                standalone.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi mở cửa sổ riêng: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void BtnAiReload_Click(object sender, RoutedEventArgs e)

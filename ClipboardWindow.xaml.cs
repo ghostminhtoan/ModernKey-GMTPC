@@ -3968,6 +3968,107 @@ namespace ModernKey
             LaunchWebAiService("https://www.picturetotext.org/", "PictureToText.org");
         }
 
+        #region Chuyển Clipboard vào AI Workspace trong Bảng điều khiển
+
+        private void MnuSendAiGemini_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://gemini.google.com/app");
+        }
+
+        private void MnuSendAiChatGPT_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://chatgpt.com");
+        }
+
+        private void MnuSendAiDeepSeek_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://chat.deepseek.com");
+        }
+
+        private void MnuSendAiClaude_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://claude.ai");
+        }
+
+        private void MnuSendAiGoogleTranslate_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://translate.google.com/?sl=auto&tl=vi&op=translate");
+        }
+
+        private void MnuSendAiGoogleLens_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://lens.google.com/");
+        }
+
+        private void MnuSendAiGoogleImageTranslate_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://translate.google.com/?op=images");
+        }
+
+        private void SendCurrentClipboardToAiWorkspace(string serviceUrl)
+        {
+            var selected = LstClipboard?.SelectedItems?.Cast<ClipboardItem>().FirstOrDefault();
+            if (selected == null)
+            {
+                if (TxtStatus != null) TxtStatus.Text = "⚠ Vui lòng chọn một mục trong danh sách clipboard!";
+                return;
+            }
+
+            string textToPaste = string.Empty;
+            if (selected.ContentType == ClipboardContentType.Text)
+            {
+                textToPaste = selected.TextContent ?? string.Empty;
+                try
+                {
+                    Clipboard.SetText(textToPaste);
+                }
+                catch { }
+            }
+            else if (selected.ContentType == ClipboardContentType.Image && !string.IsNullOrEmpty(selected.ImagePath) && File.Exists(selected.ImagePath))
+            {
+                try
+                {
+                    var dataObj = new DataObject();
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(selected.ImagePath, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    dataObj.SetImage(bmp);
+
+                    var files = new System.Collections.Specialized.StringCollection();
+                    files.Add(selected.ImagePath);
+                    dataObj.SetFileDropList(files);
+
+                    Clipboard.SetDataObject(dataObj, true);
+                }
+                catch { }
+            }
+            else if (selected.ContentType == ClipboardContentType.Files && selected.FilePaths != null && selected.FilePaths.Count > 0)
+            {
+                textToPaste = string.Join(Environment.NewLine, selected.FilePaths);
+                try
+                {
+                    Clipboard.SetText(textToPaste);
+                }
+                catch { }
+            }
+
+            // Gọi MainWindow mở Tab AI Workspace (Index 7) và kích hoạt dịch vụ
+            if (Application.Current is App app)
+            {
+                app.ShowMainWindow(7, serviceUrl, textToPaste);
+            }
+
+            if (TxtStatus != null)
+            {
+                TxtStatus.Text = $"✓ Đã chuyển mục clipboard vào AI Workspace ({serviceUrl})!";
+            }
+        }
+
+        #endregion
+
         private void LaunchWebAiService(string targetUrl, string serviceName)
         {
             var selected = LstClipboard?.SelectedItems?.Cast<ClipboardItem>().FirstOrDefault();
@@ -4163,9 +4264,11 @@ namespace ModernKey
             {
                 if (MnuBlurRoot != null) MnuBlurRoot.IsEnabled = false;
                 if (CtxMenuWebAi != null) CtxMenuWebAi.IsEnabled = false;
+                if (CtxMenuSendToAiWorkspace != null) CtxMenuSendToAiWorkspace.IsEnabled = false;
                 return;
             }
 
+            if (CtxMenuSendToAiWorkspace != null) CtxMenuSendToAiWorkspace.IsEnabled = true;
             if (MnuBlurRoot != null) MnuBlurRoot.IsEnabled = true;
             var primary = selectedList[0];
 
