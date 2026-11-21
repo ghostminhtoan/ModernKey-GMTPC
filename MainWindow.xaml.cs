@@ -1519,53 +1519,45 @@ del ""%~f0""
             catch { }
         }
 
-        #region AI Workspace (WebView2 Portable Multi-Service)
+        #region AI Workspace (WebView2 Multi-Tab Independent Instances)
 
         private bool _isAiInitialized = false;
         private string _currentAiUrl = "https://gemini.google.com/app";
+        private Microsoft.Web.WebView2.Core.CoreWebView2Environment _aiEnvironment = null;
+
+        // Quản lý riêng từng instance WebView2 cho từng dịch vụ AI để giữ nguyên vẹn 100% ngữ cảnh hội thoại
+        private readonly Dictionary<string, Microsoft.Web.WebView2.Wpf.WebView2> _aiWebViews = new Dictionary<string, Microsoft.Web.WebView2.Wpf.WebView2>(StringComparer.OrdinalIgnoreCase);
+
+        private Microsoft.Web.WebView2.Wpf.WebView2 AiWebView
+        {
+            get
+            {
+                if (_aiWebViews.TryGetValue(_currentAiUrl, out var wv))
+                {
+                    return wv;
+                }
+                return System.Linq.Enumerable.FirstOrDefault(_aiWebViews.Values);
+            }
+        }
 
         private async void EnsureAiWorkspaceInitialized()
         {
-            if (_isAiInitialized) return;
-
-            // Nếu control AiWebView đã bị Dispose hoặc chưa có trong container, tạo mới instance sạch
-            if (AiWebView == null || AiWebViewContainer != null && !AiWebViewContainer.Children.Contains(AiWebView))
-            {
-                if (AiWebViewContainer != null)
-                {
-                    AiWebViewContainer.Children.Clear();
-                    AiWebView = new Microsoft.Web.WebView2.Wpf.WebView2
-                    {
-                        Visibility = Visibility.Visible
-                    };
-                    AiWebViewContainer.Children.Add(AiWebView);
-                    if (PnlAiNotice != null)
-                    {
-                        AiWebViewContainer.Children.Add(PnlAiNotice);
-                    }
-                }
-            }
-
-            if (AiWebView == null) return;
-
             try
             {
-                if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Visible;
-                if (TxtAiNoticeTitle != null) TxtAiNoticeTitle.Text = "⚡ KHỞI TẠO AI WORKSPACE...";
-                if (TxtAiNoticeDesc != null) TxtAiNoticeDesc.Text = "Đang thiết lập Chromium WebView2 Portable Session độc lập...";
-
-                // Lưu dữ liệu người dùng (Cookie, Session, Lịch sử đăng nhập Google) chuẩn Portable
-                string userDataFolder = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "ai_webview2_data");
-                if (!System.IO.Directory.Exists(userDataFolder))
+                if (_aiEnvironment == null)
                 {
-                    System.IO.Directory.CreateDirectory(userDataFolder);
+                    if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Visible;
+                    if (TxtAiNoticeTitle != null) TxtAiNoticeTitle.Text = "⚡ KHỞI TẠO AI WORKSPACE...";
+                    if (TxtAiNoticeDesc != null) TxtAiNoticeDesc.Text = "Đang thiết lập Chromium WebView2 Portable Session độc lập...";
+
+                    string userDataFolder = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "ai_webview2_data");
+                    if (!System.IO.Directory.Exists(userDataFolder))
+                    {
+                        System.IO.Directory.CreateDirectory(userDataFolder);
+                    }
+
+                    _aiEnvironment = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, userDataFolder);
                 }
-
-                var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, userDataFolder);
-                await AiWebView.EnsureCoreWebView2Async(env);
-
-                AiWebView.CoreWebView2.Settings.IsStatusBarEnabled = false;
-                AiWebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
 
                 _isAiInitialized = true;
                 if (PnlAiNotice != null) PnlAiNotice.Visibility = Visibility.Collapsed;
@@ -1581,7 +1573,7 @@ del ""%~f0""
             }
         }
 
-        private void NavigateToAiService(string url, string name)
+        private async void NavigateToAiService(string url, string name)
         {
             if (TxtAiCurrentService != null)
             {
@@ -1589,22 +1581,55 @@ del ""%~f0""
             }
 
             HighlightActiveAiButton(name);
+            _currentAiUrl = url;
 
-            // Nếu người dùng chọn đúng dịch vụ đang mở, giữ nguyên phiên làm việc và hội thoại hiện tại (không refresh/navigate lại)
-            if (!string.IsNullOrEmpty(_currentAiUrl) && string.Equals(_currentAiUrl.TrimEnd('/'), url.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+            if (_aiEnvironment == null)
             {
+                EnsureAiWorkspaceInitialized();
                 return;
             }
 
-            _currentAiUrl = url;
-
-            if (_isAiInitialized && AiWebView?.CoreWebView2 != null)
+            // Ẩn tất cả WebView của các tab khác để bảo toàn nguyên trạng ngữ cảnh
+            foreach (var kvp in _aiWebViews)
             {
-                try
+                if (!string.Equals(kvp.Key, url, StringComparison.OrdinalIgnoreCase) && kvp.Value != null)
                 {
-                    AiWebView.CoreWebView2.Navigate(url);
+                    kvp.Value.Visibility = Visibility.Collapsed;
                 }
-                catch { }
+            }
+
+            // Nếu dịch vụ này đã có WebView2 đang chạy: hiện lên ngay lập tức, dữ liệu/chat cũ còn nguyên 100%
+            if (_aiWebViews.TryGetValue(url, out var existingWv) && existingWv != null)
+            {
+                existingWv.Visibility = Visibility.Visible;
+                existingWv.Focus();
+                return;
+            }
+
+            // Nếu dịch vụ này chưa được mở lần nào: khởi tạo WebView2 mới riêng biệt cho dịch vụ đó
+            try
+            {
+                var newWv = new Microsoft.Web.WebView2.Wpf.WebView2
+                {
+                    Visibility = Visibility.Visible
+                };
+
+                if (AiWebViewContainer != null)
+                {
+                    AiWebViewContainer.Children.Insert(0, newWv);
+                }
+
+                _aiWebViews[url] = newWv;
+
+                await newWv.EnsureCoreWebView2Async(_aiEnvironment);
+                newWv.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                newWv.CoreWebView2.Settings.AreDevToolsEnabled = false;
+                newWv.CoreWebView2.Navigate(url);
+                newWv.Focus();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Lỗi khởi tạo tab AI: " + ex.Message);
             }
         }
 
@@ -1690,10 +1715,11 @@ del ""%~f0""
 
         private async void PasteContentToAi(string text)
         {
-            if (!_isAiInitialized || AiWebView?.CoreWebView2 == null || string.IsNullOrEmpty(text)) return;
+            var targetWv = AiWebView;
+            if (targetWv?.CoreWebView2 == null || string.IsNullOrEmpty(text)) return;
             try
             {
-                AiWebView.Focus();
+                targetWv.Focus();
                 string escaped = text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
                 string script = @"(function() {
                     function tryInsert() {
@@ -1721,7 +1747,7 @@ del ""%~f0""
                         setTimeout(tryInsert, 1000);
                     }
                 })();";
-                await AiWebView.CoreWebView2.ExecuteScriptAsync(script);
+                await targetWv.CoreWebView2.ExecuteScriptAsync(script);
             }
             catch { }
         }
@@ -1729,13 +1755,11 @@ del ""%~f0""
         private void MnuAiOpenWeb_Click(object sender, RoutedEventArgs e)
         {
             EnsureAiWorkspaceInitialized();
-            if (AiWebView != null)
+            var targetWv = AiWebView;
+            if (targetWv != null)
             {
-                AiWebView.Visibility = Visibility.Visible;
-            }
-            if (_isAiInitialized && AiWebView?.CoreWebView2 != null && !string.IsNullOrEmpty(_currentAiUrl))
-            {
-                AiWebView.CoreWebView2.Navigate(_currentAiUrl);
+                targetWv.Visibility = Visibility.Visible;
+                targetWv.Focus();
             }
             if (TxtAiCurrentService != null)
             {
@@ -1747,16 +1771,25 @@ del ""%~f0""
         {
             try
             {
-                if (AiWebView != null)
+                // Giải phóng toàn bộ các instance WebView2 đang mở để trả lại RAM 100%
+                foreach (var kvp in _aiWebViews.Values)
                 {
-                    AiWebView.Dispose();
-                    if (AiWebViewContainer != null && AiWebViewContainer.Children.Contains(AiWebView))
+                    if (kvp != null)
                     {
-                        AiWebViewContainer.Children.Remove(AiWebView);
+                        try
+                        {
+                            kvp.Dispose();
+                            if (AiWebViewContainer != null && AiWebViewContainer.Children.Contains(kvp))
+                            {
+                                AiWebViewContainer.Children.Remove(kvp);
+                            }
+                        }
+                        catch { }
                     }
-                    AiWebView = null;
-                    _isAiInitialized = false;
                 }
+                _aiWebViews.Clear();
+                _aiEnvironment = null;
+                _isAiInitialized = false;
 
                 // Dọn dẹp bộ nhớ và gọi TrimWorkingSet để trả lại RAM cho hệ thống
                 GC.Collect();
@@ -1794,15 +1827,17 @@ del ""%~f0""
         {
             try
             {
-                if (AiWebView == null)
+                var curWv = AiWebView;
+                if (curWv == null)
                 {
                     EnsureAiWorkspaceInitialized();
+                    curWv = AiWebView;
                 }
 
-                // Bảo toàn trực tiếp instance WebView2 và toàn bộ ngữ cảnh/dữ liệu/hội thoại hiện tại sang cửa sổ riêng
-                if (AiWebViewContainer != null && AiWebView != null && AiWebViewContainer.Children.Contains(AiWebView))
+                // Bảo toàn trực tiếp instance WebView2 của tab hiện tại sang cửa sổ riêng
+                if (AiWebViewContainer != null && curWv != null && AiWebViewContainer.Children.Contains(curWv))
                 {
-                    AiWebViewContainer.Children.Remove(AiWebView);
+                    AiWebViewContainer.Children.Remove(curWv);
                 }
 
                 var standalone = new Window
@@ -1816,9 +1851,9 @@ del ""%~f0""
                 };
 
                 var grid = new Grid();
-                if (AiWebView != null)
+                if (curWv != null)
                 {
-                    grid.Children.Add(AiWebView);
+                    grid.Children.Add(curWv);
                 }
                 standalone.Content = grid;
 
@@ -1832,9 +1867,9 @@ del ""%~f0""
                     try
                     {
                         grid.Children.Clear();
-                        if (AiWebViewContainer != null && AiWebView != null && !AiWebViewContainer.Children.Contains(AiWebView))
+                        if (AiWebViewContainer != null && curWv != null && !AiWebViewContainer.Children.Contains(curWv))
                         {
-                            AiWebViewContainer.Children.Add(AiWebView);
+                            AiWebViewContainer.Children.Insert(0, curWv);
                         }
                         if (TxtAiCurrentService != null && !string.IsNullOrEmpty(_currentAiUrl))
                         {
@@ -1854,9 +1889,10 @@ del ""%~f0""
 
         private void BtnAiReload_Click(object sender, RoutedEventArgs e)
         {
-            if (_isAiInitialized && AiWebView?.CoreWebView2 != null)
+            var targetWv = AiWebView;
+            if (targetWv?.CoreWebView2 != null)
             {
-                AiWebView.CoreWebView2.Reload();
+                targetWv.CoreWebView2.Reload();
             }
         }
 

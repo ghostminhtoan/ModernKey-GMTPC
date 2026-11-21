@@ -881,8 +881,6 @@
                     <Border Grid.Row="1" Background="#0A0210" CornerRadius="4"
                             BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1.5">
                         <Grid x:Name="AiWebViewContainer">
-                            <wv2:WebView2 x:Name="AiWebView" Visibility="Visible" />
-
                             <!-- Overlay hướng dẫn khi khởi tạo hoặc chưa cài WebView2 Runtime -->
                             <Border x:Name="PnlAiNotice" Background="#12041D" Visibility="Collapsed" Padding="30" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="6" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1.5" MaxWidth="560">
                                 <StackPanel HorizontalAlignment="Center">
