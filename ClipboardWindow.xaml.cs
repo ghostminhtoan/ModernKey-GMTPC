@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -4140,47 +4140,40 @@ namespace ModernKey
         private void MnuChangeStorageFolder_Click(object sender, RoutedEventArgs e)
         {
             string currentDir = _historyManager.GetClipboardDirectory();
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
+            IntPtr ownerHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            string target = ModernKey.Core.VistaFolderBrowserDialog.ShowDialog(ownerHandle, "Chọn thư mục lưu trữ dữ liệu Clipboard (Lịch sử, Yêu thích, Ảnh cache):", currentDir);
+
+            if (!string.IsNullOrWhiteSpace(target))
             {
-                dlg.Description = "Chọn thư mục lưu trữ dữ liệu Clipboard (Lịch sử, Yêu thích, Ảnh cache):";
-                dlg.ShowNewFolderButton = true;
-                if (System.IO.Directory.Exists(currentDir))
+                target = target.Trim();
+                if (string.Equals(System.IO.Path.GetFullPath(target).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(currentDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
                 {
-                    dlg.SelectedPath = currentDir;
+                    return;
                 }
 
-                if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
+                var result = MessageBox.Show(
+                    $"Bạn có muốn sao chép toàn bộ dữ liệu lịch sử và ảnh hiện tại sang thư mục mới không?\n\nThư mục mới:\n{target}",
+                    "Xác nhận chuyển thư mục lưu trữ",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Cancel) return;
+
+                bool copyExisting = (result == MessageBoxResult.Yes);
+                try
                 {
-                    string target = dlg.SelectedPath.Trim();
-                    if (string.Equals(System.IO.Path.GetFullPath(target).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(currentDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                    _historyManager.ChangeStorageDirectory(target, copyExisting);
+                    _itemsView?.Refresh();
+                    EnsureAppropriateSelection();
+
+                    if (TxtStatus != null)
                     {
-                        return;
+                        TxtStatus.Text = $"✓ Đã chuyển thư mục lưu trữ sang: {target}";
                     }
-
-                    var result = MessageBox.Show(
-                        $"Bạn có muốn sao chép toàn bộ dữ liệu lịch sử và ảnh hiện tại sang thư mục mới không?\n\nThư mục mới:\n{target}",
-                        "Xác nhận chuyển thư mục lưu trữ",
-                        MessageBoxButton.YesNoCancel,
-                        MessageBoxImage.Question);
-
-                    if (result == MessageBoxResult.Cancel) return;
-
-                    bool copyExisting = (result == MessageBoxResult.Yes);
-                    try
-                    {
-                        _historyManager.ChangeStorageDirectory(target, copyExisting);
-                        _itemsView?.Refresh();
-                        EnsureAppropriateSelection();
-
-                        if (TxtStatus != null)
-                        {
-                            TxtStatus.Text = $"✓ Đã chuyển thư mục lưu trữ sang: {target}";
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Lỗi khi chuyển thư mục lưu trữ: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi chuyển thư mục lưu trữ: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

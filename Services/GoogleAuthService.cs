@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -39,7 +39,7 @@ namespace ModernKey.Services
 
         // Default Desktop OAuth 2.0 Client ID for Google Drive desktop integration
         public const string DefaultClientId = "202264815644.apps.googleusercontent.com";
-        public const string DefaultClientSecret = "";
+        public const string DefaultClientSecret = "X4Z3ca8xfWDb1Voo-F9a7ZxJ";
 
         public string CustomClientId { get; set; } = string.Empty;
         public string CustomClientSecret { get; set; } = string.Empty;
@@ -75,8 +75,30 @@ namespace ModernKey.Services
 
         private string GetTokenFilePath()
         {
-            string dir = SettingsManager.GetConfigDirectory();
-            return Path.Combine(dir, "google_auth.json");
+            string newPath = SettingsManager.GetAuthFilePath();
+            try
+            {
+                if (!File.Exists(newPath))
+                {
+                    string oldConfigDir = SettingsManager.GetConfigDirectory();
+                    string oldPath1 = Path.Combine(oldConfigDir, "google_auth.json");
+                    string oldPath2 = Path.Combine(SettingsManager.GetProfileRootDirectory(), "local", "google_auth.json");
+                    string oldPath3 = Path.Combine(SettingsManager.GetProfileRootDirectory(), "google", "google_auth.json");
+
+                    string sourcePath = File.Exists(oldPath1) ? oldPath1 : (File.Exists(oldPath2) ? oldPath2 : (File.Exists(oldPath3) ? oldPath3 : null));
+                    if (!string.IsNullOrEmpty(sourcePath) && File.Exists(sourcePath))
+                    {
+                        File.Copy(sourcePath, newPath, true);
+                    }
+                }
+            }
+            catch { }
+            return newPath;
+        }
+
+        public void ReloadTokens()
+        {
+            LoadSavedTokens();
         }
 
         private void LoadSavedTokens()
@@ -173,28 +195,63 @@ namespace ModernKey.Services
                 using (var cts = CancellationTokenSource.CreateLinkedTokenSource(ct))
                 {
                     cts.CancelAfter(TimeSpan.FromSeconds(120));
-                    var getContextTask = listener.GetContextAsync();
 
                     using (cts.Token.Register(() =>
                     {
                         try { listener.Stop(); } catch { }
                     }))
                     {
-                        HttpListenerContext context;
-                        try
+                        HttpListenerContext context = null;
+                        string code = null;
+                        string error = null;
+
+                        while (!cts.Token.IsCancellationRequested)
                         {
-                            context = await getContextTask;
-                        }
-                        catch (Exception)
-                        {
-                            if (ct.IsCancellationRequested)
-                                throw new OperationCanceledException("Quá trình đăng nhập đã bị hủy.", ct);
-                            throw new TimeoutException("Đã hết thời gian chờ đăng nhập (120s). Vui lòng thử lại.");
+                            try
+                            {
+                                context = await listener.GetContextAsync();
+                            }
+                            catch (Exception)
+                            {
+                                if (ct.IsCancellationRequested)
+                                    throw new OperationCanceledException("Quá trình đăng nhập đã bị hủy.", ct);
+                                throw new TimeoutException("Đã hết thời gian chờ đăng nhập (120s). Vui lòng thử lại.");
+                            }
+
+                            if (context == null) continue;
+
+                            // Bỏ qua các request favicon.ico hoặc static assets của browser
+                            if (context.Request.Url.AbsolutePath.EndsWith("favicon.ico", StringComparison.OrdinalIgnoreCase))
+                            {
+                                try
+                                {
+                                    context.Response.StatusCode = 404;
+                                    context.Response.Close();
+                                }
+                                catch { }
+                                continue;
+                            }
+
+                            code = context.Request.QueryString["code"];
+                            error = context.Request.QueryString["error"];
+
+                            if (!string.IsNullOrEmpty(code) || !string.IsNullOrEmpty(error))
+                            {
+                                break;
+                            }
+
+                            try
+                            {
+                                context.Response.StatusCode = 200;
+                                context.Response.Close();
+                            }
+                            catch { }
                         }
 
-                        // Đọc authorization code hoặc thông báo lỗi từ QueryString
-                        string code = context.Request.QueryString["code"];
-                        string error = context.Request.QueryString["error"];
+                        if (context == null)
+                        {
+                            throw new TimeoutException("Không nhận được phản hồi đăng nhập từ Google.");
+                        }
 
                         // Trả về trang HTML thông báo đăng nhập đẹp mắt cho trình duyệt
                         string responseHtml;

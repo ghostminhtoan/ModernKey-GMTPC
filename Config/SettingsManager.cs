@@ -144,6 +144,95 @@ namespace ModernKey.Config
             }
         }
 
+        public static string GetAuthFilePath()
+        {
+            return Path.Combine(EnsurePortableDirectory(), "google_auth.json");
+        }
+
+        public static string GetProfileRootDirectory()
+        {
+            string portableDir = EnsurePortableDirectory();
+            string profileRoot = Path.Combine(portableDir, "profile");
+            if (!Directory.Exists(profileRoot))
+            {
+                try { Directory.CreateDirectory(profileRoot); } catch { }
+            }
+            return profileRoot;
+        }
+
+        public static string GetDefaultProfileDirectory(bool? isGoogle = null)
+        {
+            string profileRoot = GetProfileRootDirectory();
+            bool loggedIn;
+            if (isGoogle.HasValue)
+            {
+                loggedIn = isGoogle.Value;
+            }
+            else
+            {
+                string authFile = GetAuthFilePath();
+                loggedIn = File.Exists(authFile);
+            }
+
+            string profileName = loggedIn ? "google" : "local";
+            string targetDir = Path.Combine(profileRoot, profileName);
+            EnsureProfileDirectorySeeded(targetDir, loggedIn);
+            return targetDir;
+        }
+
+        private static void EnsureProfileDirectorySeeded(string targetDir, bool isGoogle)
+        {
+            try
+            {
+                if (!Directory.Exists(targetDir))
+                {
+                    Directory.CreateDirectory(targetDir);
+                }
+
+                string targetIni = Path.Combine(targetDir, "settings.ini");
+                if (!File.Exists(targetIni))
+                {
+                    string portableRoot = EnsurePortableDirectory();
+                    string localDir = Path.Combine(portableRoot, "profile", "local");
+                    string sourceDir = (isGoogle && Directory.Exists(localDir) && File.Exists(Path.Combine(localDir, "settings.ini")))
+                        ? localDir
+                        : portableRoot;
+
+                    string srcIni = Path.Combine(sourceDir, "settings.ini");
+                    if (File.Exists(srcIni))
+                    {
+                        File.Copy(srcIni, targetIni, true);
+                    }
+
+                    foreach (var mf in new[] { "openkeymacro wpf.txt", "openkeymacro.txt" })
+                    {
+                        string srcM = Path.Combine(sourceDir, mf);
+                        string dstM = Path.Combine(targetDir, mf);
+                        if (File.Exists(srcM) && !File.Exists(dstM))
+                        {
+                            File.Copy(srcM, dstM, true);
+                        }
+                    }
+
+                    if (Directory.Exists(sourceDir))
+                    {
+                        foreach (var sf in Directory.GetFiles(sourceDir, "comfort_shortcuts*.json*"))
+                        {
+                            string dstS = Path.Combine(targetDir, Path.GetFileName(sf));
+                            if (!File.Exists(dstS))
+                            {
+                                File.Copy(sf, dstS, true);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[SettingsManager] EnsureProfileDirectorySeeded error: " + ex.Message);
+            }
+        }
+
         public static string GetConfigDirectory()
         {
             if (!string.IsNullOrEmpty(CustomSyncDirectory) && Directory.Exists(CustomSyncDirectory))
@@ -151,8 +240,8 @@ namespace ModernKey.Config
                 return CustomSyncDirectory;
             }
 
-            // Mỗi folder chứa file exe luôn sở hữu thư mục .portable riêng biệt độc lập
-            return EnsurePortableDirectory();
+            // Mặc định lưu theo cấu hình profile: .portable\profile\local\ hoặc .portable\profile\google\
+            return GetDefaultProfileDirectory();
         }
 
         public static string GetConfigFilePath()

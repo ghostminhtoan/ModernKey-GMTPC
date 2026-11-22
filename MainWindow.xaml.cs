@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -254,9 +254,15 @@ namespace ModernKey
                 if (ChkQuickTextTransform != null) ChkQuickTextTransform.IsChecked = _settings.QuickTextTransformEnabled;
                 if (ChkP2PAutoSync != null) ChkP2PAutoSync.IsChecked = _settings.P2PAutoSyncEnabled;
                 if (ChkTypingStats != null) ChkTypingStats.IsChecked = _settings.TypingStatsEnabled;
-                if (TxtSyncFolderPath != null && TxtSyncFolderPath.Text != _settings.SyncFolderPath)
+                if (TxtSyncFolderPath != null)
                 {
-                    TxtSyncFolderPath.Text = _settings.SyncFolderPath ?? string.Empty;
+                    string targetSync = !string.IsNullOrEmpty(_settings.SyncFolderPath)
+                        ? _settings.SyncFolderPath
+                        : SettingsManager.GetDefaultProfileDirectory();
+                    if (TxtSyncFolderPath.Text != targetSync)
+                    {
+                        TxtSyncFolderPath.Text = targetSync;
+                    }
                 }
                 if (ChkGoogleAutoSync != null) ChkGoogleAutoSync.IsChecked = _settings.GoogleAutoSync;
                 if (TxtGoogleClientId != null && TxtGoogleClientId.Text != _settings.GoogleCustomClientId)
@@ -1362,19 +1368,33 @@ del ""%~f0""
 
         private void BtnBrowseSyncFolder_Click(object sender, RoutedEventArgs e)
         {
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
+            string currentDir = !string.IsNullOrEmpty(TxtSyncFolderPath?.Text) && System.IO.Directory.Exists(TxtSyncFolderPath.Text)
+                ? TxtSyncFolderPath.Text
+                : SettingsManager.GetDefaultProfileDirectory();
+
+            IntPtr ownerHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            string selected = VistaFolderBrowserDialog.ShowDialog(ownerHandle, "Chọn thư mục đồng bộ GhostKeyVN (LAN, OneDrive, Dropbox, v.v.):", currentDir);
+
+            if (!string.IsNullOrEmpty(selected))
             {
-                dlg.Description = "Chọn thư mục đồng bộ ModernKey (LAN, OneDrive, Dropbox, v.v.):";
-                if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                {
-                    TxtSyncFolderPath.Text = dlg.SelectedPath;
-                    _settings.SyncFolderPath = dlg.SelectedPath;
-                    SettingsManager.SaveSettings(_settings);
-                    SettingsManager.SetupSyncWatcher(_settings.SyncFolderPath);
-                    SettingsManager.ExportToSyncFolder(_settings.SyncFolderPath, _settings);
-                    MessageBox.Show("Đã thiết lập thư mục đồng bộ thành công!", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
+                TxtSyncFolderPath.Text = selected;
+                _settings.SyncFolderPath = selected;
+                SettingsManager.SaveSettings(_settings);
+                SettingsManager.SetupSyncWatcher(_settings.SyncFolderPath);
+                SettingsManager.ExportToSyncFolder(_settings.SyncFolderPath, _settings);
+                MessageBox.Show($"Đã thiết lập thư mục đồng bộ thành công:\n{selected}", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
             }
+        }
+
+        private void BtnSetDefaultSyncPath_Click(object sender, RoutedEventArgs e)
+        {
+            string defaultDir = SettingsManager.GetDefaultProfileDirectory();
+            TxtSyncFolderPath.Text = defaultDir;
+            _settings.SyncFolderPath = defaultDir;
+            SettingsManager.SaveSettings(_settings);
+            SettingsManager.SetupSyncWatcher(defaultDir);
+            SettingsManager.ExportToSyncFolder(defaultDir, _settings);
+            MessageBox.Show($"Đã đặt lại thư mục đồng bộ về đường dẫn profile mặc định:\n{defaultDir}", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnSyncNow_Click(object sender, RoutedEventArgs e)
@@ -1517,13 +1537,26 @@ del ""%~f0""
                 var user = await GoogleAuthService.Instance.SignInWithBrowserAsync();
                 if (user != null)
                 {
+                    string googleProfileDir = SettingsManager.GetDefaultProfileDirectory(true);
+                    _settings = SettingsManager.LoadSettings();
                     _settings.GoogleAccountEmail = user.Email;
                     _settings.GoogleAccountName = user.Name;
                     SettingsManager.SaveSettings(_settings);
+
+                    ComfortShortcutManager.Instance.Load();
+                    (Application.Current as App)?.MacroManager?.Load();
+                    SyncSettingsToUi();
                     UpdateGoogleAccountUi();
 
+                    if (TxtSyncFolderPath != null && (string.IsNullOrEmpty(TxtSyncFolderPath.Text) || TxtSyncFolderPath.Text.Contains("profile")))
+                    {
+                        TxtSyncFolderPath.Text = googleProfileDir;
+                        _settings.SyncFolderPath = googleProfileDir;
+                        SettingsManager.SaveSettings(_settings);
+                    }
+
                     var askSync = MessageBox.Show(
-                        $"Đăng nhập thành công với tài khoản: {user.Email}!\n\nBạn có muốn thực hiện đồng bộ hai chiều (Settings, Phím tắt, Gõ tắt) với Google Drive ngay bây giờ?",
+                        $"Đăng nhập thành công với tài khoản: {user.Email}!\n\nĐã kích hoạt profile Google tại:\n{googleProfileDir}\n\nBạn có muốn thực hiện đồng bộ hai chiều (Settings, Phím tắt, Gõ tắt) với Google Drive ngay bây giờ?",
                         "GhostKeyVN Cloud Sync",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Question);
@@ -1554,11 +1587,26 @@ del ""%~f0""
             if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất tài khoản Google khỏi thiết bị này?", "Xác nhận đăng xuất", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 GoogleAuthService.Instance.SignOut();
+
+                string localProfileDir = SettingsManager.GetDefaultProfileDirectory(false);
+                _settings = SettingsManager.LoadSettings();
                 _settings.GoogleAccountEmail = string.Empty;
                 _settings.GoogleAccountName = string.Empty;
                 SettingsManager.SaveSettings(_settings);
+
+                ComfortShortcutManager.Instance.Load();
+                (Application.Current as App)?.MacroManager?.Load();
+                SyncSettingsToUi();
                 UpdateGoogleAccountUi();
-                MessageBox.Show("Đã đăng xuất tài khoản Google thành công.", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                if (TxtSyncFolderPath != null && (string.IsNullOrEmpty(TxtSyncFolderPath.Text) || TxtSyncFolderPath.Text.Contains("profile")))
+                {
+                    TxtSyncFolderPath.Text = localProfileDir;
+                    _settings.SyncFolderPath = localProfileDir;
+                    SettingsManager.SaveSettings(_settings);
+                }
+
+                MessageBox.Show($"Đã đăng xuất tài khoản Google thành công.\nĐã chuyển về profile Local:\n{localProfileDir}", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -1671,55 +1719,48 @@ del ""%~f0""
             var historyMgr = (Application.Current as App)?.ClipboardHistory;
             string currentDir = historyMgr?.GetClipboardDirectory() ?? System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
 
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
+            IntPtr ownerHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            string target = VistaFolderBrowserDialog.ShowDialog(ownerHandle, "Chọn thư mục lưu trữ dữ liệu Clipboard (Lịch sử, Yêu thích, Ảnh cache):", currentDir);
+
+            if (!string.IsNullOrWhiteSpace(target))
             {
-                dlg.Description = "Chọn thư mục lưu trữ dữ liệu Clipboard (Lịch sử, Yêu thích, Ảnh cache):";
-                dlg.ShowNewFolderButton = true;
-                if (System.IO.Directory.Exists(currentDir))
+                target = target.Trim();
+                if (string.Equals(System.IO.Path.GetFullPath(target).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(currentDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
                 {
-                    dlg.SelectedPath = currentDir;
+                    return;
                 }
 
-                if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dlg.SelectedPath))
+                var result = MessageBox.Show(
+                    $"Bạn có muốn sao chép toàn bộ dữ liệu lịch sử và ảnh hiện tại sang thư mục mới không?\n\nThư mục mới:\n{target}",
+                    "Xác nhận chuyển thư mục lưu trữ",
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Question);
+
+                if (result == MessageBoxResult.Cancel) return;
+
+                bool copyExisting = (result == MessageBoxResult.Yes);
+                try
                 {
-                    string target = dlg.SelectedPath.Trim();
-                    if (string.Equals(System.IO.Path.GetFullPath(target).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(currentDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                    if (historyMgr != null)
                     {
-                        return;
+                        historyMgr.ChangeStorageDirectory(target, copyExisting);
+                    }
+                    else
+                    {
+                        _settings.ClipboardStorageFolder = target;
+                        SettingsManager.SaveSettings(_settings);
                     }
 
-                    var result = MessageBox.Show(
-                        $"Bạn có muốn sao chép toàn bộ dữ liệu lịch sử và ảnh hiện tại sang thư mục mới không?\n\nThư mục mới:\n{target}",
-                        "Xác nhận chuyển thư mục lưu trữ",
-                        MessageBoxButton.YesNoCancel,
-                        MessageBoxImage.Question);
-
-                    if (result == MessageBoxResult.Cancel) return;
-
-                    bool copyExisting = (result == MessageBoxResult.Yes);
-                    try
+                    if (TxtClipboardStorageDir != null)
                     {
-                        if (historyMgr != null)
-                        {
-                            historyMgr.ChangeStorageDirectory(target, copyExisting);
-                        }
-                        else
-                        {
-                            _settings.ClipboardStorageFolder = target;
-                            SettingsManager.SaveSettings(_settings);
-                        }
-
-                        if (TxtClipboardStorageDir != null)
-                        {
-                            TxtClipboardStorageDir.Text = target;
-                        }
-
-                        MessageBox.Show("Đã đổi thư mục lưu trữ Clipboard thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                        TxtClipboardStorageDir.Text = target;
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Lỗi khi chuyển thư mục lưu trữ: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
+
+                    MessageBox.Show("Đã đổi thư mục lưu trữ Clipboard thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Lỗi khi chuyển thư mục lưu trữ: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

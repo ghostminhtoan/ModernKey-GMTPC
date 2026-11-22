@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -1368,13 +1368,11 @@ namespace ModernKey
                 }
                 else if (tag == "FOLDER")
                 {
-                    using (var fbd = new System.Windows.Forms.FolderBrowserDialog())
+                    IntPtr ownerHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+                    string selectedFolder = ModernKey.Core.VistaFolderBrowserDialog.ShowDialog(ownerHandle, "Chọn thư mục khởi chạy:");
+                    if (!string.IsNullOrEmpty(selectedFolder))
                     {
-                        fbd.Description = "Select Folder to Open";
-                        if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                        {
-                            AppendToRunPaths(fbd.SelectedPath);
-                        }
+                        AppendToRunPaths(selectedFolder);
                     }
                 }
                 else if (!string.IsNullOrEmpty(tag))
