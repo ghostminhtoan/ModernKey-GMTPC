@@ -1408,6 +1408,24 @@ del ""%~f0""
                 if (TxtGoogleAvatarLetter != null)
                     TxtGoogleAvatarLetter.Text = !string.IsNullOrEmpty(email) ? email[0].ToString().ToUpperInvariant() : "G";
 
+                // Top Header Bar
+                if (TxtTopGoogleStatus != null)
+                    TxtTopGoogleStatus.Text = !string.IsNullOrEmpty(email) ? (email.Length > 20 ? email.Substring(0, 18) + ".." : email) : "[GOOGLE SYNC]";
+                if (TxtTopGoogleLetter != null)
+                    TxtTopGoogleLetter.Text = !string.IsNullOrEmpty(email) ? email[0].ToString().ToUpperInvariant() : "G";
+                if (BtnTopGoogleSync != null)
+                    BtnTopGoogleSync.ToolTip = $"Đã kết nối: {email}\nNhấn để đồng bộ ngay hoặc mở quản lý Cloud Sync.";
+
+                // Tab 1 Quick Banner
+                if (TxtBannerGoogleStatus != null)
+                    TxtBannerGoogleStatus.Text = $"ĐÃ KẾT NỐI GOOGLE DRIVE: {email}";
+                if (TxtBannerGoogleDesc != null)
+                    TxtBannerGoogleDesc.Text = $"Tài khoản: {name} | Đồng bộ gần nhất: {lastSync}";
+                if (TxtBannerGoogleLetter != null)
+                    TxtBannerGoogleLetter.Text = !string.IsNullOrEmpty(email) ? email[0].ToString().ToUpperInvariant() : "G";
+                if (BtnBannerGoogleLogin != null) BtnBannerGoogleLogin.Visibility = Visibility.Collapsed;
+                if (BtnBannerGoogleSyncNow != null) BtnBannerGoogleSyncNow.Visibility = Visibility.Visible;
+
                 if (BtnGoogleLogin != null) BtnGoogleLogin.Visibility = Visibility.Collapsed;
                 if (BtnGoogleLogout != null) BtnGoogleLogout.Visibility = Visibility.Visible;
                 if (PanelGoogleSyncActions != null) PanelGoogleSyncActions.Visibility = Visibility.Visible;
@@ -1421,6 +1439,29 @@ del ""%~f0""
                 if (TxtGoogleAvatarLetter != null)
                     TxtGoogleAvatarLetter.Text = "G";
 
+                // Top Header Bar
+                if (TxtTopGoogleStatus != null)
+                    TxtTopGoogleStatus.Text = "[ĐĂNG NHẬP GOOGLE]";
+                if (TxtTopGoogleLetter != null)
+                    TxtTopGoogleLetter.Text = "G";
+                if (BtnTopGoogleSync != null)
+                    BtnTopGoogleSync.ToolTip = "Đăng nhập Google để đồng bộ Cài đặt, Phím tắt và Gõ tắt qua Google Drive";
+
+                // Tab 1 Quick Banner
+                if (TxtBannerGoogleStatus != null)
+                    TxtBannerGoogleStatus.Text = "ĐỒNG BỘ ĐÁM MÂY GOOGLE DRIVE";
+                if (TxtBannerGoogleDesc != null)
+                    TxtBannerGoogleDesc.Text = "Đăng nhập tài khoản Google để tự động sao lưu & đồng bộ Cài đặt, Phím tắt, Gõ tắt";
+                if (TxtBannerGoogleLetter != null)
+                    TxtBannerGoogleLetter.Text = "G";
+                if (BtnBannerGoogleLogin != null)
+                {
+                    BtnBannerGoogleLogin.Visibility = Visibility.Visible;
+                    BtnBannerGoogleLogin.IsEnabled = true;
+                    BtnBannerGoogleLogin.Content = "ĐĂNG NHẬP GOOGLE";
+                }
+                if (BtnBannerGoogleSyncNow != null) BtnBannerGoogleSyncNow.Visibility = Visibility.Collapsed;
+
                 if (BtnGoogleLogin != null)
                 {
                     BtnGoogleLogin.Visibility = Visibility.Visible;
@@ -1429,6 +1470,30 @@ del ""%~f0""
                 }
                 if (BtnGoogleLogout != null) BtnGoogleLogout.Visibility = Visibility.Collapsed;
                 if (PanelGoogleSyncActions != null) PanelGoogleSyncActions.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void BtnTopGoogleSync_Click(object sender, RoutedEventArgs e)
+        {
+            if (!GoogleAuthService.Instance.IsLoggedIn)
+            {
+                BtnGoogleLogin_Click(sender, e);
+            }
+            else
+            {
+                if (MainTabControl != null)
+                {
+                    MainTabControl.SelectedIndex = 1; // Tab Hệ Thống
+                }
+                await PerformGoogleSyncNowAsync();
+            }
+        }
+
+        private void BtnGoToGoogleSettings_Click(object sender, RoutedEventArgs e)
+        {
+            if (MainTabControl != null)
+            {
+                MainTabControl.SelectedIndex = 1; // Tab Hệ Thống
             }
         }
 

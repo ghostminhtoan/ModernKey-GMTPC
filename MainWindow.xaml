@@ -63,6 +63,18 @@
                     </StackPanel>
                 </StackPanel>                <!-- Actions: Compact HUD Mode & Status Toggle VI/EN -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <!-- Nút Đăng nhập / Đồng bộ Google Sync trên thanh tiêu đề -->
+                    <Button x:Name="BtnTopGoogleSync" Click="BtnTopGoogleSync_Click" Height="38" Margin="0,0,8,0" Padding="8,4"
+                            Background="#122533" BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
+                            FontFamily="Consolas" FontWeight="Bold" ToolTip="Đăng nhập Google để đồng bộ Cài đặt, Phím tắt và Gõ tắt qua Google Drive">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="18" Height="18" CornerRadius="9" Background="#00F0FF" Margin="0,0,6,0">
+                                <TextBlock x:Name="TxtTopGoogleLetter" Text="G" Foreground="#0B0F19" FontWeight="ExtraBold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Consolas" />
+                            </Border>
+                            <TextBlock x:Name="TxtTopGoogleStatus" Text="[ĐĂNG NHẬP GOOGLE]" VerticalAlignment="Center" FontSize="11" />
+                        </StackPanel>
+                    </Button>
+
                     <Button x:Name="BtnTopComfortShortcuts" Click="BtnOpenComfortShortcuts_Click" Content="[COMFORT]" Height="38" Margin="0,0,8,0" Padding="10,4"
                             Background="#101E2E" BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
                             FontFamily="Consolas" FontWeight="Bold" ToolTip="Mở bảng điều khiển phím tắt toàn cục Comfort Keys Pro (Đợt 1-5)" />
@@ -120,6 +132,29 @@
             <TabItem Header="BỘ GÕ">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="18">
+                        <!-- Quick Cloud Sync Banner on Tab 1 -->
+                        <Border Background="#0E1726" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="#00F0FF" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtBannerGoogleLetter" Text="G" Foreground="#0B0F19" FontWeight="ExtraBold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Consolas" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtBannerGoogleStatus" Text="ĐỒNG BỘ ĐÁM MÂY GOOGLE DRIVE" FontWeight="Bold" FontSize="12" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" />
+                                    <TextBlock x:Name="TxtBannerGoogleDesc" Text="Đăng nhập tài khoản Google để tự động sao lưu &amp; đồng bộ Cài đặt, Phím tắt, Gõ tắt" FontSize="11" Foreground="{StaticResource CyberTextSecondary}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="BtnBannerGoogleLogin" Content="ĐĂNG NHẬP GOOGLE" Click="BtnGoogleLogin_Click" Height="28" Padding="12,2" Background="#1D2A1F" BorderBrush="#00FF66" Foreground="#00FF66" FontWeight="Bold" ToolTip="Tự mở trình duyệt để đăng nhập nhanh tài khoản Google có sẵn, không cần nhập lại mật khẩu/2FA" />
+                                    <Button x:Name="BtnBannerGoogleSyncNow" Content="⚡ ĐỒNG BỘ NGAY" Click="BtnGoogleSyncNow_Click" Height="28" Padding="10,2" Margin="6,0,0,0" Background="#1D2A1F" BorderBrush="#00FF66" Foreground="#00FF66" FontWeight="Bold" Visibility="Collapsed" />
+                                    <Button x:Name="BtnBannerGoogleDetails" Content="CÀI ĐẶT SYNC..." Click="BtnGoToGoogleSettings_Click" Height="28" Padding="8,2" Margin="6,0,0,0" ToolTip="Chuyển sang tab Hệ thống để quản lý chi tiết sao lưu Cloud" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
                         <!-- Phần Bảng mã, Kiểu gõ, Phím chuyển -->
                         <Grid Margin="0,0,0,14">
                             <Grid.RowDefinitions>
