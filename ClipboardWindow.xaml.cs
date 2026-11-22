@@ -4015,50 +4015,83 @@ namespace ModernKey
             }
 
             string textToPaste = string.Empty;
-            if (selected.ContentType == ClipboardContentType.Text)
+            bool isImage = false;
+            try
             {
-                textToPaste = selected.TextContent ?? string.Empty;
-                try
-                {
-                    Clipboard.SetText(textToPaste);
-                }
-                catch { }
-            }
-            else if (selected.ContentType == ClipboardContentType.Image && !string.IsNullOrEmpty(selected.ImagePath) && File.Exists(selected.ImagePath))
-            {
-                try
-                {
-                    var dataObj = new DataObject();
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(selected.ImagePath, UriKind.Absolute);
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    dataObj.SetImage(bmp);
+                KeySender.SuppressClipboardMonitoring = true;
 
-                    var files = new System.Collections.Specialized.StringCollection();
-                    files.Add(selected.ImagePath);
-                    dataObj.SetFileDropList(files);
-
-                    Clipboard.SetDataObject(dataObj, true);
-                }
-                catch { }
-            }
-            else if (selected.ContentType == ClipboardContentType.Files && selected.FilePaths != null && selected.FilePaths.Count > 0)
-            {
-                textToPaste = string.Join(Environment.NewLine, selected.FilePaths);
-                try
+                if (selected.ContentType == ClipboardContentType.Text)
                 {
-                    Clipboard.SetText(textToPaste);
+                    textToPaste = selected.TextContent ?? string.Empty;
+                    try
+                    {
+                        Clipboard.SetText(textToPaste);
+                    }
+                    catch { }
                 }
-                catch { }
+                else if (selected.ContentType == ClipboardContentType.Image)
+                {
+                    string fullImgPath = ClipboardItem.GetFullImagePath(selected);
+                    if (!string.IsNullOrEmpty(fullImgPath) && File.Exists(fullImgPath))
+                    {
+                        isImage = true;
+                        try
+                        {
+                            var dataObj = new System.Windows.Forms.DataObject();
+                            using (var fullImg = System.Drawing.Image.FromFile(fullImgPath))
+                            {
+                                dataObj.SetImage(fullImg);
+                            }
+                            var files = new System.Collections.Specialized.StringCollection();
+                            files.Add(fullImgPath);
+                            dataObj.SetFileDropList(files);
+                            System.Windows.Forms.Clipboard.SetDataObject(dataObj, true);
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine("Error setting clipboard image for AI: " + ex.Message);
+                        }
+                    }
+                    else if (selected.FullImageSource != null || selected.ImageSource != null)
+                    {
+                        isImage = true;
+                        try
+                        {
+                            Clipboard.SetImage(selected.FullImageSource ?? selected.ImageSource);
+                        }
+                        catch { }
+                    }
+                }
+                else if (selected.ContentType == ClipboardContentType.Files && selected.FilePaths != null && selected.FilePaths.Count > 0)
+                {
+                    textToPaste = string.Join(Environment.NewLine, selected.FilePaths);
+                    try
+                    {
+                        Clipboard.SetText(textToPaste);
+                    }
+                    catch { }
+                }
             }
+            finally
+            {
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    Thread.Sleep(800);
+                    KeySender.SuppressClipboardMonitoring = false;
+                });
+            }
+
+            // Ẩn ClipboardWindow để MainWindow nhận trọn vẹn focus
+            try
+            {
+                Hide();
+            }
+            catch { }
 
             // Gọi MainWindow mở Tab AI Workspace (Index 7) và kích hoạt dịch vụ
             if (Application.Current is App app)
             {
-                app.ShowMainWindow(7, serviceUrl, textToPaste);
+                app.ShowMainWindow(7, serviceUrl, textToPaste, isImage);
             }
 
             if (TxtStatus != null)

@@ -2086,7 +2086,7 @@ del ""%~f0""
             NavigateToAiService("https://translate.google.com/?op=images", "Google Dịch Ảnh");
         }
 
-        public void ActivateAiServiceFromExternal(string serviceUrl, string pasteContent)
+        public void ActivateAiServiceFromExternal(string serviceUrl, string pasteContent, bool isImage = false)
         {
             string sName = "Google Gemini";
             if (serviceUrl.Contains("chatgpt")) sName = "ChatGPT";
@@ -2099,53 +2099,136 @@ del ""%~f0""
             EnsureAiWorkspaceInitialized();
             NavigateToAiService(serviceUrl, sName);
 
-            if (!string.IsNullOrEmpty(pasteContent))
+            if (!string.IsNullOrEmpty(pasteContent) || isImage)
             {
-                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(async () =>
-                {
-                    await System.Threading.Tasks.Task.Delay(1200);
-                    PasteContentToAi(pasteContent);
-                }));
+                AutoPasteToAiWorkspaceAsync(serviceUrl, pasteContent, isImage);
             }
         }
 
-        private async void PasteContentToAi(string text)
+        private async void AutoPasteToAiWorkspaceAsync(string serviceUrl, string pasteContent, bool isImage)
         {
-            var targetWv = AiWebView;
-            if (targetWv?.CoreWebView2 == null || string.IsNullOrEmpty(text)) return;
             try
             {
-                targetWv.Focus();
-                string escaped = text.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", "\\n");
-                string script = @"(function() {
-                    function tryInsert() {
-                        var target = document.querySelector('rich-textarea div[contenteditable=""true""], div[contenteditable=""true""], textarea, [role=""textbox""]') || document.activeElement;
-                        if (target && target !== document.body) {
-                            target.focus();
-                            // Thử execCommand
-                            var ok = document.execCommand('insertText', false, """ + escaped + @""");
-                            if (!ok) {
-                                if ('value' in target) {
-                                    target.value = """ + escaped + @""";
-                                    target.dispatchEvent(new Event('input', { bubbles: true }));
-                                    target.dispatchEvent(new Event('change', { bubbles: true }));
-                                } else {
-                                    target.innerText = """ + escaped + @""";
-                                    target.dispatchEvent(new Event('input', { bubbles: true }));
+                // Chờ WebView2 của dịch vụ AI sẵn sàng (tối đa 25 * 200ms = 5s)
+                Microsoft.Web.WebView2.Wpf.WebView2 targetWv = null;
+                for (int w = 0; w < 25; w++)
+                {
+                    targetWv = AiWebView;
+                    if (targetWv?.CoreWebView2 != null) break;
+                    await System.Threading.Tasks.Task.Delay(200);
+                }
+
+                if (targetWv?.CoreWebView2 == null) return;
+
+                // Chuỗi thoát ký tự an toàn cho JavaScript injection
+                string escaped = (pasteContent ?? string.Empty)
+                    .Replace("\\", "\\\\")
+                    .Replace("\"", "\\\"")
+                    .Replace("\r", "")
+                    .Replace("\n", "\\n");
+
+                // Vòng lặp thăm dò (polling) chờ trang web tải xong và ô chat xuất hiện trong DOM
+                // Thử tối đa 25 lần (mỗi lần 400ms = tối đa 10s)
+                for (int attempt = 0; attempt < 25; attempt++)
+                {
+                    await System.Threading.Tasks.Task.Delay(400);
+
+                    if (targetWv.CoreWebView2 == null) break;
+
+                    string checkAndInsertScript = @"(function() {
+                        try {
+                            var isSpecial = window.location.href.indexOf('lens.google.com') !== -1 || window.location.href.indexOf('op=images') !== -1;
+                            if (isSpecial) {
+                                if (document.body) {
+                                    document.body.focus();
+                                    return JSON.stringify({ ready: true, special: true });
+                                }
+                                return JSON.stringify({ ready: false });
+                            }
+
+                            var selectors = [
+                                '#prompt-textarea',
+                                'textarea#prompt-textarea',
+                                'rich-textarea div[contenteditable=""true""]',
+                                'textarea#chat-input',
+                                'div.ProseMirror[contenteditable=""true""]',
+                                'div.ql-editor[contenteditable=""true""]',
+                                'textarea.er8xn',
+                                'textarea[aria-label*=""prompt"" i]',
+                                'textarea[aria-label*=""source text"" i]',
+                                'textarea[aria-label*=""văn bản nguồn"" i]',
+                                'textarea[placeholder*=""DeepSeek"" i]',
+                                'div[contenteditable=""true""][role=""textbox""]',
+                                'div[contenteditable=""true""]',
+                                'textarea',
+                                '[role=""textbox""]'
+                            ];
+
+                            for (var i = 0; i < selectors.length; i++) {
+                                var el = document.querySelector(selectors[i]);
+                                if (el && el.offsetParent !== null && !el.disabled) {
+                                    el.focus();
+                                    var textInserted = false;
+                                    " + (isImage ? "" : @"
+                                    try {
+                                        textInserted = document.execCommand('insertText', false, """ + escaped + @""");
+                                    } catch(e) {}
+                                    if (!textInserted) {
+                                        try {
+                                            if ('value' in el) {
+                                                el.value = """ + escaped + @""";
+                                                el.dispatchEvent(new Event('input', { bubbles: true }));
+                                                el.dispatchEvent(new Event('change', { bubbles: true }));
+                                                textInserted = true;
+                                            }
+                                        } catch(e) {}
+                                    }
+                                    ") + @"
+                                    return JSON.stringify({ ready: true, textInserted: textInserted });
                                 }
                             }
-                            return true;
+                        } catch(e) {}
+                        return JSON.stringify({ ready: false });
+                    })();";
+
+                    string scriptResult = await targetWv.CoreWebView2.ExecuteScriptAsync(checkAndInsertScript);
+                    if (!string.IsNullOrEmpty(scriptResult) && scriptResult.IndexOf("\"ready\":true", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        bool textInserted = scriptResult.IndexOf("\"textInserted\":true", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                        // Focus WebView2 control và cửa sổ MainWindow
+                        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+                        Show();
+                        Activate();
+                        targetWv.Focus();
+
+                        // Nếu là hình ảnh, hoặc là text nhưng execCommand chưa dán được: Gửi phím Ctrl + V vật lý
+                        if (isImage || !textInserted)
+                        {
+                            await System.Threading.Tasks.Task.Delay(150);
+                            KeySender.SendCtrlVPaste();
                         }
-                        return false;
+                        return;
                     }
-                    if (!tryInsert()) {
-                        setTimeout(tryInsert, 400);
-                        setTimeout(tryInsert, 1000);
-                    }
-                })();";
-                await targetWv.CoreWebView2.ExecuteScriptAsync(script);
+                }
+
+                // Fallback nếu hết 10 giây mà chưa match selector
+                if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+                Show();
+                Activate();
+                targetWv.Focus();
+                await System.Threading.Tasks.Task.Delay(200);
+                KeySender.SendCtrlVPaste();
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("AutoPasteToAiWorkspace error: " + ex.Message);
+            }
+        }
+
+        private void PasteContentToAi(string text)
+        {
+            AutoPasteToAiWorkspaceAsync(_currentAiUrl, text, false);
         }
 
         private void MnuAiOpenWeb_Click(object sender, RoutedEventArgs e)
@@ -2308,7 +2391,7 @@ del ""%~f0""
             }
         }
 
-        private async void BtnAiPasteClipboard_Click(object sender, RoutedEventArgs e)
+        private void BtnAiPasteClipboard_Click(object sender, RoutedEventArgs e)
         {
             if (!_isAiInitialized || AiWebView?.CoreWebView2 == null)
             {
@@ -2318,19 +2401,20 @@ del ""%~f0""
 
             try
             {
+                bool hasImage = Clipboard.ContainsImage();
                 string clipText = string.Empty;
                 if (Clipboard.ContainsText())
                 {
                     clipText = Clipboard.GetText();
                 }
 
-                if (string.IsNullOrEmpty(clipText))
+                if (string.IsNullOrEmpty(clipText) && !hasImage)
                 {
-                    MessageBox.Show("Clipboard hiện tại không có văn bản!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Clipboard hiện tại không có văn bản hoặc hình ảnh!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                PasteContentToAi(clipText);
+                AutoPasteToAiWorkspaceAsync(_currentAiUrl, clipText, hasImage);
             }
             catch (Exception ex)
             {
