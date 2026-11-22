@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -208,7 +208,7 @@ namespace ModernKey
             SettingsManager.EnsurePortableDirectory();
             try
             {
-                string clipDir = Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+                string clipDir = SettingsManager.GetDefaultClipboardDirectory();
                 if (!Directory.Exists(clipDir)) Directory.CreateDirectory(clipDir);
             }
             catch { }

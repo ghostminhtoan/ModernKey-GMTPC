@@ -4202,7 +4202,7 @@ namespace ModernKey
 
         private void MnuResetStorageFolder_Click(object sender, RoutedEventArgs e)
         {
-            var defaultDir = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+            var defaultDir = SettingsManager.GetDefaultClipboardDirectory();
             string currentDir = _historyManager.GetClipboardDirectory();
 
             if (string.Equals(System.IO.Path.GetFullPath(currentDir).TrimEnd('\\', '/'), System.IO.Path.GetFullPath(defaultDir).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))

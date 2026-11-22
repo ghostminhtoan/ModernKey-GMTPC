@@ -251,7 +251,7 @@ namespace ModernKey
                 if (TxtClipboardStorageDir != null)
                 {
                     var histMgr = (Application.Current as App)?.ClipboardHistory;
-                    string dir = histMgr?.GetClipboardDirectory() ?? System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+                    string dir = histMgr?.GetClipboardDirectory() ?? SettingsManager.GetDefaultClipboardDirectory();
                     TxtClipboardStorageDir.Text = dir;
                 }
 
@@ -1728,7 +1728,7 @@ del ""%~f0""
         private void BtnBrowseClipboardFolder_Click(object sender, RoutedEventArgs e)
         {
             var historyMgr = (Application.Current as App)?.ClipboardHistory;
-            string currentDir = historyMgr?.GetClipboardDirectory() ?? System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+            string currentDir = historyMgr?.GetClipboardDirectory() ?? SettingsManager.GetDefaultClipboardDirectory();
 
             IntPtr ownerHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             string target = VistaFolderBrowserDialog.ShowDialog(ownerHandle, "Chọn thư mục lưu trữ dữ liệu Clipboard (Lịch sử, Yêu thích, Ảnh cache):", currentDir);
@@ -1779,7 +1779,7 @@ del ""%~f0""
         private void BtnOpenClipboardFolder_Click(object sender, RoutedEventArgs e)
         {
             var historyMgr = (Application.Current as App)?.ClipboardHistory;
-            string dir = historyMgr?.GetClipboardDirectory() ?? System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+            string dir = historyMgr?.GetClipboardDirectory() ?? SettingsManager.GetDefaultClipboardDirectory();
             if (!System.IO.Directory.Exists(dir))
             {
                 try { System.IO.Directory.CreateDirectory(dir); } catch { }
@@ -1801,7 +1801,7 @@ del ""%~f0""
 
         private void BtnResetClipboardFolder_Click(object sender, RoutedEventArgs e)
         {
-            var defaultDir = System.IO.Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+            var defaultDir = SettingsManager.GetDefaultClipboardDirectory();
             var historyMgr = (Application.Current as App)?.ClipboardHistory;
             string currentDir = historyMgr?.GetClipboardDirectory() ?? defaultDir;
 

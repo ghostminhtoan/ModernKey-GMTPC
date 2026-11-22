@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -66,7 +66,7 @@ namespace ModernKey.Core
 
             if (string.IsNullOrEmpty(dir))
             {
-                dir = Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard");
+                dir = SettingsManager.GetDefaultClipboardDirectory();
             }
 
             if (!Directory.Exists(dir))
@@ -82,7 +82,7 @@ namespace ModernKey.Core
             {
                 string oldDir = GetClipboardDirectory();
                 string targetDir = string.IsNullOrWhiteSpace(newPath)
-                    ? Path.Combine(SettingsManager.GetConfigDirectory(), "clipboard")
+                    ? SettingsManager.GetDefaultClipboardDirectory()
                     : newPath.Trim();
 
                 string fullOld = Path.GetFullPath(oldDir).TrimEnd('\\', '/');

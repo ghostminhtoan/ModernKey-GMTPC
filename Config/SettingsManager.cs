@@ -149,6 +149,80 @@ namespace ModernKey.Config
             return Path.Combine(EnsurePortableDirectory(), "google_auth.json");
         }
 
+        public static string GetDefaultClipboardDirectory()
+        {
+            string portableRoot = EnsurePortableDirectory();
+            string clipDir = Path.Combine(portableRoot, "clipboard");
+            if (!Directory.Exists(clipDir))
+            {
+                try { Directory.CreateDirectory(clipDir); } catch { }
+            }
+
+            // Tự động dọn dẹp và di dời dữ liệu cũ từ subfolder local/google về profile tổng nếu có
+            try
+            {
+                string[] oldSubDirs = new[]
+                {
+                    Path.Combine(portableRoot, "profile", "local", "clipboard"),
+                    Path.Combine(portableRoot, "profile", "google", "clipboard")
+                };
+
+                foreach (var oldDir in oldSubDirs)
+                {
+                    if (Directory.Exists(oldDir))
+                    {
+                        foreach (var file in Directory.GetFiles(oldDir, "*", SearchOption.AllDirectories))
+                        {
+                            string relPath = file.Substring(oldDir.Length).TrimStart('\\', '/');
+                            string targetFile = Path.Combine(clipDir, relPath);
+                            string targetFileDir = Path.GetDirectoryName(targetFile);
+                            if (!Directory.Exists(targetFileDir)) Directory.CreateDirectory(targetFileDir);
+                            if (!File.Exists(targetFile))
+                            {
+                                File.Copy(file, targetFile, true);
+                            }
+                        }
+                        try { Directory.Delete(oldDir, true); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            return clipDir;
+        }
+
+        public static void SyncMissingProfileFiles(string targetDir, string sourceDir)
+        {
+            try
+            {
+                if (!Directory.Exists(targetDir)) Directory.CreateDirectory(targetDir);
+                if (!Directory.Exists(sourceDir)) return;
+
+                foreach (var mf in new[] { "openkeymacro wpf.txt", "openkeymacro.txt", "settings.ini", "typing_stats.json" })
+                {
+                    string srcM = Path.Combine(sourceDir, mf);
+                    string dstM = Path.Combine(targetDir, mf);
+                    if (File.Exists(srcM) && !File.Exists(dstM))
+                    {
+                        File.Copy(srcM, dstM, true);
+                    }
+                }
+
+                foreach (var sf in Directory.GetFiles(sourceDir, "comfort_shortcuts*.json*"))
+                {
+                    string dstS = Path.Combine(targetDir, Path.GetFileName(sf));
+                    if (!File.Exists(dstS))
+                    {
+                        File.Copy(sf, dstS, true);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("[SettingsManager] SyncMissingProfileFiles error: " + ex.Message);
+            }
+        }
+
         public static string GetProfileRootDirectory()
         {
             string portableDir = EnsurePortableDirectory();
@@ -590,6 +664,9 @@ namespace ModernKey.Config
                         case "GoogleCustomClientSecret":
                             settings.GoogleCustomClientSecret = val ?? string.Empty;
                             break;
+                        case "GoogleDriveFolderId":
+                            settings.GoogleDriveFolderId = val ?? string.Empty;
+                            break;
                         case "CustomRules":
                             if (!string.IsNullOrEmpty(val))
                             {
@@ -722,6 +799,7 @@ namespace ModernKey.Config
                 sb.AppendLine("GoogleAccountName=" + (settings.GoogleAccountName ?? ""));
                 sb.AppendLine("GoogleCustomClientId=" + (settings.GoogleCustomClientId ?? ""));
                 sb.AppendLine("GoogleCustomClientSecret=" + (settings.GoogleCustomClientSecret ?? ""));
+                sb.AppendLine("GoogleDriveFolderId=" + (settings.GoogleDriveFolderId ?? ""));
 
                 if (settings.CustomRules != null && settings.CustomRules.Count > 0)
                 {

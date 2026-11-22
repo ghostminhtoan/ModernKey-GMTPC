@@ -142,6 +142,7 @@ namespace ModernKey.Models
         public string GoogleAccountName { get; set; } = string.Empty;
         public string GoogleCustomClientId { get; set; } = string.Empty;
         public string GoogleCustomClientSecret { get; set; } = string.Empty;
+        public string GoogleDriveFolderId { get; set; } = string.Empty;
 
         // Tương thích ngược cấu hình
         public bool SensitiveDataMasking { get; set; } = false;
