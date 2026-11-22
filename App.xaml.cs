@@ -35,9 +35,11 @@ namespace ModernKey
         private ComfortShortcutsWindow _comfortShortcutsWindow;
 
         public ClipboardHistoryManager ClipboardHistory => _clipboardHistory;
+        public MacroManager MacroManager => _macroManager;
 
         public static AppSettings CurrentSettings => ((App)Current)?._settings;
         public static SystemTrayManager CurrentTrayManager => ((App)Current)?._trayManager;
+        public static MacroManager CurrentMacroManager => ((App)Current)?._macroManager;
 
 
         public static void ShowAudioDeviceOsd(string deviceName)

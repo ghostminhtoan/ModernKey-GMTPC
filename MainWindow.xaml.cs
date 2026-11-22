@@ -8,22 +8,25 @@ using System.Windows.Media;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Key = System.Windows.Input.Key;
 using Keyboard = System.Windows.Input.Keyboard;
+using System.Threading.Tasks;
 using ModernKey.Config;
 using ModernKey.Core;
 using ModernKey.Hook;
 using ModernKey.Models;
+using ModernKey.Services;
 using ModernKey.Tray;
 
 namespace ModernKey
 {
     public partial class MainWindow : Window
     {
-        private readonly AppSettings _settings;
+        private AppSettings _settings;
         private readonly MacroManager _macroManager;
         private readonly SystemTrayManager _trayManager;
         private bool _isRealExit = false;
         private bool _isUpdatingUi = false;
         private readonly System.Windows.Threading.DispatcherTimer _statsTimer;
+        private System.Windows.Threading.DispatcherTimer _autoSyncDebounceTimer;
 
         private readonly SolidColorBrush _brushPink = new SolidColorBrush(Color.FromRgb(0xFF, 0x00, 0x55));
         private readonly SolidColorBrush _brushPinkBg = new SolidColorBrush(Color.FromRgb(0x2B, 0x09, 0x14));
@@ -84,6 +87,28 @@ namespace ModernKey
             }
 
             _isUpdatingUi = false; // Mở khóa sau khi UI đã sẵn sàng hoàn toàn
+
+            // Cấu hình Google Auth Service
+            GoogleAuthService.Instance.CustomClientId = _settings.GoogleCustomClientId;
+            GoogleAuthService.Instance.CustomClientSecret = _settings.GoogleCustomClientSecret;
+            GoogleAuthService.Instance.AuthStateChanged += (isAuth) =>
+            {
+                Dispatcher.Invoke(() => UpdateGoogleAccountUi());
+            };
+
+            // Tự động kiểm tra và đồng bộ Google Drive ở chế độ nền nếu người dùng đã bật AutoSync
+            if (_settings.GoogleAutoSync && GoogleAuthService.Instance.IsLoggedIn)
+            {
+                Task.Run(async () =>
+                {
+                    try
+                    {
+                        await Task.Delay(2500);
+                        await GoogleDriveSyncService.Instance.SyncNowAsync();
+                    }
+                    catch { }
+                });
+            }
         }
 
         private void InitializeControls()
@@ -233,6 +258,12 @@ namespace ModernKey
                 {
                     TxtSyncFolderPath.Text = _settings.SyncFolderPath ?? string.Empty;
                 }
+                if (ChkGoogleAutoSync != null) ChkGoogleAutoSync.IsChecked = _settings.GoogleAutoSync;
+                if (TxtGoogleClientId != null && TxtGoogleClientId.Text != _settings.GoogleCustomClientId)
+                    TxtGoogleClientId.Text = _settings.GoogleCustomClientId ?? string.Empty;
+                if (TxtGoogleClientSecret != null && TxtGoogleClientSecret.Password != _settings.GoogleCustomClientSecret)
+                    TxtGoogleClientSecret.Password = _settings.GoogleCustomClientSecret ?? string.Empty;
+                UpdateGoogleAccountUi();
 
 
                 // Đồng bộ ComboBox Compact Mode
@@ -384,6 +415,7 @@ namespace ModernKey
             if (ChkGameMode != null) _settings.GameModeEnabled = ChkGameMode.IsChecked == true;
             if (ChkQuickTextTransform != null) _settings.QuickTextTransformEnabled = ChkQuickTextTransform.IsChecked == true;
             if (ChkP2PAutoSync != null) _settings.P2PAutoSyncEnabled = ChkP2PAutoSync.IsChecked == true;
+            if (ChkGoogleAutoSync != null) _settings.GoogleAutoSync = ChkGoogleAutoSync.IsChecked == true;
             if (ChkTypingStats != null) _settings.TypingStatsEnabled = ChkTypingStats.IsChecked == true;
             if (TxtSyncFolderPath != null) _settings.SyncFolderPath = TxtSyncFolderPath.Text.Trim();
 
@@ -732,6 +764,42 @@ namespace ModernKey
             SyncUiToSettings();
             SettingsManager.SaveSettings(_settings);
             _trayManager?.BuildContextMenu();
+
+            if (_settings.GoogleAutoSync && GoogleAuthService.Instance.IsLoggedIn)
+            {
+                TriggerDebouncedGoogleUpload();
+            }
+        }
+
+        private void TriggerDebouncedGoogleUpload()
+        {
+            if (_autoSyncDebounceTimer == null)
+            {
+                _autoSyncDebounceTimer = new System.Windows.Threading.DispatcherTimer
+                {
+                    Interval = TimeSpan.FromSeconds(3)
+                };
+                _autoSyncDebounceTimer.Tick += async (s, e) =>
+                {
+                    _autoSyncDebounceTimer.Stop();
+                    if (_settings.GoogleAutoSync && GoogleAuthService.Instance.IsLoggedIn)
+                    {
+                        try
+                        {
+                            var res = await GoogleDriveSyncService.Instance.UploadAsync();
+                            if (res.Success)
+                            {
+                                _settings.GoogleLastSyncTime = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+                                SettingsManager.SaveSettings(_settings);
+                                UpdateGoogleAccountUi();
+                            }
+                        }
+                        catch { }
+                    }
+                };
+            }
+            _autoSyncDebounceTimer.Stop();
+            _autoSyncDebounceTimer.Start();
         }
 
         private bool _isUpdatingMacroFields = false;
@@ -1321,6 +1389,217 @@ del ""%~f0""
             SettingsManager.ExportToSyncFolder(path, _settings);
             MessageBox.Show("Đã đồng bộ cấu hình và file gõ tắt sang thư mục thành công!", "GhostKeyVN Sync", MessageBoxButton.OK, MessageBoxImage.Information);
         }
+
+        #region Google Drive Cloud Sync Handlers
+        private void UpdateGoogleAccountUi()
+        {
+            bool loggedIn = GoogleAuthService.Instance.IsLoggedIn;
+            if (loggedIn)
+            {
+                var user = GoogleAuthService.Instance.CurrentUser;
+                string email = user?.Email ?? _settings.GoogleAccountEmail;
+                string name = user?.Name ?? _settings.GoogleAccountName;
+                string lastSync = !string.IsNullOrEmpty(_settings.GoogleLastSyncTime) ? _settings.GoogleLastSyncTime : "Chưa đồng bộ";
+
+                if (TxtGoogleAccountStatus != null)
+                    TxtGoogleAccountStatus.Text = $"ĐÃ KẾT NỐI: {email}";
+                if (TxtGoogleSyncInfo != null)
+                    TxtGoogleSyncInfo.Text = $"Tài khoản: {name} | Đồng bộ gần nhất: {lastSync}";
+                if (TxtGoogleAvatarLetter != null)
+                    TxtGoogleAvatarLetter.Text = !string.IsNullOrEmpty(email) ? email[0].ToString().ToUpperInvariant() : "G";
+
+                if (BtnGoogleLogin != null) BtnGoogleLogin.Visibility = Visibility.Collapsed;
+                if (BtnGoogleLogout != null) BtnGoogleLogout.Visibility = Visibility.Visible;
+                if (PanelGoogleSyncActions != null) PanelGoogleSyncActions.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                if (TxtGoogleAccountStatus != null)
+                    TxtGoogleAccountStatus.Text = "Chưa đăng nhập tài khoản Google";
+                if (TxtGoogleSyncInfo != null)
+                    TxtGoogleSyncInfo.Text = "Đăng nhập tự động mở trình duyệt để sync cài đặt, phím tắt và gõ tắt";
+                if (TxtGoogleAvatarLetter != null)
+                    TxtGoogleAvatarLetter.Text = "G";
+
+                if (BtnGoogleLogin != null)
+                {
+                    BtnGoogleLogin.Visibility = Visibility.Visible;
+                    BtnGoogleLogin.IsEnabled = true;
+                    BtnGoogleLogin.Content = "ĐĂNG NHẬP GOOGLE";
+                }
+                if (BtnGoogleLogout != null) BtnGoogleLogout.Visibility = Visibility.Collapsed;
+                if (PanelGoogleSyncActions != null) PanelGoogleSyncActions.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void BtnGoogleLogin_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (BtnGoogleLogin != null)
+                {
+                    BtnGoogleLogin.IsEnabled = false;
+                    BtnGoogleLogin.Content = "ĐANG MỞ BROWSER...";
+                }
+                if (TxtGoogleSyncInfo != null)
+                {
+                    TxtGoogleSyncInfo.Text = "Trình duyệt đang mở... Vui lòng chọn tài khoản Google để hoàn tất đăng nhập.";
+                }
+
+                GoogleAuthService.Instance.CustomClientId = _settings.GoogleCustomClientId;
+                GoogleAuthService.Instance.CustomClientSecret = _settings.GoogleCustomClientSecret;
+
+                var user = await GoogleAuthService.Instance.SignInWithBrowserAsync();
+                if (user != null)
+                {
+                    _settings.GoogleAccountEmail = user.Email;
+                    _settings.GoogleAccountName = user.Name;
+                    SettingsManager.SaveSettings(_settings);
+                    UpdateGoogleAccountUi();
+
+                    var askSync = MessageBox.Show(
+                        $"Đăng nhập thành công với tài khoản: {user.Email}!\n\nBạn có muốn thực hiện đồng bộ hai chiều (Settings, Phím tắt, Gõ tắt) với Google Drive ngay bây giờ?",
+                        "GhostKeyVN Cloud Sync",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+
+                    if (askSync == MessageBoxResult.Yes)
+                    {
+                        await PerformGoogleSyncNowAsync();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Đăng nhập Google không thành công: " + ex.Message, "Lỗi kết nối", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                if (BtnGoogleLogin != null)
+                {
+                    BtnGoogleLogin.IsEnabled = true;
+                    BtnGoogleLogin.Content = "ĐĂNG NHẬP GOOGLE";
+                }
+                UpdateGoogleAccountUi();
+            }
+        }
+
+        private void BtnGoogleLogout_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất tài khoản Google khỏi thiết bị này?", "Xác nhận đăng xuất", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                GoogleAuthService.Instance.SignOut();
+                _settings.GoogleAccountEmail = string.Empty;
+                _settings.GoogleAccountName = string.Empty;
+                SettingsManager.SaveSettings(_settings);
+                UpdateGoogleAccountUi();
+                MessageBox.Show("Đã đăng xuất tài khoản Google thành công.", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+
+        private async void BtnGoogleSyncNow_Click(object sender, RoutedEventArgs e)
+        {
+            await PerformGoogleSyncNowAsync();
+        }
+
+        private async void BtnGoogleUpload_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (BtnGoogleUpload != null) BtnGoogleUpload.IsEnabled = false;
+                if (TxtGoogleSyncInfo != null) TxtGoogleSyncInfo.Text = "Đang tải lên cài đặt, phím tắt và gõ tắt lên Google Drive...";
+
+                var res = await GoogleDriveSyncService.Instance.UploadAsync();
+                if (res.Success)
+                {
+                    _settings.GoogleLastSyncTime = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+                    SettingsManager.SaveSettings(_settings);
+                    UpdateGoogleAccountUi();
+                    MessageBox.Show("Đã sao lưu thành công Cài đặt, Phím tắt và Gõ tắt lên Google Drive!", "GhostKeyVN Cloud Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show(res.Message, "Lỗi tải lên", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            finally
+            {
+                if (BtnGoogleUpload != null) BtnGoogleUpload.IsEnabled = true;
+                UpdateGoogleAccountUi();
+            }
+        }
+
+        private async void BtnGoogleDownload_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (MessageBox.Show("Thao tác này sẽ tải dữ liệu từ Google Drive và ghi đè Cài đặt, Phím tắt, Gõ tắt trên máy này. Bạn có muốn tiếp tục?", "Xác nhận tải về", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
+
+                if (BtnGoogleDownload != null) BtnGoogleDownload.IsEnabled = false;
+                if (TxtGoogleSyncInfo != null) TxtGoogleSyncInfo.Text = "Đang tải dữ liệu từ Google Drive về máy tính...";
+
+                var res = await GoogleDriveSyncService.Instance.DownloadAsync();
+                if (res.Success)
+                {
+                    _settings = SettingsManager.LoadSettings();
+                    _settings.GoogleLastSyncTime = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+                    SettingsManager.SaveSettings(_settings);
+                    SyncSettingsToUi();
+                    UpdateGoogleAccountUi();
+                    MessageBox.Show(res.Message, "GhostKeyVN Cloud Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show(res.Message, "Lỗi tải về", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            finally
+            {
+                if (BtnGoogleDownload != null) BtnGoogleDownload.IsEnabled = true;
+                UpdateGoogleAccountUi();
+            }
+        }
+
+        private async Task PerformGoogleSyncNowAsync()
+        {
+            try
+            {
+                if (BtnGoogleSyncNow != null) BtnGoogleSyncNow.IsEnabled = false;
+                if (TxtGoogleSyncInfo != null) TxtGoogleSyncInfo.Text = "Đang kiểm tra và đồng bộ hai chiều với Google Drive...";
+
+                var res = await GoogleDriveSyncService.Instance.SyncNowAsync();
+                if (res.Success)
+                {
+                    _settings = SettingsManager.LoadSettings();
+                    _settings.GoogleLastSyncTime = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+                    SettingsManager.SaveSettings(_settings);
+                    SyncSettingsToUi();
+                    UpdateGoogleAccountUi();
+                    MessageBox.Show(res.Message, "GhostKeyVN Cloud Sync", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                else
+                {
+                    MessageBox.Show(res.Message, "Lỗi đồng bộ", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            finally
+            {
+                if (BtnGoogleSyncNow != null) BtnGoogleSyncNow.IsEnabled = true;
+                UpdateGoogleAccountUi();
+            }
+        }
+
+        private void BtnSaveGoogleClientConfig_Click(object sender, RoutedEventArgs e)
+        {
+            _settings.GoogleCustomClientId = TxtGoogleClientId?.Text?.Trim() ?? string.Empty;
+            _settings.GoogleCustomClientSecret = TxtGoogleClientSecret?.Password?.Trim() ?? string.Empty;
+            SettingsManager.SaveSettings(_settings);
+            GoogleAuthService.Instance.CustomClientId = _settings.GoogleCustomClientId;
+            GoogleAuthService.Instance.CustomClientSecret = _settings.GoogleCustomClientSecret;
+            MessageBox.Show("Đã lưu cấu hình Google Client ID thành công!", "GhostKeyVN", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        #endregion
 
         private void BtnBrowseClipboardFolder_Click(object sender, RoutedEventArgs e)
         {

@@ -135,6 +135,14 @@ namespace ModernKey.Models
         public string SyncFolderPath { get; set; } = string.Empty; // Tính năng 20: Thư mục đồng bộ P2P/Local
         public bool P2PAutoSyncEnabled { get; set; } = false; // Tính năng 20: Tự động đồng bộ P2P khi có thay đổi
 
+        // Đồng bộ Cloud Google Drive (Settings, Phím tắt, Gõ tắt)
+        public bool GoogleAutoSync { get; set; } = false;
+        public string GoogleLastSyncTime { get; set; } = string.Empty;
+        public string GoogleAccountEmail { get; set; } = string.Empty;
+        public string GoogleAccountName { get; set; } = string.Empty;
+        public string GoogleCustomClientId { get; set; } = string.Empty;
+        public string GoogleCustomClientSecret { get; set; } = string.Empty;
+
         // Tương thích ngược cấu hình
         public bool SensitiveDataMasking { get; set; } = false;
         public int SensitiveAutoPurgeMinutes { get; set; } = 0;

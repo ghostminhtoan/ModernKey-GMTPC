@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -483,6 +483,24 @@ namespace ModernKey.Config
                         case "SyncFolderPath":
                             settings.SyncFolderPath = val ?? string.Empty;
                             break;
+                        case "GoogleAutoSync":
+                            if (bool.TryParse(val, out var gas)) settings.GoogleAutoSync = gas;
+                            break;
+                        case "GoogleLastSyncTime":
+                            settings.GoogleLastSyncTime = val ?? string.Empty;
+                            break;
+                        case "GoogleAccountEmail":
+                            settings.GoogleAccountEmail = val ?? string.Empty;
+                            break;
+                        case "GoogleAccountName":
+                            settings.GoogleAccountName = val ?? string.Empty;
+                            break;
+                        case "GoogleCustomClientId":
+                            settings.GoogleCustomClientId = val ?? string.Empty;
+                            break;
+                        case "GoogleCustomClientSecret":
+                            settings.GoogleCustomClientSecret = val ?? string.Empty;
+                            break;
                         case "CustomRules":
                             if (!string.IsNullOrEmpty(val))
                             {
@@ -609,6 +627,12 @@ namespace ModernKey.Config
                 sb.AppendLine("EnableCaretIndicator=" + settings.EnableCaretIndicator);
                 sb.AppendLine("EnableKeySound=" + settings.EnableKeySound);
                 sb.AppendLine("SyncFolderPath=" + (settings.SyncFolderPath ?? ""));
+                sb.AppendLine("GoogleAutoSync=" + settings.GoogleAutoSync);
+                sb.AppendLine("GoogleLastSyncTime=" + (settings.GoogleLastSyncTime ?? ""));
+                sb.AppendLine("GoogleAccountEmail=" + (settings.GoogleAccountEmail ?? ""));
+                sb.AppendLine("GoogleAccountName=" + (settings.GoogleAccountName ?? ""));
+                sb.AppendLine("GoogleCustomClientId=" + (settings.GoogleCustomClientId ?? ""));
+                sb.AppendLine("GoogleCustomClientSecret=" + (settings.GoogleCustomClientSecret ?? ""));
 
                 if (settings.CustomRules != null && settings.CustomRules.Count > 0)
                 {

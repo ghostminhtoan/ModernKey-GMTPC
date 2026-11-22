@@ -247,6 +247,72 @@
 
                         <Separator Background="{StaticResource CyberBorderDim}" Margin="0,4,0,14" />
 
+                        <TextBlock Text="[ĐỒNG BỘ CLOUD GOOGLE DRIVE (SETTINGS, PHÍM TẮT &amp; GÕ TẮT)]" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" Margin="0,0,0,10" />
+                        <Border Background="{StaticResource CyberPanel}" BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1" CornerRadius="4" Padding="14,12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Icon / Status indicator -->
+                                    <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="#131B2E" BorderBrush="{StaticResource CyberNeonCyan}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtGoogleAvatarLetter" Text="G" FontSize="18" FontWeight="Bold" Foreground="{StaticResource CyberNeonCyan}" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="Consolas" />
+                                    </Border>
+
+                                    <!-- Account Info & Status -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="TxtGoogleAccountStatus" Text="Chưa đăng nhập tài khoản Google" FontWeight="Bold" FontSize="13" Foreground="{StaticResource CyberTextPrimary}" />
+                                        <TextBlock x:Name="TxtGoogleSyncInfo" Text="Đăng nhập tự động mở trình duyệt để sync cài đặt, phím tắt và gõ tắt" FontSize="11" Foreground="{StaticResource CyberTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <!-- Login / Logout Button -->
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnGoogleLogin" Content="ĐĂNG NHẬP GOOGLE" Click="BtnGoogleLogin_Click" Height="30" Padding="14,3" Background="#1D2A1F" BorderBrush="#00FF66" Foreground="#00FF66" FontWeight="Bold" ToolTip="Tự mở trình duyệt để đăng nhập nhanh tài khoản Google có sẵn, không cần nhập lại mật khẩu/2FA" />
+                                        <Button x:Name="BtnGoogleLogout" Content="ĐĂNG XUẤT" Click="BtnGoogleLogout_Click" Height="30" Padding="12,3" Margin="8,0,0,0" Background="#2A1D1F" BorderBrush="#FF0055" Foreground="#FF0055" Visibility="Collapsed" ToolTip="Đăng xuất tài khoản Google khỏi ứng dụng" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Cloud Sync Actions Bar (Visible when logged in) -->
+                                <WrapPanel x:Name="PanelGoogleSyncActions" Orientation="Horizontal" Margin="0,6,0,8" Visibility="Collapsed">
+                                    <Button x:Name="BtnGoogleSyncNow" Content="⚡ ĐỒNG BỘ NGAY (2 CHIỀU)" Click="BtnGoogleSyncNow_Click" Height="28" Padding="12,3" Margin="0,0,8,6" Background="#1D2A1F" BorderBrush="#00FF66" Foreground="#00FF66" FontWeight="SemiBold" ToolTip="So sánh thời gian: tự động tải về nếu cloud mới hơn hoặc tải lên nếu máy này mới hơn" />
+                                    <Button x:Name="BtnGoogleUpload" Content="⬆ TẢI LÊN CLOUD" Click="BtnGoogleUpload_Click" Height="28" Padding="12,3" Margin="0,0,8,6" Background="#122533" BorderBrush="#00F0FF" Foreground="#00F0FF" ToolTip="Ghi đè cấu hình, phím tắt và gõ tắt của máy này lên Google Drive" />
+                                    <Button x:Name="BtnGoogleDownload" Content="⬇ TẢI VỀ MÁY" Click="BtnGoogleDownload_Click" Height="28" Padding="12,3" Margin="0,0,8,6" Background="#262214" BorderBrush="#FFE600" Foreground="#FFE600" ToolTip="Tải cấu hình, phím tắt và gõ tắt từ Google Drive về máy tính này" />
+                                </WrapPanel>
+
+                                <CheckBox x:Name="ChkGoogleAutoSync" Content="Tự động đồng bộ 2 chiều với Google Drive khi khởi động &amp; khi lưu cấu hình" Margin="0,4,0,6" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Tự động kiểm tra và đồng bộ cài đặt, phím tắt và macro gõ tắt với Google Drive" />
+
+                                <!-- Custom Client ID Expander (Optional for advanced users) -->
+                                <Expander Header="Cấu hình Google Client ID &amp; API Key (Tùy chọn cho nhà phát triển)" Margin="0,6,0,0" Foreground="{StaticResource CyberTextSecondary}" FontSize="11">
+                                    <StackPanel Margin="0,8,0,0">
+                                        <TextBlock Text="Mặc định ứng dụng sử dụng Desktop OAuth 2.0 Client ID. Nếu bạn muốn sử dụng hạn ngạch và Google Cloud Project của riêng mình, hãy nhập bên dưới:" FontSize="10" Foreground="{StaticResource CyberTextDim}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Client ID:" VerticalAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource CyberNeonYellow}" />
+                                            <TextBox x:Name="TxtGoogleClientId" Grid.Column="1" Height="24" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Consolas" FontSize="11" />
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="Client Secret:" VerticalAlignment="Center" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource CyberNeonYellow}" />
+                                            <PasswordBox x:Name="TxtGoogleClientSecret" Grid.Column="1" Height="24" VerticalAlignment="Center" VerticalContentAlignment="Center" FontFamily="Consolas" FontSize="11" Margin="0,0,8,0" />
+                                            <Button Grid.Column="2" Content="LƯU CLIENT ID" Click="BtnSaveGoogleClientConfig_Click" Height="24" Padding="10,1" FontSize="10" />
+                                        </Grid>
+                                    </StackPanel>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+
+                        <Separator Background="{StaticResource CyberBorderDim}" Margin="0,4,0,14" />
+
                         <TextBlock Text="[CÁC TÍNH NĂNG ĐỘC ĐÁO &amp; HIỆU NĂNG CAO]" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource CyberNeonCyan}" Margin="0,0,0,10" />
                         <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <CheckBox x:Name="ChkGameMode" Content="Game Mode Zero-Latency (Ctrl+Shift+F11 - Bypass 0ms)" Width="340" Margin="0,0,10,10" Checked="SettingCheckChanged" Unchecked="SettingCheckChanged" ToolTip="Khi bật, bộ gõ bypass 0ms tuyệt đối cho game FPS/MOBA, không xử lý phím" />
