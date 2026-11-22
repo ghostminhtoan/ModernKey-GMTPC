@@ -96,6 +96,17 @@ namespace ModernKey
                 Dispatcher.Invoke(() => UpdateGoogleAccountUi());
             };
 
+            GoogleDriveSyncService.Instance.StatusChanged += (msg) =>
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (TxtGoogleSyncInfo != null)
+                    {
+                        TxtGoogleSyncInfo.Text = msg;
+                    }
+                }));
+            };
+
             // Tự động kiểm tra và đồng bộ Google Drive ở chế độ nền nếu người dùng đã bật AutoSync
             if (_settings.GoogleAutoSync && GoogleAuthService.Instance.IsLoggedIn)
             {

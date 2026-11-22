@@ -379,12 +379,12 @@ namespace ModernKey.Services
             }
         }
 
-        public async Task<string> GetValidAccessTokenAsync(CancellationToken ct = default)
+        public async Task<string> GetValidAccessTokenAsync(CancellationToken ct = default, bool forceRefresh = false)
         {
             lock (_lock)
             {
                 if (_tokens == null) return null;
-                if (!string.IsNullOrEmpty(_tokens.AccessToken) && _tokens.ExpiresAt > DateTime.UtcNow.AddMinutes(2))
+                if (!forceRefresh && !string.IsNullOrEmpty(_tokens.AccessToken) && _tokens.ExpiresAt > DateTime.UtcNow.AddMinutes(2))
                 {
                     return _tokens.AccessToken;
                 }

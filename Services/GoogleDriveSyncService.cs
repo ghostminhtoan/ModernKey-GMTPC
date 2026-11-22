@@ -47,16 +47,125 @@ namespace ModernKey.Services
         private static GoogleDriveSyncService _instance;
         public static GoogleDriveSyncService Instance => _instance ?? (_instance = new GoogleDriveSyncService());
 
+        public const string TargetFolderName = "GhostKey VN";
         public const string SyncFileName = "ghostkeyvn_cloud_sync.json";
+
         private readonly HttpClient _httpClient = new HttpClient();
         private readonly JavaScriptSerializer _serializer = new JavaScriptSerializer
         {
             MaxJsonLength = int.MaxValue
         };
 
-        private readonly object _syncLock = new object();
-        public event Action<GoogleSyncResult> SyncCompleted;
+        private string _cachedFolderId = null;
 
+        public event Action<GoogleSyncResult> SyncCompleted;
+        public event Action<string> StatusChanged;
+
+        private void NotifyStatus(string msg)
+        {
+            Debug.WriteLine("[GoogleDriveSync] " + msg);
+            StatusChanged?.Invoke(msg);
+        }
+
+        #region Folder Management
+        public async Task<string> EnsureTargetFolderAsync(string token, CancellationToken ct = default)
+        {
+            if (string.IsNullOrEmpty(token)) return null;
+
+            // 1. Kiểm tra cache folder ID nếu còn hiệu lực
+            if (!string.IsNullOrEmpty(_cachedFolderId))
+            {
+                try
+                {
+                    string verifyUrl = $"https://www.googleapis.com/drive/v3/files/{_cachedFolderId}?fields=id,trashed";
+                    using (var req = new HttpRequestMessage(HttpMethod.Get, verifyUrl))
+                    {
+                        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        using (var res = await _httpClient.SendAsync(req, ct))
+                        {
+                            if (res.IsSuccessStatusCode)
+                            {
+                                string vJson = await res.Content.ReadAsStringAsync();
+                                var vDict = _serializer.Deserialize<Dictionary<string, object>>(vJson);
+                                bool trashed = vDict.ContainsKey("trashed") && Convert.ToBoolean(vDict["trashed"]);
+                                if (!trashed) return _cachedFolderId;
+                            }
+                        }
+                    }
+                }
+                catch { }
+                _cachedFolderId = null;
+            }
+
+            // 2. Tìm kiếm thư mục 'GhostKey VN' trên Drive của người dùng
+            string queryUrl = "https://www.googleapis.com/drive/v3/files?q=name%20%3D%20'GhostKey%20VN'%20and%20mimeType%20%3D%20'application%2Fvnd.google-apps.folder'%20and%20trashed%20%3D%20false&fields=files(id,name)";
+            using (var req = new HttpRequestMessage(HttpMethod.Get, queryUrl))
+            {
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using (var res = await _httpClient.SendAsync(req, ct))
+                {
+                    if (res.IsSuccessStatusCode)
+                    {
+                        string json = await res.Content.ReadAsStringAsync();
+                        var dict = _serializer.Deserialize<Dictionary<string, object>>(json);
+                        if (dict.ContainsKey("files") && dict["files"] is System.Collections.ArrayList files && files.Count > 0)
+                        {
+                            if (files[0] is Dictionary<string, object> folderObj)
+                            {
+                                string existingId = folderObj.ContainsKey("id") ? folderObj["id"]?.ToString() : null;
+                                if (!string.IsNullOrEmpty(existingId))
+                                {
+                                    _cachedFolderId = existingId;
+                                    Debug.WriteLine($"[GoogleDriveSync] Đã tìm thấy folder '{TargetFolderName}' (ID: {existingId})");
+                                    return existingId;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Nếu chưa có -> Tạo mới folder 'GhostKey VN'
+            NotifyStatus($"Đang khởi tạo thư mục '{TargetFolderName}' trên Google Drive...");
+            string createUrl = "https://www.googleapis.com/drive/v3/files";
+            var folderMeta = new Dictionary<string, object>
+            {
+                { "name", TargetFolderName },
+                { "mimeType", "application/vnd.google-apps.folder" }
+            };
+
+            using (var createReq = new HttpRequestMessage(HttpMethod.Post, createUrl))
+            {
+                createReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                createReq.Content = new StringContent(_serializer.Serialize(folderMeta), Encoding.UTF8, "application/json");
+
+                using (var createRes = await _httpClient.SendAsync(createReq, ct))
+                {
+                    if (createRes.IsSuccessStatusCode)
+                    {
+                        string cJson = await createRes.Content.ReadAsStringAsync();
+                        var cDict = _serializer.Deserialize<Dictionary<string, object>>(cJson);
+                        string newFolderId = cDict.ContainsKey("id") ? cDict["id"]?.ToString() : null;
+                        if (!string.IsNullOrEmpty(newFolderId))
+                        {
+                            _cachedFolderId = newFolderId;
+                            Debug.WriteLine($"[GoogleDriveSync] Đã tạo mới folder '{TargetFolderName}' (ID: {newFolderId})");
+                            return newFolderId;
+                        }
+                    }
+                    else
+                    {
+                        string err = await createRes.Content.ReadAsStringAsync();
+                        Debug.WriteLine($"[GoogleDriveSync] Tạo folder thất bại: {createRes.StatusCode} - {err}");
+                    }
+                }
+            }
+
+            return null;
+        }
+        #endregion
+
+        #region Upload & Download Operations with Quota Retry Backoff
         public async Task<GoogleSyncResult> UploadAsync(CancellationToken ct = default)
         {
             string token = await GoogleAuthService.Instance.GetValidAccessTokenAsync(ct);
@@ -66,79 +175,158 @@ namespace ModernKey.Services
                 {
                     Success = false,
                     Action = GoogleSyncAction.Failed,
-                    Message = "Chưa đăng nhập tài khoản Google hoặc phiên đã hết hạn."
+                    Message = "Chưa đăng nhập tài khoản Google hoặc phiên xác thực đã hết hạn."
                 };
             }
 
+            int quotaRetryCount = 0;
+            const int maxQuotaRetries = 5;
+            int networkRetryCount = 0;
+            const int maxNetworkRetries = 3;
+
             try
             {
-                // 1. Thu thập dữ liệu cục bộ: Settings, Phím tắt, Gõ tắt
+                // 1. Thu thập gói dữ liệu cấu hình cục bộ
                 var package = GatherLocalSyncPackage();
                 string jsonContent = _serializer.Serialize(package);
 
-                // 2. Kiểm tra xem file đồng bộ đã tồn tại trong appDataFolder trên Google Drive chưa
-                string fileId = await FindRemoteSyncFileIdAsync(token, ct);
-
-                if (!string.IsNullOrEmpty(fileId))
+                while (true)
                 {
-                    // Cập nhật file hiện có
-                    string updateUrl = $"https://www.googleapis.com/upload/drive/v3/files/{fileId}?uploadType=media";
-                    var request = new HttpRequestMessage(new HttpMethod("PATCH"), updateUrl)
-                    {
-                        Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
-                    };
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    ct.ThrowIfCancellationRequested();
 
-                    var response = await _httpClient.SendAsync(request, ct);
-                    if (!response.IsSuccessStatusCode)
+                    // Đảm bảo thư mục 'GhostKey VN' tồn tại trên Google Drive
+                    string folderId = await EnsureTargetFolderAsync(token, ct);
+
+                    // Kiểm tra xem file đồng bộ đã tồn tại chưa
+                    var remoteMeta = await GetRemoteFileInfoAsync(token, folderId, ct);
+                    string fileId = remoteMeta?.Id;
+
+                    HttpResponseMessage response = null;
+
+                    if (!string.IsNullOrEmpty(fileId))
                     {
-                        string err = await response.Content.ReadAsStringAsync();
-                        throw new Exception($"Cập nhật Google Drive thất bại: {response.StatusCode} - {err}");
+                        // Cập nhật file hiện có bằng PATCH uploadType=media
+                        string updateUrl = $"https://www.googleapis.com/upload/drive/v3/files/{fileId}?uploadType=media";
+                        var request = new HttpRequestMessage(new HttpMethod("PATCH"), updateUrl)
+                        {
+                            Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
+                        };
+                        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        response = await _httpClient.SendAsync(request, ct);
                     }
-                }
-                else
-                {
-                    // Tạo mới file đồng bộ trong appDataFolder
-                    string uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
-                    var boundary = "----GhostKeyVnBoundary" + Guid.NewGuid().ToString("N");
-                    var content = new MultipartFormDataContent(boundary);
-
-                    // Phần 1: Metadata
-                    var metaDict = new Dictionary<string, object>
+                    else
                     {
-                        { "name", SyncFileName },
-                        { "parents", new string[] { "appDataFolder" } }
-                    };
-                    var metaContent = new StringContent(_serializer.Serialize(metaDict), Encoding.UTF8, "application/json");
-                    content.Add(metaContent);
+                        // Tạo mới file trong folder 'GhostKey VN' bằng chuẩn multipart/related
+                        string boundary = "----GhostKeyVnBoundary" + DateTime.UtcNow.Ticks.ToString("x");
+                        string uploadUrl = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
 
-                    // Phần 2: Nội dung JSON
-                    var fileContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-                    content.Add(fileContent);
+                        var metaDict = new Dictionary<string, object>
+                        {
+                            { "name", SyncFileName }
+                        };
+                        if (!string.IsNullOrEmpty(folderId))
+                        {
+                            metaDict["parents"] = new string[] { folderId };
+                        }
 
-                    var request = new HttpRequestMessage(HttpMethod.Post, uploadUrl)
-                    {
-                        Content = content
-                    };
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        var multipart = new MultipartContent("related", boundary);
+                        var metaContent = new StringContent(_serializer.Serialize(metaDict), Encoding.UTF8, "application/json");
+                        multipart.Add(metaContent);
 
-                    var response = await _httpClient.SendAsync(request, ct);
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        string err = await response.Content.ReadAsStringAsync();
-                        throw new Exception($"Tạo file trên Google Drive thất bại: {response.StatusCode} - {err}");
+                        var fileContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+                        multipart.Add(fileContent);
+
+                        var request = new HttpRequestMessage(HttpMethod.Post, uploadUrl)
+                        {
+                            Content = multipart
+                        };
+                        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        response = await _httpClient.SendAsync(request, ct);
+
+                        // Fallback 2-step: nếu multipart thất bại, tạo file rỗng rồi PATCH media
+                        if (!response.IsSuccessStatusCode && (int)response.StatusCode == 400)
+                        {
+                            try
+                            {
+                                var fallbackMeta = new Dictionary<string, object> { { "name", SyncFileName } };
+                                if (!string.IsNullOrEmpty(folderId)) fallbackMeta["parents"] = new string[] { folderId };
+
+                                var step1Req = new HttpRequestMessage(HttpMethod.Post, "https://www.googleapis.com/drive/v3/files");
+                                step1Req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                                step1Req.Content = new StringContent(_serializer.Serialize(fallbackMeta), Encoding.UTF8, "application/json");
+
+                                var step1Res = await _httpClient.SendAsync(step1Req, ct);
+                                if (step1Res.IsSuccessStatusCode)
+                                {
+                                    string s1Json = await step1Res.Content.ReadAsStringAsync();
+                                    var s1Dict = _serializer.Deserialize<Dictionary<string, object>>(s1Json);
+                                    string newId = s1Dict.ContainsKey("id") ? s1Dict["id"]?.ToString() : null;
+                                    if (!string.IsNullOrEmpty(newId))
+                                    {
+                                        string patchUrl = $"https://www.googleapis.com/upload/drive/v3/files/{newId}?uploadType=media";
+                                        var step2Req = new HttpRequestMessage(new HttpMethod("PATCH"), patchUrl)
+                                        {
+                                            Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
+                                        };
+                                        step2Req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                                        response = await _httpClient.SendAsync(step2Req, ct);
+                                    }
+                                }
+                            }
+                            catch { }
+                        }
                     }
+
+                    if (response != null && response.IsSuccessStatusCode)
+                    {
+                        var result = new GoogleSyncResult
+                        {
+                            Success = true,
+                            Action = GoogleSyncAction.Uploaded,
+                            Message = $"Đã tải lên và sao lưu cấu hình vào thư mục '{TargetFolderName}' trên Google Drive thành công!"
+                        };
+                        NotifyStatus(result.Message);
+                        SyncCompleted?.Invoke(result);
+                        return result;
+                    }
+
+                    int status = response != null ? (int)response.StatusCode : 0;
+                    string errContent = response != null ? await response.Content.ReadAsStringAsync() : "Không nhận được phản hồi";
+
+                    // Cơ chế phòng vệ Rate Limit & Quota Exceeded (403, 429) học từ Comic Downloader GMTPC Avalonia
+                    if (status == 429 || status == 403)
+                    {
+                        quotaRetryCount++;
+                        if (quotaRetryCount <= maxQuotaRetries)
+                        {
+                            string waitMsg = $"⚠️ Quota Google Drive tạm đầy / Giới hạn tốc độ. Tự động chờ 4s rồi thử lại (lần {quotaRetryCount}/{maxQuotaRetries})...";
+                            NotifyStatus(waitMsg);
+                            await Task.Delay(4000, ct);
+                            token = await GoogleAuthService.Instance.GetValidAccessTokenAsync(ct, forceRefresh: true);
+                            continue;
+                        }
+
+                        throw new Exception($"Google Drive Quota Exceeded ({status}): {errContent}");
+                    }
+
+                    // Token hết hạn (401)
+                    if (status == 401)
+                    {
+                        token = await GoogleAuthService.Instance.GetValidAccessTokenAsync(ct, forceRefresh: true);
+                        if (!string.IsNullOrEmpty(token)) continue;
+                    }
+
+                    // Lỗi máy chủ tạm thời (5xx)
+                    if (status >= 500 && networkRetryCount < maxNetworkRetries)
+                    {
+                        networkRetryCount++;
+                        NotifyStatus($"Máy chủ Google Drive báo lỗi tạm thời ({status}). Thử lại lần {networkRetryCount} sau 3s...");
+                        await Task.Delay(3000, ct);
+                        continue;
+                    }
+
+                    throw new Exception($"Tải lên Google Drive thất bại ({status}): {errContent}");
                 }
-
-                var result = new GoogleSyncResult
-                {
-                    Success = true,
-                    Action = GoogleSyncAction.Uploaded,
-                    Message = "Đã tải lên Cloud Google Drive thành công!"
-                };
-
-                SyncCompleted?.Invoke(result);
-                return result;
             }
             catch (Exception ex)
             {
@@ -148,6 +336,7 @@ namespace ModernKey.Services
                     Action = GoogleSyncAction.Failed,
                     Message = "Lỗi tải lên Google Drive: " + ex.Message
                 };
+                NotifyStatus(result.Message);
                 SyncCompleted?.Invoke(result);
                 return result;
             }
@@ -162,55 +351,97 @@ namespace ModernKey.Services
                 {
                     Success = false,
                     Action = GoogleSyncAction.Failed,
-                    Message = "Chưa đăng nhập tài khoản Google hoặc phiên đã hết hạn."
+                    Message = "Chưa đăng nhập tài khoản Google hoặc phiên xác thực đã hết hạn."
                 };
             }
 
+            int quotaRetryCount = 0;
+            const int maxQuotaRetries = 5;
+            int networkRetryCount = 0;
+            const int maxNetworkRetries = 3;
+
             try
             {
-                // 1. Tìm file trên Google Drive
-                string fileId = await FindRemoteSyncFileIdAsync(token, ct);
-                if (string.IsNullOrEmpty(fileId))
+                while (true)
                 {
-                    return new GoogleSyncResult
+                    ct.ThrowIfCancellationRequested();
+
+                    string folderId = await EnsureTargetFolderAsync(token, ct);
+                    var remoteMeta = await GetRemoteFileInfoAsync(token, folderId, ct);
+                    if (remoteMeta == null || string.IsNullOrEmpty(remoteMeta.Id))
                     {
-                        Success = false,
-                        Action = GoogleSyncAction.Failed,
-                        Message = "Chưa tìm thấy bản sao lưu nào trên Google Drive để tải về."
-                    };
+                        return new GoogleSyncResult
+                        {
+                            Success = false,
+                            Action = GoogleSyncAction.Failed,
+                            Message = $"Chưa tìm thấy bản sao lưu nào trong thư mục '{TargetFolderName}' trên Google Drive để tải về."
+                        };
+                    }
+
+                    string downloadUrl = $"https://www.googleapis.com/drive/v3/files/{remoteMeta.Id}?alt=media";
+                    using (var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl))
+                    {
+                        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        using (var response = await _httpClient.SendAsync(request, ct))
+                        {
+                            if (response.IsSuccessStatusCode)
+                            {
+                                string jsonContent = await response.Content.ReadAsStringAsync();
+                                var package = _serializer.Deserialize<GoogleSyncPackage>(jsonContent);
+                                if (package == null)
+                                {
+                                    throw new Exception("Dữ liệu sao lưu trên Google Drive không đúng định dạng JSON.");
+                                }
+
+                                ApplySyncPackage(package);
+
+                                var result = new GoogleSyncResult
+                                {
+                                    Success = true,
+                                    Action = GoogleSyncAction.Downloaded,
+                                    Message = $"Đã tải về và áp dụng thành công dữ liệu từ '{package.DeviceName}' (cập nhật lúc: {package.UpdatedAt})!"
+                                };
+                                NotifyStatus(result.Message);
+                                SyncCompleted?.Invoke(result);
+                                return result;
+                            }
+
+                            int status = (int)response.StatusCode;
+                            string errContent = await response.Content.ReadAsStringAsync();
+
+                            // Xử lý Quota Exceeded / Rate Limit (403, 429)
+                            if (status == 429 || status == 403)
+                            {
+                                quotaRetryCount++;
+                                if (quotaRetryCount <= maxQuotaRetries)
+                                {
+                                    string waitMsg = $"⚠️ Quota Google Drive tạm đầy / Giới hạn tốc độ. Tự động chờ 4s rồi tải lại (lần {quotaRetryCount}/{maxQuotaRetries})...";
+                                    NotifyStatus(waitMsg);
+                                    await Task.Delay(4000, ct);
+                                    token = await GoogleAuthService.Instance.GetValidAccessTokenAsync(ct, forceRefresh: true);
+                                    continue;
+                                }
+
+                                throw new Exception($"Google Drive Quota Exceeded ({status}): {errContent}");
+                            }
+
+                            if (status == 401)
+                            {
+                                token = await GoogleAuthService.Instance.GetValidAccessTokenAsync(ct, forceRefresh: true);
+                                if (!string.IsNullOrEmpty(token)) continue;
+                            }
+
+                            if (status >= 500 && networkRetryCount < maxNetworkRetries)
+                            {
+                                networkRetryCount++;
+                                await Task.Delay(3000, ct);
+                                continue;
+                            }
+
+                            throw new Exception($"Tải từ Google Drive thất bại ({status}): {errContent}");
+                        }
+                    }
                 }
-
-                // 2. Tải nội dung file
-                string downloadUrl = $"https://www.googleapis.com/drive/v3/files/{fileId}?alt=media";
-                var request = new HttpRequestMessage(HttpMethod.Get, downloadUrl);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-                var response = await _httpClient.SendAsync(request, ct);
-                if (!response.IsSuccessStatusCode)
-                {
-                    string err = await response.Content.ReadAsStringAsync();
-                    throw new Exception($"Tải từ Google Drive thất bại: {response.StatusCode} - {err}");
-                }
-
-                string jsonContent = await response.Content.ReadAsStringAsync();
-                var package = _serializer.Deserialize<GoogleSyncPackage>(jsonContent);
-                if (package == null)
-                {
-                    throw new Exception("Dữ liệu sao lưu trên Google Drive không đúng định dạng.");
-                }
-
-                // 3. Phục hồi dữ liệu vào máy tính (Atomic write)
-                ApplySyncPackage(package);
-
-                var result = new GoogleSyncResult
-                {
-                    Success = true,
-                    Action = GoogleSyncAction.Downloaded,
-                    Message = $"Đã tải về và áp dụng thành công dữ liệu từ '{package.DeviceName}' (cập nhật lúc: {package.UpdatedAt})!"
-                };
-
-                SyncCompleted?.Invoke(result);
-                return result;
             }
             catch (Exception ex)
             {
@@ -220,6 +451,7 @@ namespace ModernKey.Services
                     Action = GoogleSyncAction.Failed,
                     Message = "Lỗi tải về từ Google Drive: " + ex.Message
                 };
+                NotifyStatus(result.Message);
                 SyncCompleted?.Invoke(result);
                 return result;
             }
@@ -240,15 +472,14 @@ namespace ModernKey.Services
 
             try
             {
-                // Lấy thông tin thời gian sửa đổi từ Remote
-                var remoteInfo = await GetRemoteFileInfoAsync(token, ct);
+                string folderId = await EnsureTargetFolderAsync(token, ct);
+                var remoteInfo = await GetRemoteFileInfoAsync(token, folderId, ct);
                 if (remoteInfo == null || string.IsNullOrEmpty(remoteInfo.Id))
                 {
                     // Chưa có trên cloud -> Tải lên
                     return await UploadAsync(ct);
                 }
 
-                // So sánh thời gian sửa đổi
                 DateTime remoteModified = remoteInfo.ModifiedTime;
                 DateTime localModified = GetLatestLocalConfigTime();
 
@@ -273,6 +504,7 @@ namespace ModernKey.Services
                 };
             }
         }
+        #endregion
 
         #region Internal Helper Methods
         private GoogleSyncPackage GatherLocalSyncPackage()
@@ -442,17 +674,76 @@ namespace ModernKey.Services
             public DateTime ModifiedTime { get; set; }
         }
 
-        private async Task<RemoteDriveFileMeta> GetRemoteFileInfoAsync(string token, CancellationToken ct)
+        private async Task<RemoteDriveFileMeta> GetRemoteFileInfoAsync(string token, string folderId, CancellationToken ct)
         {
-            // Tìm trong appDataFolder trước
-            string queryUrl = $"https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='{SyncFileName}'&fields=files(id,name,modifiedTime)";
-            var request = new HttpRequestMessage(HttpMethod.Get, queryUrl);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-            var response = await _httpClient.SendAsync(request, ct);
-            if (response.IsSuccessStatusCode)
+            // 1. Tìm trong thư mục 'GhostKey VN'
+            if (!string.IsNullOrEmpty(folderId))
             {
-                string json = await response.Content.ReadAsStringAsync();
+                string q = $"'{folderId}' in parents and name = '{SyncFileName}' and trashed = false";
+                string queryUrl = $"https://www.googleapis.com/drive/v3/files?q={Uri.EscapeDataString(q)}&fields=files(id,name,modifiedTime)";
+                using (var req = new HttpRequestMessage(HttpMethod.Get, queryUrl))
+                {
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    using (var res = await _httpClient.SendAsync(req, ct))
+                    {
+                        if (res.IsSuccessStatusCode)
+                        {
+                            string json = await res.Content.ReadAsStringAsync();
+                            var meta = ParseFirstFileMeta(json);
+                            if (meta != null) return meta;
+                        }
+                    }
+                }
+            }
+
+            // 2. Fallback tìm kiếm trong toàn bộ drive.file (theo tên file)
+            try
+            {
+                string qFallback = $"name = '{SyncFileName}' and trashed = false";
+                string queryFallbackUrl = $"https://www.googleapis.com/drive/v3/files?q={Uri.EscapeDataString(qFallback)}&fields=files(id,name,modifiedTime)";
+                using (var req = new HttpRequestMessage(HttpMethod.Get, queryFallbackUrl))
+                {
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    using (var res = await _httpClient.SendAsync(req, ct))
+                    {
+                        if (res.IsSuccessStatusCode)
+                        {
+                            string json = await res.Content.ReadAsStringAsync();
+                            var meta = ParseFirstFileMeta(json);
+                            if (meta != null) return meta;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // 3. Fallback kiểm tra appDataFolder cũ
+            try
+            {
+                string queryAppData = $"https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='{SyncFileName}'&fields=files(id,name,modifiedTime)";
+                using (var req = new HttpRequestMessage(HttpMethod.Get, queryAppData))
+                {
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                    using (var res = await _httpClient.SendAsync(req, ct))
+                    {
+                        if (res.IsSuccessStatusCode)
+                        {
+                            string json = await res.Content.ReadAsStringAsync();
+                            var meta = ParseFirstFileMeta(json);
+                            if (meta != null) return meta;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            return null;
+        }
+
+        private RemoteDriveFileMeta ParseFirstFileMeta(string json)
+        {
+            try
+            {
                 var dict = _serializer.Deserialize<Dictionary<string, object>>(json);
                 if (dict.ContainsKey("files") && dict["files"] is System.Collections.ArrayList files && files.Count > 0)
                 {
@@ -471,14 +762,8 @@ namespace ModernKey.Services
                     }
                 }
             }
-
+            catch { }
             return null;
-        }
-
-        private async Task<string> FindRemoteSyncFileIdAsync(string token, CancellationToken ct)
-        {
-            var meta = await GetRemoteFileInfoAsync(token, ct);
-            return meta?.Id;
         }
         #endregion
     }
