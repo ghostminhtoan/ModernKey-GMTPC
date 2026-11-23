@@ -2432,6 +2432,34 @@ del ""%~f0""
             }
         }
 
+        private void BtnAiManageCookies_Click(object sender, RoutedEventArgs e)
+        {
+            OpenAiCookieManager();
+        }
+
+        private void MnuAiManageCookies_Click(object sender, RoutedEventArgs e)
+        {
+            OpenAiCookieManager();
+        }
+
+        private void OpenAiCookieManager()
+        {
+            EnsureAiWorkspaceInitialized();
+            var targetWv = AiWebView;
+            if (targetWv?.CoreWebView2 == null)
+            {
+                MessageBox.Show("Vui lòng đợi AI Workspace khởi tạo xong trước khi quản lý Cookie!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string sName = GetAiServiceName(_currentAiUrl);
+            var cookieWin = new AiCookieManagerWindow(targetWv, sName, _currentAiUrl)
+            {
+                Owner = this
+            };
+            cookieWin.ShowDialog();
+        }
+
         private void BtnAiOpenExternal_Click(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrEmpty(_currentAiUrl))

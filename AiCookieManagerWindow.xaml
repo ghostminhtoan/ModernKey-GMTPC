@@ -1,0 +1,174 @@
+<Window x:Class="ModernKey.AiCookieManagerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QUẢN LÝ COOKIE &amp; ĐĂNG NHẬP NHIỀU TÀI KHOẢN // AI WORKSPACE"
+        Height="620" Width="720"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource CyberBlack}"
+        Foreground="{StaticResource CyberTextPrimary}"
+        ResizeMode="CanResizeWithGrip"
+        Icon="Resources/AppIcon.ico">
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <!-- 0: Header & Info -->
+            <RowDefinition Height="Auto" />
+            <!-- 1: Profile Selector & Management -->
+            <RowDefinition Height="Auto" />
+            <!-- 2: Cookie Data Input Area -->
+            <RowDefinition Height="*" />
+            <!-- 3: Action Buttons Footer -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource CyberDark}" CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                BorderBrush="{StaticResource CyberNeonPink}" BorderThickness="1.2">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Vertical">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="🍪" FontSize="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="QUẢN LÝ COOKIE &amp; ĐĂNG NHẬP NHIỀU TÀI KHOẢN" FontSize="15" FontWeight="ExtraBold"
+                                   Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas, Segoe UI">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="#00F0FF" BlurRadius="6" ShadowDepth="0" Opacity="0.75" />
+                            </TextBlock.Effect>
+                        </TextBlock>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtServiceInfo" Text="[DỊCH VỤ: GOOGLE GEMINI // DOMAIN: .google.com]"
+                               FontSize="11" Foreground="{StaticResource CyberNeonYellow}" FontFamily="Consolas" Margin="24,3,0,0" />
+                </StackPanel>
+
+                <Border Grid.Column="1" Background="#261A13" BorderBrush="#FF9933"
+                        BorderThickness="1" CornerRadius="3" Padding="8,4" VerticalAlignment="Center">
+                    <TextBlock Text="MULTI-ACCOUNT" FontSize="11" FontWeight="Bold" FontFamily="Consolas"
+                               Foreground="#FF9933" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Profile Selector & Management Group -->
+        <Border Grid.Row="1" Background="{StaticResource CyberDark}" CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="[DANH SÁCH TÀI KHOẢN (PROFILES ĐÃ LƯU)]" FontWeight="Bold" FontFamily="Consolas"
+                           Foreground="{StaticResource CyberNeonCyan}" FontSize="11" Margin="0,0,0,6" />
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ComboBox Profiles -->
+                    <ComboBox x:Name="CboProfiles" Grid.Column="0" Margin="0,0,8,0" Height="28"
+                              Background="#10081C" Foreground="{StaticResource CyberNeonCyan}"
+                              BorderBrush="{StaticResource CyberBorderDim}" SelectionChanged="CboProfiles_SelectionChanged"
+                              ToolTip="Chọn tài khoản đã lưu để nạp hoặc chuyển đổi nhanh" />
+
+                    <!-- TextBox Account Name -->
+                    <TextBox x:Name="TxtAccountName" Grid.Column="1" Margin="0,0,8,0" Height="28"
+                             Background="#10081C" Foreground="{StaticResource CyberTextPrimary}"
+                             BorderBrush="{StaticResource CyberBorderDim}" Padding="6,4" FontFamily="Consolas"
+                             ToolTip="Đặt tên gợi nhớ cho tài khoản này (ví dụ: Google Chính, Acc Phụ 1...)" />
+
+                    <!-- Save Profile Button -->
+                    <Button Content="💾 LƯU PROFILE" Click="BtnSaveProfile_Click" Grid.Column="2"
+                            Padding="10,5" Margin="0,0,6,0" Background="#142618"
+                            BorderBrush="#00FF66" Foreground="#00FF66"
+                            FontWeight="Bold" FontSize="11" ToolTip="Lưu cookie hiện tại vào danh sách tài khoản của dịch vụ này" />
+
+                    <!-- Delete Profile Button -->
+                    <Button Content="🗑 XÓA" Click="BtnDeleteProfile_Click" Grid.Column="3"
+                            Padding="8,5" Background="#2B0914"
+                            BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}"
+                            FontSize="11" ToolTip="Xóa profile tài khoản đang chọn khỏi danh sách lưu" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Cookie Input Area -->
+        <Border Grid.Row="2" Background="{StaticResource CyberDark}" CornerRadius="4" Padding="12,10" Margin="0,0,0,10"
+                BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock Text="[DỮ LIỆU COOKIE - DÁN VÀO ĐÂY]:" FontWeight="Bold" FontFamily="Consolas"
+                               Foreground="{StaticResource CyberNeonCyan}" FontSize="11" VerticalAlignment="Center" />
+                    <TextBlock Text="Hỗ trợ JSON Array (Cookie-Editor, EditThisCookie) hoặc chuỗi Header 'name=val;...'"
+                               Foreground="{StaticResource CyberTextSecondary}" FontSize="10" FontFamily="Consolas"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <TextBox x:Name="TxtCookieData" Grid.Row="1"
+                         Background="#08020E" Foreground="#00FFCC"
+                         BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1"
+                         FontFamily="Consolas" FontSize="11" Padding="8"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         TextChanged="TxtCookieData_TextChanged" />
+
+                <!-- Status message line -->
+                <TextBlock x:Name="TxtStatus" Grid.Row="2" Text="💡 Mẹo: Cài tiện ích 'Cookie-Editor' trên Chrome/Edge -> Export JSON -> Dán vào đây và bấm 'ÁP DỤNG &amp; ĐĂNG NHẬP'."
+                           FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource CyberNeonYellow}" Margin="0,6,0,0" TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <!-- Action Buttons Footer -->
+        <Border Grid.Row="3" Background="{StaticResource CyberDark}" CornerRadius="4" Padding="10,8"
+                BorderBrush="{StaticResource CyberBorderDim}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <!-- Apply & Reload Button -->
+                    <Button Content="⚡ ÁP DỤNG &amp; ĐĂNG NHẬP (RELOAD)" Click="BtnApply_Click"
+                            Padding="14,6" Margin="0,0,8,0" Background="#0C2028"
+                            BorderBrush="{StaticResource CyberNeonCyan}" Foreground="{StaticResource CyberNeonCyan}"
+                            FontWeight="Bold" FontSize="11.5" ToolTip="Nạp toàn bộ cookie vào WebView2 và tải lại trang để đăng nhập ngay lập tức" />
+
+                    <!-- Export Current Cookies Button -->
+                    <Button Content="📥 XUẤT COOKIE HIỆN TẠI" Click="BtnExportCurrent_Click"
+                            Padding="10,6" Margin="0,0,8,0" Background="#261A13"
+                            BorderBrush="#FFCC00" Foreground="#FFCC00"
+                            FontWeight="Bold" FontSize="11" ToolTip="Trích xuất toàn bộ cookie hiện có trong trình duyệt để sao lưu hoặc sao chép" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <!-- Clear Cookies (Logout) Button -->
+                    <Button Content="🗑 XÓA SẠCH COOKIE (ĐĂNG XUẤT)" Click="BtnClearCookies_Click"
+                            Padding="10,6" Margin="0,0,8,0" Background="#2B0914"
+                            BorderBrush="{StaticResource CyberNeonPink}" Foreground="{StaticResource CyberNeonPink}"
+                            FontSize="11" ToolTip="Xóa toàn bộ cookie của dịch vụ này để đăng xuất sạch sẽ" />
+
+                    <!-- Close Button -->
+                    <Button Content="ĐÓNG" Click="BtnClose_Click"
+                            Padding="14,6" Background="#181822"
+                            BorderBrush="{StaticResource CyberBorderDim}" Foreground="{StaticResource CyberTextSecondary}"
+                            FontSize="11" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
