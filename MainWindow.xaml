@@ -934,6 +934,11 @@
                                         BorderBrush="#FF9933" Foreground="#FF9933"
                                         FontWeight="Bold" FontSize="11" ToolTip="Anthropic Claude" />
 
+                                <Button x:Name="BtnAiQwen" Content="QWEN" Click="BtnAiQwen_Click"
+                                        Padding="9,5" Margin="0,0,5,0" Background="#1B1238"
+                                        BorderBrush="#7B2CBF" Foreground="#C77DFF"
+                                        FontWeight="Bold" FontSize="11" ToolTip="Alibaba Qwen (chat.qwen.com)" />
+
                                 <Button x:Name="BtnAiGoogleTranslate" Content="GOOGLE DỊCH" Click="BtnAiGoogleTranslate_Click"
                                         Padding="8,5" Margin="0,0,5,0" Background="#14142B"
                                         BorderBrush="#00AAFF" Foreground="#00AAFF"
@@ -955,8 +960,13 @@
                                        HorizontalAlignment="Center" FontFamily="Consolas" FontSize="11"
                                        Foreground="{StaticResource CyberNeonYellow}" Text="[GOOGLE GEMINI // SẴN SÀNG ĐĂNG NHẬP]" />
 
-                            <!-- Utility Actions (Reload, Send Clipboard, Open External Window) -->
+                            <!-- Utility Actions (Home, Reload, Send Clipboard, Open External Window) -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="🏠 HOME" Click="BtnAiHome_Click"
+                                        Padding="8,5" Margin="0,0,5,0" Background="#0F231D"
+                                        BorderBrush="#00FF99" Foreground="#00FF99"
+                                        FontSize="11" FontWeight="Bold" ToolTip="Quay về trang chủ mặc định của dịch vụ AI hiện tại" />
+
                                 <Button Content="📋 DÁN TỪ CLIPBOARD" Click="BtnAiPasteClipboard_Click"
                                         Padding="9,5" Margin="0,0,5,0" Background="#2E1C06"
                                         BorderBrush="#FFCC00" Foreground="#FFCC00"

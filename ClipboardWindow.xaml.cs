@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -3968,41 +3968,179 @@ namespace ModernKey
             LaunchWebAiService("https://www.picturetotext.org/", "PictureToText.org");
         }
 
-        #region Chuyển Clipboard vào AI Workspace trong Bảng điều khiển
+        #region Chuyển Clipboard vào AI (Tab AI Workspace & Trình duyệt mặc định)
 
-        private void MnuSendAiGemini_Click(object sender, RoutedEventArgs e)
+        // 1. Google Gemini
+        private void MnuSendAiGemini_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://gemini.google.com/app");
         }
+        private void MnuSendAiGemini_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://gemini.google.com/app", "Google Gemini");
+        }
 
-        private void MnuSendAiChatGPT_Click(object sender, RoutedEventArgs e)
+        // 2. ChatGPT
+        private void MnuSendAiChatGPT_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://chatgpt.com");
         }
+        private void MnuSendAiChatGPT_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://chatgpt.com", "ChatGPT");
+        }
 
-        private void MnuSendAiDeepSeek_Click(object sender, RoutedEventArgs e)
+        // 3. DeepSeek
+        private void MnuSendAiDeepSeek_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://chat.deepseek.com");
         }
+        private void MnuSendAiDeepSeek_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://chat.deepseek.com", "DeepSeek");
+        }
 
-        private void MnuSendAiClaude_Click(object sender, RoutedEventArgs e)
+        // 4. Claude
+        private void MnuSendAiClaude_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://claude.ai");
         }
+        private void MnuSendAiClaude_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://claude.ai", "Claude");
+        }
 
-        private void MnuSendAiGoogleTranslate_Click(object sender, RoutedEventArgs e)
+        // 5. Qwen
+        private void MnuSendAiQwen_Workspace_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToAiWorkspace("https://chat.qwen.com");
+        }
+        private void MnuSendAiQwen_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://chat.qwen.com", "Alibaba Qwen");
+        }
+
+        // 6. Google Dịch
+        private void MnuSendAiGoogleTranslate_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://translate.google.com/?sl=auto&tl=vi&op=translate");
         }
+        private void MnuSendAiGoogleTranslate_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://translate.google.com/?sl=auto&tl=vi&op=translate", "Google Dịch");
+        }
 
-        private void MnuSendAiGoogleLens_Click(object sender, RoutedEventArgs e)
+        // 7. Google Lens
+        private void MnuSendAiGoogleLens_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://lens.google.com/");
         }
+        private void MnuSendAiGoogleLens_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://lens.google.com/", "Google Lens");
+        }
 
-        private void MnuSendAiGoogleImageTranslate_Click(object sender, RoutedEventArgs e)
+        // 8. Google Dịch Ảnh
+        private void MnuSendAiGoogleImageTranslate_Workspace_Click(object sender, RoutedEventArgs e)
         {
             SendCurrentClipboardToAiWorkspace("https://translate.google.com/?op=images");
+        }
+        private void MnuSendAiGoogleImageTranslate_Browser_Click(object sender, RoutedEventArgs e)
+        {
+            SendCurrentClipboardToDefaultBrowser("https://translate.google.com/?op=images", "Google Dịch Ảnh");
+        }
+
+        private void SendCurrentClipboardToDefaultBrowser(string serviceUrl, string serviceName)
+        {
+            var selected = LstClipboard?.SelectedItems?.Cast<ClipboardItem>().FirstOrDefault();
+            if (selected == null)
+            {
+                if (TxtStatus != null) TxtStatus.Text = "⚠ Vui lòng chọn một mục trong danh sách clipboard!";
+                return;
+            }
+
+            try
+            {
+                KeySender.SuppressClipboardMonitoring = true;
+
+                if (selected.ContentType == ClipboardContentType.Text)
+                {
+                    Clipboard.SetText(selected.TextContent ?? string.Empty);
+                }
+                else if (selected.ContentType == ClipboardContentType.Image)
+                {
+                    string fullImgPath = ClipboardItem.GetFullImagePath(selected);
+                    if (!string.IsNullOrEmpty(fullImgPath) && File.Exists(fullImgPath))
+                    {
+                        var dataObj = new System.Windows.Forms.DataObject();
+                        using (var fullImg = System.Drawing.Image.FromFile(fullImgPath))
+                        {
+                            dataObj.SetImage(fullImg);
+                        }
+                        var files = new System.Collections.Specialized.StringCollection();
+                        files.Add(fullImgPath);
+                        dataObj.SetFileDropList(files);
+                        System.Windows.Forms.Clipboard.SetDataObject(dataObj, true);
+                    }
+                    else if (selected.FullImageSource != null || selected.ImageSource != null)
+                    {
+                        Clipboard.SetImage(selected.FullImageSource ?? selected.ImageSource);
+                    }
+                }
+                else if (selected.ContentType == ClipboardContentType.Files && selected.FilePaths != null && selected.FilePaths.Count > 0)
+                {
+                    Clipboard.SetText(string.Join(Environment.NewLine, selected.FilePaths));
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Error setting clipboard for browser: " + ex.Message);
+            }
+            finally
+            {
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    Thread.Sleep(800);
+                    KeySender.SuppressClipboardMonitoring = false;
+                });
+            }
+
+            // Mở trình duyệt mặc định với URL
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = serviceUrl,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Không thể mở trình duyệt: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // Ẩn ClipboardWindow
+            try { Hide(); } catch { }
+
+            if (TxtStatus != null)
+            {
+                TxtStatus.Text = $"✓ Đã mở {serviceName} trên trình duyệt mặc định! Tự động dán sau giây lát...";
+            }
+
+            // Hiển thị toast thông minh
+            try
+            {
+                WebAiToastWindow.ShowToast(serviceName);
+            }
+            catch { }
+
+            // Chờ trình duyệt kích hoạt và tự động gửi Ctrl + V
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                await System.Threading.Tasks.Task.Delay(2500);
+                KeySender.SendCtrlVPaste();
+            });
         }
 
         private void SendCurrentClipboardToAiWorkspace(string serviceUrl)

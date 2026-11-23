@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -2037,6 +2037,7 @@ del ""%~f0""
                 (BtnAiChatGPT, "ChatGPT", new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0x66)), new SolidColorBrush(Color.FromRgb(0x0F, 0x1F, 0x17))),
                 (BtnAiDeepSeek, "DeepSeek", new SolidColorBrush(Color.FromRgb(0xA0, 0x66, 0xFF)), new SolidColorBrush(Color.FromRgb(0x1E, 0x17, 0x38))),
                 (BtnAiClaude, "Claude", new SolidColorBrush(Color.FromRgb(0xFF, 0x99, 0x33)), new SolidColorBrush(Color.FromRgb(0x26, 0x1A, 0x13))),
+                (BtnAiQwen, "Qwen", new SolidColorBrush(Color.FromRgb(0xC7, 0x7D, 0xFF)), new SolidColorBrush(Color.FromRgb(0x1B, 0x12, 0x38))),
                 (BtnAiGoogleTranslate, "Google Dịch", new SolidColorBrush(Color.FromRgb(0x00, 0xAA, 0xFF)), new SolidColorBrush(Color.FromRgb(0x14, 0x14, 0x2B))),
                 (BtnAiGoogleLens, "Google Lens", new SolidColorBrush(Color.FromRgb(0xFF, 0xB7, 0x03)), new SolidColorBrush(Color.FromRgb(0x1A, 0x18, 0x0E))),
                 (BtnAiGoogleImageTranslate, "Google Dịch Ảnh", new SolidColorBrush(Color.FromRgb(0xFB, 0x56, 0x07)), new SolidColorBrush(Color.FromRgb(0x1E, 0x0D, 0x25)))
@@ -2071,6 +2072,11 @@ del ""%~f0""
             NavigateToAiService("https://claude.ai", "Claude");
         }
 
+        private void BtnAiQwen_Click(object sender, RoutedEventArgs e)
+        {
+            NavigateToAiService("https://chat.qwen.com", "Qwen");
+        }
+
         private void BtnAiGoogleTranslate_Click(object sender, RoutedEventArgs e)
         {
             NavigateToAiService("https://translate.google.com/?sl=auto&tl=vi&op=translate", "Google Dịch");
@@ -2092,6 +2098,7 @@ del ""%~f0""
             if (serviceUrl.Contains("chatgpt")) sName = "ChatGPT";
             else if (serviceUrl.Contains("deepseek")) sName = "DeepSeek";
             else if (serviceUrl.Contains("claude")) sName = "Claude";
+            else if (serviceUrl.Contains("qwen")) sName = "Qwen";
             else if (serviceUrl.Contains("lens")) sName = "Google Lens";
             else if (serviceUrl.Contains("images")) sName = "Google Dịch Ảnh";
             else if (serviceUrl.Contains("translate")) sName = "Google Dịch";
@@ -2158,6 +2165,7 @@ del ""%~f0""
                                 'textarea[aria-label*=""source text"" i]',
                                 'textarea[aria-label*=""văn bản nguồn"" i]',
                                 'textarea[placeholder*=""DeepSeek"" i]',
+                                'textarea[placeholder*=""Qwen"" i]',
                                 'div[contenteditable=""true""][role=""textbox""]',
                                 'div[contenteditable=""true""]',
                                 'textarea',
@@ -2364,6 +2372,55 @@ del ""%~f0""
             {
                 MessageBox.Show("Lỗi khi mở cửa sổ riêng: " + ex.Message, "Thông báo", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void BtnAiHome_Click(object sender, RoutedEventArgs e)
+        {
+            var targetWv = AiWebView;
+            if (targetWv?.CoreWebView2 == null) return;
+
+            string homeUrl = GetDefaultUrlForCurrentAi();
+            if (!string.IsNullOrEmpty(homeUrl))
+            {
+                targetWv.CoreWebView2.Navigate(homeUrl);
+                if (TxtAiCurrentService != null)
+                {
+                    string sName = GetAiServiceName(homeUrl);
+                    TxtAiCurrentService.Text = $"[{sName.ToUpper()} // TRANG CHỦ]";
+                }
+            }
+        }
+
+        private string GetDefaultUrlForCurrentAi()
+        {
+            if (string.IsNullOrEmpty(_currentAiUrl)) return "https://gemini.google.com/app";
+
+            string lower = _currentAiUrl.ToLowerInvariant();
+            if (lower.Contains("gemini")) return "https://gemini.google.com/app";
+            if (lower.Contains("chatgpt")) return "https://chatgpt.com";
+            if (lower.Contains("deepseek")) return "https://chat.deepseek.com";
+            if (lower.Contains("claude")) return "https://claude.ai";
+            if (lower.Contains("qwen")) return "https://chat.qwen.com";
+            if (lower.Contains("lens")) return "https://lens.google.com/";
+            if (lower.Contains("op=images")) return "https://translate.google.com/?op=images";
+            if (lower.Contains("translate")) return "https://translate.google.com/?sl=auto&tl=vi&op=translate";
+
+            return _currentAiUrl;
+        }
+
+        private string GetAiServiceName(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return "Google Gemini";
+            string lower = url.ToLowerInvariant();
+            if (lower.Contains("gemini")) return "Google Gemini";
+            if (lower.Contains("chatgpt")) return "ChatGPT";
+            if (lower.Contains("deepseek")) return "DeepSeek";
+            if (lower.Contains("claude")) return "Claude";
+            if (lower.Contains("qwen")) return "Qwen";
+            if (lower.Contains("lens")) return "Google Lens";
+            if (lower.Contains("images")) return "Google Dịch Ảnh";
+            if (lower.Contains("translate")) return "Google Dịch";
+            return "AI";
         }
 
         private void BtnAiReload_Click(object sender, RoutedEventArgs e)

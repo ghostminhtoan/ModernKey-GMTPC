@@ -515,15 +515,55 @@
                                     <MenuItem Header="📄 3. PictureToText.org (Chuyển ảnh thành văn bản)" Click="MnuWebAiPictureToText_Click" Style="{StaticResource CyberMenuItem}" />
                                 </MenuItem>
 
-                                <!-- Chuyển Clipboard vào AI Workspace trong Bảng điều khiển -->
-                                <MenuItem x:Name="CtxMenuSendToAiWorkspace" Header="🤖 Chuyển Clipboard vào AI Workspace" Style="{StaticResource CyberMenuItem}">
-                                    <MenuItem Header="★ 1. Google Gemini (Web AI)" Click="MnuSendAiGemini_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🟢 2. OpenAI ChatGPT" Click="MnuSendAiChatGPT_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🟣 3. DeepSeek R1 / V3" Click="MnuSendAiDeepSeek_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🟠 4. Anthropic Claude" Click="MnuSendAiClaude_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🌐 5. Google Dịch (Văn bản)" Click="MnuSendAiGoogleTranslate_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🔍 6. Google Lens (Tìm ảnh)" Click="MnuSendAiGoogleLens_Click" Style="{StaticResource CyberMenuItem}" />
-                                    <MenuItem Header="🖼 7. Google Dịch Ảnh (OCR)" Click="MnuSendAiGoogleImageTranslate_Click" Style="{StaticResource CyberMenuItem}" />
+                                <!-- Chuyển Clipboard vào AI (Hỗ trợ Tab AI Workspace và Trình duyệt mặc định) -->
+                                <MenuItem x:Name="CtxMenuSendToAiWorkspace" Header="🤖 Chuyển Clipboard vào AI" Style="{StaticResource CyberMenuItem}">
+                                    <!-- 1. Google Gemini -->
+                                    <MenuItem Header="★ 1. Google Gemini (Web AI)" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiGemini_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiGemini_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 2. OpenAI ChatGPT -->
+                                    <MenuItem Header="🟢 2. OpenAI ChatGPT" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiChatGPT_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiChatGPT_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 3. DeepSeek R1 / V3 -->
+                                    <MenuItem Header="🟣 3. DeepSeek R1 / V3" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiDeepSeek_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiDeepSeek_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 4. Anthropic Claude -->
+                                    <MenuItem Header="🟠 4. Anthropic Claude" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiClaude_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiClaude_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 5. Alibaba Qwen -->
+                                    <MenuItem Header="🟣 5. Alibaba Qwen (chat.qwen.com)" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiQwen_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiQwen_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 6. Google Dịch (Văn bản) -->
+                                    <MenuItem Header="🌐 6. Google Dịch (Văn bản)" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiGoogleTranslate_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiGoogleTranslate_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 7. Google Lens (Tìm ảnh) -->
+                                    <MenuItem Header="🔍 7. Google Lens (Tìm ảnh)" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiGoogleLens_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiGoogleLens_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
+
+                                    <!-- 8. Google Dịch Ảnh (OCR) -->
+                                    <MenuItem Header="🖼 8. Google Dịch Ảnh (OCR)" Style="{StaticResource CyberMenuItem}">
+                                        <MenuItem Header="📌 Tab AI Workspace" Click="MnuSendAiGoogleImageTranslate_Workspace_Click" Style="{StaticResource CyberMenuItem}" />
+                                        <MenuItem Header="🌐 Trình duyệt mặc định" Click="MnuSendAiGoogleImageTranslate_Browser_Click" Style="{StaticResource CyberMenuItem}" />
+                                    </MenuItem>
                                 </MenuItem>
                                 <MenuItem Header="📁 Thư mục lưu trữ Clipboard..." Click="BtnStorageFolderFooter_Click" Style="{StaticResource CyberMenuItem}" />
                                 
