@@ -109,13 +109,36 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" Margin="0,0,0,6">
-                    <TextBlock Text="[DỮ LIỆU COOKIE - DÁN VÀO ĐÂY]:" FontWeight="Bold" FontFamily="Consolas"
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="[DỮ LIỆU COOKIE - DÁN HOẶC MỞ TỆP]:" FontWeight="Bold" FontFamily="Consolas"
                                Foreground="{StaticResource CyberNeonCyan}" FontSize="11" VerticalAlignment="Center" />
-                    <TextBlock Text="Hỗ trợ JSON Array (Cookie-Editor, EditThisCookie) hoặc chuỗi Header 'name=val;...'"
-                               Foreground="{StaticResource CyberTextSecondary}" FontSize="10" FontFamily="Consolas"
-                               HorizontalAlignment="Right" VerticalAlignment="Center" />
-                </DockPanel>
+
+                    <Button Content="📂 MỞ TỆP .CKZ / .JSON..." Click="BtnOpenFile_Click" Grid.Column="2"
+                            Padding="8,3" Margin="0,0,8,0" Background="#1B1238"
+                            BorderBrush="#7B2CBF" Foreground="#C77DFF"
+                            FontSize="10.5" FontWeight="Bold" ToolTip="Chọn tệp backup cookie (.ckz có mật khẩu hoặc .json)" />
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <TextBlock Text="MẬT KHẨU .CKZ:" Foreground="{StaticResource CyberNeonYellow}" FontSize="10.5" FontFamily="Consolas" VerticalAlignment="Center" Margin="0,0,5,0" />
+                        <TextBox x:Name="TxtPassword" Text="1111" Width="60" Height="24"
+                                 Background="#10081C" Foreground="{StaticResource CyberNeonYellow}"
+                                 BorderBrush="{StaticResource CyberBorderDim}" Padding="4,2" FontFamily="Consolas" FontWeight="Bold" HorizontalContentAlignment="Center"
+                                 ToolTip="Mật khẩu mã hóa tệp .ckz (mặc định: 1111)" />
+                    </StackPanel>
+
+                    <Button Content="🔓 GIẢI MÃ .CKZ" Click="BtnDecrypt_Click" Grid.Column="4"
+                            Padding="8,3" Background="#261A13"
+                            BorderBrush="#FF9933" Foreground="#FF9933"
+                            FontSize="10.5" FontWeight="Bold" ToolTip="Giải mã nội dung chuỗi .ckz đang có trong khung bằng mật khẩu bên cạnh" />
+                </Grid>
 
                 <TextBox x:Name="TxtCookieData" Grid.Row="1"
                          Background="#08020E" Foreground="#00FFCC"
@@ -125,9 +148,15 @@
                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                          TextChanged="TxtCookieData_TextChanged" />
 
-                <!-- Status message line -->
-                <TextBlock x:Name="TxtStatus" Grid.Row="2" Text="💡 Mẹo: Cài tiện ích 'Cookie-Editor' trên Chrome/Edge -> Export JSON -> Dán vào đây và bấm 'ÁP DỤNG &amp; ĐĂNG NHẬP'."
-                           FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource CyberNeonYellow}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <!-- Status message line & Filter option -->
+                <StackPanel Grid.Row="2" Margin="0,6,0,0">
+                    <DockPanel>
+                        <CheckBox x:Name="ChkFilterServiceDomain" Content="Chỉ nạp Cookie khớp với dịch vụ này (Khuyên dùng khi tệp backup chứa nhiều trang web)"
+                                  IsChecked="True" Foreground="{StaticResource CyberNeonCyan}" FontFamily="Consolas" FontSize="10.5" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock x:Name="TxtStatus" Text="💡 Mẹo: Hỗ trợ tệp .ckz (mật khẩu 1111), JSON Array từ Cookie-Editor, hoặc chuỗi Header 'name=val;...'"
+                               FontFamily="Consolas" FontSize="10.5" Foreground="{StaticResource CyberNeonYellow}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
             </Grid>
         </Border>
 

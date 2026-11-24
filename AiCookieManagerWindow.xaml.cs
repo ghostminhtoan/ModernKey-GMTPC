@@ -7,9 +7,11 @@ using System.Text;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using ModernKey.Config;
+using ModernKey.Core;
 
 namespace ModernKey
 {
@@ -255,12 +257,134 @@ namespace ModernKey
             }
         }
 
+        private async void BtnOpenFile_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var ofd = new OpenFileDialog
+                {
+                    Title = "Chọn tệp sao lưu Cookie (.ckz, .json, .txt)",
+                    Filter = "Tệp Cookie (*.ckz;*.json;*.txt)|*.ckz;*.json;*.txt|Tất cả tệp (*.*)|*.*",
+                    CheckFileExists = true
+                };
+
+                if (ofd.ShowDialog() == true)
+                {
+                    string content = File.ReadAllText(ofd.FileName, Encoding.UTF8)?.Trim();
+                    if (string.IsNullOrEmpty(content))
+                    {
+                        MessageBox.Show("Tệp đã chọn rỗng!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
+                    // Tự động gán tên tài khoản dựa trên tên file nếu chưa có
+                    string fileNameNoExt = Path.GetFileNameWithoutExtension(ofd.FileName);
+                    if (string.IsNullOrEmpty(TxtAccountName?.Text))
+                    {
+                        TxtAccountName.Text = fileNameNoExt;
+                    }
+
+                    // Kiểm tra xem có phải file .ckz mã hóa SJCL không
+                    if (SjclDecryptor.IsCkzEncrypted(content) || ofd.FileName.EndsWith(".ckz", StringComparison.OrdinalIgnoreCase))
+                    {
+                        TxtCookieData.Text = content;
+                        string pwd = TxtPassword?.Text?.Trim() ?? "1111";
+                        TxtStatus.Text = "⏳ Đang giải mã tệp .ckz bằng mật khẩu...";
+
+                        var (success, decrypted, error) = await SjclDecryptor.DecryptAsync(_targetWv.CoreWebView2, content, pwd);
+                        if (success && !string.IsNullOrEmpty(decrypted))
+                        {
+                            TxtCookieData.Text = decrypted;
+                            AnalyzeAndReportDecrypted(decrypted);
+                            MessageBox.Show($"✓ Đã giải mã thành công tệp .ckz bằng mật khẩu '{pwd}'!\nBấm 'ÁP DỤNG & ĐĂNG NHẬP' để kích hoạt vào {_serviceName}.", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
+                        else
+                        {
+                            TxtStatus.Text = $"⚠ Lỗi giải mã: {error}. Vui lòng kiểm tra lại ô 'MẬT KHẨU .CKZ' và bấm '🔓 GIẢI MÃ .CKZ'.";
+                            MessageBox.Show($"Không thể giải mã tệp .ckz với mật khẩu '{pwd}'!\nChi tiết: {error}\n\nVui lòng nhập đúng mật khẩu vào ô 'MẬT KHẨU .CKZ' và bấm '🔓 GIẢI MÃ .CKZ'.", "Lỗi mật khẩu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }
+                    }
+                    else
+                    {
+                        TxtCookieData.Text = content;
+                        TxtStatus.Text = $"✓ Đã mở tệp '{Path.GetFileName(ofd.FileName)}'.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi mở tệp: " + ex.Message, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async void BtnDecrypt_Click(object sender, RoutedEventArgs e)
+        {
+            string raw = TxtCookieData?.Text?.Trim();
+            if (string.IsNullOrEmpty(raw))
+            {
+                MessageBox.Show("Vui lòng dán nội dung tệp .ckz vào khung trước khi giải mã!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!SjclDecryptor.IsCkzEncrypted(raw))
+            {
+                MessageBox.Show("Dữ liệu hiện tại không phải định dạng mã hóa SJCL (.ckz)!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            string pwd = TxtPassword?.Text?.Trim() ?? "1111";
+            TxtStatus.Text = "⏳ Đang giải mã...";
+
+            var (success, decrypted, error) = await SjclDecryptor.DecryptAsync(_targetWv.CoreWebView2, raw, pwd);
+            if (success && !string.IsNullOrEmpty(decrypted))
+            {
+                TxtCookieData.Text = decrypted;
+                AnalyzeAndReportDecrypted(decrypted);
+                MessageBox.Show($"✓ Đã giải mã thành công tệp .ckz với mật khẩu '{pwd}'!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                TxtStatus.Text = $"⚠ Lỗi giải mã: {error}. Kiểm tra lại mật khẩu.";
+                MessageBox.Show($"Giải mã thất bại: {error}\nVui lòng kiểm tra lại mật khẩu trong ô 'MẬT KHẨU .CKZ'.", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void AnalyzeAndReportDecrypted(string json)
+        {
+            try
+            {
+                if (json.StartsWith("["))
+                {
+                    var list = _serializer.Deserialize<List<Dictionary<string, object>>>(json);
+                    if (list != null)
+                    {
+                        string primaryDomain = _defaultDomain.TrimStart('.').ToLowerInvariant();
+                        string serviceKey = _serviceKey.ToLowerInvariant();
+                        if (serviceKey == "gemini") serviceKey = "google";
+
+                        int matchCount = list.Count(c =>
+                        {
+                            string d = c.ContainsKey("domain") ? c["domain"]?.ToString()?.ToLowerInvariant() : "";
+                            return !string.IsNullOrEmpty(d) && (d.Contains(serviceKey) || d.Contains(primaryDomain));
+                        });
+
+                        TxtStatus.Text = $"✓ Giải mã thành công: {list.Count:N0} Cookie (có {matchCount:N0} cookie khớp với {_serviceName})! Bấm 'ÁP DỤNG & ĐĂNG NHẬP' để kích hoạt.";
+                    }
+                }
+            }
+            catch { }
+        }
+
         private void TxtCookieData_TextChanged(object sender, TextChangedEventArgs e)
         {
             string text = TxtCookieData?.Text?.Trim() ?? string.Empty;
             if (string.IsNullOrEmpty(text)) return;
 
-            if (text.StartsWith("["))
+            if (SjclDecryptor.IsCkzEncrypted(text))
+            {
+                TxtStatus.Text = "🔐 Định dạng phát hiện: Tệp Cookie mã hóa SJCL (.ckz). Nhấn '🔓 GIẢI MÃ .CKZ' hoặc 'ÁP DỤNG' để tự động giải mã với mật khẩu.";
+            }
+            else if (text.StartsWith("["))
             {
                 TxtStatus.Text = "🔍 Định dạng phát hiện: JSON Array (Cookie-Editor / EditThisCookie).";
             }
@@ -285,18 +409,50 @@ namespace ModernKey
                 return;
             }
 
+            // Nếu dữ liệu đang ở dạng mã hóa .ckz thì tự động giải mã trước
+            if (SjclDecryptor.IsCkzEncrypted(raw))
+            {
+                string pwd = TxtPassword?.Text?.Trim() ?? "1111";
+                TxtStatus.Text = "⏳ Đang tự động giải mã tệp .ckz trước khi nạp...";
+                var (ok, dec, err) = await SjclDecryptor.DecryptAsync(_targetWv.CoreWebView2, raw, pwd);
+                if (ok && !string.IsNullOrEmpty(dec))
+                {
+                    raw = dec;
+                    TxtCookieData.Text = dec;
+                }
+                else
+                {
+                    MessageBox.Show($"Không thể giải mã tệp .ckz với mật khẩu '{pwd}'!\nChi tiết: {err}\nVui lòng kiểm tra lại mật khẩu.", "Lỗi giải mã", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+            }
+
             try
             {
                 var cookieManager = _targetWv.CoreWebView2.CookieManager;
                 int count = 0;
 
-                // TH1: Dạng JSON Array (từ Cookie-Editor, EditThisCookie, storage export)
+                // TH1: Dạng JSON Array (từ Cookie-Editor, EditThisCookie, storage export, hoặc .ckz đã giải mã)
                 if (raw.StartsWith("["))
                 {
                     var list = _serializer.Deserialize<List<Dictionary<string, object>>>(raw);
                     if (list != null)
                     {
-                        foreach (var item in list)
+                        bool filterByDomain = ChkFilterServiceDomain != null && ChkFilterServiceDomain.IsChecked == true;
+                        string primaryDomain = _defaultDomain.TrimStart('.').ToLowerInvariant();
+                        string serviceKey = _serviceKey.ToLowerInvariant();
+                        if (serviceKey == "gemini") serviceKey = "google";
+
+                        var matchedList = list.Where(item =>
+                        {
+                            string d = item.ContainsKey("domain") ? item["domain"]?.ToString()?.ToLowerInvariant() : "";
+                            if (string.IsNullOrEmpty(d)) return true;
+                            return d.Contains(serviceKey) || d.Contains(primaryDomain);
+                        }).ToList();
+
+                        var targetList = (filterByDomain && matchedList.Count > 0) ? matchedList : list;
+
+                        foreach (var item in targetList)
                         {
                             string name = item.ContainsKey("name") ? item["name"]?.ToString() : null;
                             string val = item.ContainsKey("value") ? item["value"]?.ToString() : null;
