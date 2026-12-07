@@ -2041,6 +2041,75 @@ clóe // close # có khoảng trắng và comment inline
                     allPassed = false;
                     sb.AppendLine($"  FAIL Telex bugfix: char='{resChar}'(chả), rest='{resRest}'(rét), resst='{resResst}'(rest), resp='{resResponsive}'(responsive), quawrng='{resQuawrng}'(quẳng), quawng='{resQuawng}'(quăng), muaw='{resMuaw}'(mưa), quow='{resQuow}'(quơ)");
                 }
+
+                // Test CV-st ở cuối từ (Telex & SimpleTelex): gõ st ra dấu sắc + t, gõ sst ra st tiếng Anh
+                var cvStPairs = new (string vnInput, string vnExp, string enInput, string enExp)[]
+                {
+                    ("last", "lát", "lasst", "last"),
+                    ("lest", "lét", "lesst", "lest"),
+                    ("list", "lít", "lisst", "list"),
+                    ("lost", "lót", "losst", "lost"),
+                    ("lust", "lút", "lusst", "lust"),
+                    ("best", "bét", "besst", "best"),
+                    ("cast", "cát", "casst", "cast"),
+                    ("cost", "cót", "cosst", "cost"),
+                    ("dust", "dút", "dusst", "dust"),
+                    ("host", "hót", "hosst", "host"),
+                    ("most", "mót", "mosst", "most"),
+                    ("must", "mút", "musst", "must"),
+                    ("test", "tét", "tesst", "test"),
+                    ("trust", "trút", "trusst", "trust")
+                };
+
+                foreach (var method in new[] { InputMethod.Telex, InputMethod.SimpleTelex })
+                {
+                    var stEngine = new VietnameseEngine(new AppSettings
+                    {
+                        IsVietnamese = true,
+                        CurrentInputMethod = method,
+                        SmartEnglishBypass = true,
+                        FreeMark = true
+                    }, new MacroManager());
+
+                    bool stGroupOk = true;
+                    foreach (var p in cvStPairs)
+                    {
+                        string rVn = SimulateTypingWord(stEngine, p.vnInput);
+                        string rEn = SimulateTypingWord(stEngine, p.enInput);
+                        if (rVn != p.vnExp || rEn != p.enExp)
+                        {
+                            stGroupOk = false;
+                            allPassed = false;
+                            sb.AppendLine($"  FAIL CV-st ({method}): {p.vnInput}->'{rVn}'(exp '{p.vnExp}'), {p.enInput}->'{rEn}'(exp '{p.enExp}')");
+                        }
+                    }
+
+                    // Kiểm tra thêm với AllowConsonantZFWJ = true cho fast, just
+                    var zfwjEngine = new VietnameseEngine(new AppSettings
+                    {
+                        IsVietnamese = true,
+                        CurrentInputMethod = method,
+                        SmartEnglishBypass = true,
+                        FreeMark = true,
+                        AllowConsonantZFWJ = true
+                    }, new MacroManager());
+                    foreach (var p in new[] { ("fast", "fát", "fasst", "fast"), ("just", "jút", "jusst", "just") })
+                    {
+                        string rVn = SimulateTypingWord(zfwjEngine, p.Item1);
+                        string rEn = SimulateTypingWord(zfwjEngine, p.Item3);
+                        if (rVn != p.Item2 || rEn != p.Item4)
+                        {
+                            stGroupOk = false;
+                            allPassed = false;
+                            sb.AppendLine($"  FAIL CV-st ZFWJ ({method}): {p.Item1}->'{rVn}'(exp '{p.Item2}'), {p.Item3}->'{rEn}'(exp '{p.Item4}')");
+                        }
+                    }
+
+                    if (stGroupOk)
+                    {
+                        sb.AppendLine($"  PASS CV-st ({method}): 16 cặp từ CV-st -> tiếng Việt & CV-sst -> tiếng Anh");
+                    }
+                }
             }
             TestUserPassageAllMethods(sb, ref allPassed);
             Test5Paragraphs(sb, ref allPassed);

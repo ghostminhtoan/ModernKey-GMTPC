@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace ModernKey.Core
@@ -11,25 +11,25 @@ namespace ModernKey.Core
         private static readonly HashSet<string> CommonWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             // Từ vựng IT & Lập trình (Chỉ giữ từ an toàn, không xung đột với tiếng Việt)
-            "admin", "ajax", "apex", "auth", "auto", "back", "base", "best", "bind", "bits", "blue", "bold", "boot",
-            "branch", "break", "byte", "call", "card", "case", "cast", "chat", "chew", "clear", "client", "code",
-            "commit", "complex", "core", "cortex", "cost", "costs", "crew", "crop", "cyan", "dark", "data", "date",
-            "desk", "diff", "disk", "drag", "drew", "drop", "dropbox", "dump", "duplex", "dust", "dwarf", "east",
-            "edge", "edit", "exec", "fade", "false", "fast", "fax", "feed", "fetch", "file", "fill", "find",
+            "admin", "ajax", "apex", "auth", "auto", "back", "base", "bind", "bits", "blue", "bold", "boot",
+            "branch", "break", "byte", "call", "card", "case", "chat", "chew", "clear", "client", "code",
+            "commit", "complex", "core", "cortex", "crew", "crop", "cyan", "dark", "data", "date",
+            "desk", "diff", "disk", "drag", "drew", "drop", "dropbox", "dump", "duplex", "dwarf", "east",
+            "edge", "edit", "exec", "fade", "false", "fax", "feed", "fetch", "file", "fill", "find",
             "firefox", "fix", "flew", "flex", "font", "form", "fox", "free", "game", "glow", "gold", "gray",
-            "grep", "grew", "grid", "guest", "hash", "help", "hide", "home", "hook", "host", "hosts", "icon",
-            "index", "info", "init", "interview", "interviews", "item", "just", "kill", "knew", "last", "latex",
-            "like", "line", "link", "linux", "list", "lists", "load", "lock", "loop", "lost", "make", "mask",
-            "matrix", "menu", "merge", "mode", "most", "move", "multiplex", "must", "name", "neon", "netflix",
-            "new", "news", "next", "node", "null", "open", "pack", "page", "pass", "past", "paste", "patch",
-            "peer", "pick", "ping", "pink", "pipe", "pixel", "pixels", "play", "pong", "pool", "port", "post",
-            "posts", "prefix", "prev", "proxy", "pull", "push", "qwen", "qwerty", "read", "redo", "regex",
+            "grep", "grew", "grid", "guest", "hash", "help", "hide", "home", "hook", "icon",
+            "index", "info", "init", "interview", "interviews", "item", "kill", "knew", "latex",
+            "like", "line", "link", "linux", "load", "lock", "loop", "make", "mask",
+            "matrix", "menu", "merge", "mode", "move", "multiplex", "name", "neon", "netflix",
+            "new", "news", "next", "node", "null", "open", "pack", "page", "pass", "paste", "patch",
+            "peer", "pick", "ping", "pink", "pipe", "pixel", "pixels", "play", "pong", "pool", "port",
+            "prefix", "prev", "proxy", "pull", "push", "qwen", "qwerty", "read", "redo", "regex",
             "relax", "remix", "reset", "response", "responses", "responsive", "review", "reviews", "risk", "root",
             "rule", "save", "scale", "scan", "screw", "seed", "seek", "send", "server", "show", "simplex",
             "simpletelex", "site", "size", "sock", "sort", "span", "stage", "status", "stew", "stop", "suffix",
-            "sweet", "swift", "switch", "sync", "take", "tall", "task", "team", "tele", "telex", "test", "tests",
-            "text", "thin", "time", "token", "true", "trust", "tweet", "twenty", "twin", "two", "type", "undo",
-            "unit", "unix", "user", "vertex", "view", "views", "wait", "west", "wide", "word", "work", "wrap", "zoom",
+            "sweet", "swift", "switch", "sync", "take", "tall", "task", "team", "tele", "telex",
+            "text", "thin", "time", "token", "true", "tweet", "twenty", "twin", "two", "type", "undo",
+            "unit", "unix", "user", "vertex", "view", "views", "wait", "wide", "word", "work", "wrap", "zoom",
 
             // Từ vựng tiếng Anh thông dụng hay bị dính dấu oan
             "about", "after", "again", "almost", "along", "also", "always", "among", "animal",
