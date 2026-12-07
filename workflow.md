@@ -31,6 +31,7 @@
 
 - Luôn luôn check `Date Modified` của app đã build (ví dụ trong `\bin\Release\net472\`, `\bin\publish\`, hoặc đường dẫn app đang dùng); nếu cũ hơn thời điểm sửa code thì phải tự build đè app mới vào đúng vị trí đó.
 - Luôn luôn build cấu hình Release vào `\bin\Release\net472\` (`dotnet build ".\Modernkey WPF GMTPC\ModernKey.csproj" -c Release`).
+- Bắt buộc tự động đóng gói và upload bản build Release lên GitHub Release tag `beta` (`ghostminhtoan/ModernKey-GMTPC`) sau khi build thành công (tuyệt đối không chờ người dùng nhắc).
 - Chạy build/test đến khi không còn error và warning (0 Error, 0 Warning).
 - Nếu build phát sinh lỗi/warning do thay đổi vừa làm, phải sửa tiếp đến sạch.
 - Chỉ stage file đúng scope.
