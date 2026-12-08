@@ -52,6 +52,51 @@ namespace ModernKey.Hook
         private static extern IntPtr GetKeyboardLayout(uint idThread);
 
         [DllImport("user32.dll")]
+        private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct RECT
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MONITORINFO
+        {
+            public uint cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public uint dwFlags;
+        }
+
+        private const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+        private static bool IsFullscreenWindow(IntPtr hWnd)
+        {
+            if (hWnd == IntPtr.Zero) return false;
+            try
+            {
+                if (!GetWindowRect(hWnd, out RECT rect)) return false;
+                IntPtr monitor = MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
+                if (monitor == IntPtr.Zero) return false;
+                var mi = new MONITORINFO { cbSize = (uint)Marshal.SizeOf(typeof(MONITORINFO)) };
+                if (!GetMonitorInfo(monitor, ref mi)) return false;
+                return rect.Left <= mi.rcMonitor.Left && rect.Top <= mi.rcMonitor.Top &&
+                       rect.Right >= mi.rcMonitor.Right && rect.Bottom >= mi.rcMonitor.Bottom;
+            }
+            catch { return false; }
+        }
+
+        [DllImport("user32.dll")]
         private static extern int ToUnicodeEx(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
             [Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pwszBuff, int cchBuff, uint wFlags, IntPtr dwhkl);
 
@@ -235,11 +280,16 @@ namespace ModernKey.Hook
             bool hasAnySwitchModifier = _settings.SwitchCtrl || _settings.SwitchAlt || _settings.SwitchWin || _settings.SwitchShift;
             if (!hasAnySwitchModifier) return false;
 
-            // Khớp chính xác tuyệt đối các modifier, không cho phép modifier thừa lọt vào (chuẩn OpenKey C++)
-            bool ctrlMatch = _settings.SwitchCtrl == ((_modifierFlag & MASK_CTRL) != 0);
-            bool altMatch = _settings.SwitchAlt == ((_modifierFlag & MASK_ALT) != 0);
-            bool winMatch = _settings.SwitchWin == ((_modifierFlag & MASK_WIN) != 0);
-            bool shiftMatch = _settings.SwitchShift == ((_modifierFlag & MASK_SHIFT) != 0);
+            // Khớp chính xác các modifier (kết hợp _modifierFlag và trạng thái phím cứng GetAsyncKeyState để không mất hotkey trong app fullscreen/game)
+            bool ctrlDown = (_modifierFlag & MASK_CTRL) != 0 || _ctrlDown || (GetAsyncKeyState(0x11) & 0x8000) != 0 || (GetAsyncKeyState(0xA2) & 0x8000) != 0 || (GetAsyncKeyState(0xA3) & 0x8000) != 0;
+            bool altDown = (_modifierFlag & MASK_ALT) != 0 || _altDown || (GetAsyncKeyState(0x12) & 0x8000) != 0 || (GetAsyncKeyState(0xA4) & 0x8000) != 0 || (GetAsyncKeyState(0xA5) & 0x8000) != 0;
+            bool winDown = (_modifierFlag & MASK_WIN) != 0 || _winDown || (GetAsyncKeyState(0x5B) & 0x8000) != 0 || (GetAsyncKeyState(0x5C) & 0x8000) != 0;
+            bool shiftDown = (_modifierFlag & MASK_SHIFT) != 0 || _shiftDown || (GetAsyncKeyState(0x10) & 0x8000) != 0 || (GetAsyncKeyState(0xA0) & 0x8000) != 0 || (GetAsyncKeyState(0xA1) & 0x8000) != 0;
+
+            bool ctrlMatch = _settings.SwitchCtrl == ctrlDown;
+            bool altMatch = _settings.SwitchAlt == altDown;
+            bool winMatch = _settings.SwitchWin == winDown;
+            bool shiftMatch = _settings.SwitchShift == shiftDown;
 
             if (!ctrlMatch || !altMatch || !winMatch || !shiftMatch) return false;
 
@@ -353,12 +403,26 @@ namespace ModernKey.Hook
         private static bool _isFirstForegroundCheck = true;
         private static readonly HashSet<string> _defaultExcludedApps = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
+            // Terminals và IDEs
             "cmd.exe", "powershell.exe", "pwsh.exe", "windowsterminal.exe", "wt.exe",
             "mintty.exe", "bash.exe", "git-bash.exe", "conhost.exe", "alacritty.exe", "wezterm-gui.exe",
             "code.exe", "devenv.exe", "clion64.exe", "idea64.exe", "pycharm64.exe",
             "webstorm64.exe", "rider64.exe", "sublime_text.exe",
+            
+            // Games và ứng dụng đa phương tiện
             "steam.exe", "epicgameslauncher.exe", "league of legends.exe", "valorant.exe",
-            "csgo.exe", "cs2.exe", "dota2.exe", "gta5.exe", "overwatch.exe"
+            "csgo.exe", "cs2.exe", "dota2.exe", "gta5.exe", "overwatch.exe",
+            "rainbow six siege.exe", "apex legends.exe", "fortnite.exe", "minecraft.exe",
+            "pubg.exe", "call of duty modernwarfare.exe", "call of duty warzone.exe",
+            "battlefield 1.exe", "battlefield v.exe", "battlefield 2042.exe",
+            "need for speed heat.exe", "need for speed most wanted.exe",
+            "assassins creed.exe", "watch dogs.exe",
+            "fifa.exe", "pes.exe", "efootball.exe",
+            "resident evil.exe", "darksiders.exe", "hellblade.exe",
+            "cyberpunk 2077.exe", "the witcher 3.exe", "elden ring.exe",
+            "baldur s gate 3.exe", "divinity original sin 2.exe",
+            "pubg battlegrounds.exe", "apex legends.exe",
+            "rocket league.exe", "tf2.exe", "cs source.exe", "cs1.6.exe"
         };
 
         private static readonly Dictionary<uint, string> _pidExeNameCache = new Dictionary<uint, string>();
@@ -426,7 +490,7 @@ namespace ModernKey.Hook
             {
                 try
                 {
-                    Console.Beep(_settings.IsVietnamese ? 1000 : 600, 70);
+                    SoundManager.PlayBeep(_settings.IsVietnamese ? 1000 : 600, 70);
                 }
                 catch { }
             }
@@ -447,29 +511,29 @@ namespace ModernKey.Hook
                     {
                         case InputMethod.Telex:
                             // Âm sắc thanh thoát, chuỗi 2 âm đi lên (1300Hz 45ms -> 1650Hz 55ms)
-                            Console.Beep(1300, 45);
-                            Console.Beep(1650, 55);
+                            SoundManager.PlayBeep(1300, 45);
+                            SoundManager.PlayBeep(1650, 55);
                             break;
                         case InputMethod.Vni:
                             // Âm sắc đầm chắc, âm đôi trầm bổng (800Hz 45ms -> 1100Hz 55ms)
-                            Console.Beep(800, 45);
-                            Console.Beep(1100, 55);
+                            SoundManager.PlayBeep(800, 45);
+                            SoundManager.PlayBeep(1100, 55);
                             break;
                         case InputMethod.SimpleTelex:
                             // Âm sắc cao vút, âm đôi nhanh (1400Hz 40ms -> 1850Hz 55ms)
-                            Console.Beep(1400, 40);
-                            Console.Beep(1850, 55);
+                            SoundManager.PlayBeep(1400, 40);
+                            SoundManager.PlayBeep(1850, 55);
                             break;
                         case InputMethod.TuBinhTran:
                             // Âm sắc tốc ký, 3 nốt arpeggio ngắn (1200Hz 35ms -> 1500Hz 35ms -> 1900Hz 45ms)
-                            Console.Beep(1200, 35);
-                            Console.Beep(1500, 35);
-                            Console.Beep(1900, 45);
+                            SoundManager.PlayBeep(1200, 35);
+                            SoundManager.PlayBeep(1500, 35);
+                            SoundManager.PlayBeep(1900, 45);
                             break;
                         default:
                             // Các kiểu khác (1100Hz 45ms -> 1450Hz 55ms)
-                            Console.Beep(1100, 45);
-                            Console.Beep(1450, 55);
+                            SoundManager.PlayBeep(1100, 45);
+                            SoundManager.PlayBeep(1450, 55);
                             break;
                     }
                 }
@@ -514,7 +578,7 @@ namespace ModernKey.Hook
                 else
                 {
                     // Lần đầu mở app: nếu là sự kiện đầu tiên khi vừa khởi chạy ứng dụng, luôn giữ Tiếng Việt [VI] mặc định
-                    bool isDefaultExclude = !_isFirstForegroundCheck && _defaultExcludedApps.Contains(exe);
+                    bool isDefaultExclude = !_isFirstForegroundCheck && (_defaultExcludedApps.Contains(exe) || IsFullscreenWindow(hWnd));
                     _isFirstForegroundCheck = false;
 
                     bool initialLang = isDefaultExclude ? false : _settings.IsVietnamese;
@@ -710,6 +774,18 @@ namespace ModernKey.Hook
 
                     if (isModifierKey)
                     {
+                        // Đồng bộ trạng thái modifier phần cứng trước để tránh kẹt bit ma sau Alt+Tab / Fullscreen
+                        int prevFlagBeforeSync = _modifierFlag;
+                        SyncModifierState();
+                        int currentModBit = (vkCode == 0x11 || vkCode == 0xA2 || vkCode == 0xA3) ? MASK_CTRL :
+                                            (vkCode == 0x10 || vkCode == 0xA0 || vkCode == 0xA1) ? MASK_SHIFT :
+                                            (vkCode == 0x12 || vkCode == 0xA4 || vkCode == 0xA5) ? MASK_ALT : MASK_WIN;
+                        if ((_modifierFlag & ~currentModBit) == 0 && (prevFlagBeforeSync & ~currentModBit) == 0)
+                        {
+                            _modifierHotKeyCancelled = false;
+                            _lastModifierFlag = 0;
+                        }
+
                         if (vkCode == 0x11 || vkCode == 0xA2 || vkCode == 0xA3)
                         {
                             _modifierFlag |= MASK_CTRL;
@@ -1043,7 +1119,7 @@ namespace ModernKey.Hook
                                         if (fgHwnd != IntPtr.Zero) OnForegroundWindowChanged(fgHwnd);
                                         if (_settings.SwitchBeep)
                                         {
-                                            try { Console.Beep(_settings.AutoExcludeEnabled ? 900 : 500, 70); } catch { }
+                                            try { SoundManager.PlayBeep(_settings.AutoExcludeEnabled ? 900 : 500, 70); } catch { }
                                         }
                                         return (IntPtr)1;
 
@@ -1051,7 +1127,7 @@ namespace ModernKey.Hook
                                         ResetHookRequested?.Invoke();
                                         if (_settings.SwitchBeep)
                                         {
-                                            try { Console.Beep(800, 70); Console.Beep(1200, 70); } catch { }
+                                            try { SoundManager.PlayBeep(800, 70); SoundManager.PlayBeep(1200, 70); } catch { }
                                         }
                                         return (IntPtr)1;
                                 }
