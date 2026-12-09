@@ -1,133 +1,144 @@
 <Window x:Class="ModernKey.LiveTranslateOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GhostKeyVN - Khung Ngắm Google Dịch Ảnh"
-        Width="780"
-        Height="440"
-        MinWidth="600"
-        MinHeight="220"
+        Title="GhostKeyVN - Lens Toolbar"
+        SizeToContent="WidthAndHeight"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
-        ResizeMode="CanResizeWithGrip"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
         ShowInTaskbar="False">
     <Border CornerRadius="10"
             BorderBrush="#00E5FF"
-            BorderThickness="2"
-            Background="Transparent">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="38" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+            BorderThickness="1.5"
+            Background="#E6161D27"
+            Padding="10,8">
+        <StackPanel>
+            <!-- Hàng điều khiển chính -->
+            <StackPanel Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <TextBlock Text="LENS"
+                           Foreground="#00E5FF"
+                           FontWeight="Bold"
+                           FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
 
-            <!-- Thanh tiêu đề & điều khiển -->
-            <Border Grid.Row="0"
-                    Background="#E6161D27"
-                    CornerRadius="8,8,0,0"
-                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <DockPanel Margin="10,0">
-                    <TextBlock Text="LENS"
-                               Foreground="#00E5FF"
-                               FontWeight="Bold"
-                               FontSize="12"
-                               VerticalAlignment="Center"
-                               Margin="0,0,8,0"
-                               DockPanel.Dock="Left" />
+                <ComboBox x:Name="SourceLangComboBox"
+                          MinWidth="110"
+                          Height="26"
+                          Margin="0,0,4,0"
+                          ToolTip="Ngôn ngữ nguồn (sl)"
+                          FontSize="11"
+                          SelectionChanged="LangComboBox_SelectionChanged" />
 
-                    <StackPanel Orientation="Horizontal"
-                                DockPanel.Dock="Right"
-                                VerticalAlignment="Center">
-                        <ComboBox x:Name="SourceLangComboBox"
-                                  Width="136"
-                                  Height="24"
-                                  Margin="0,0,4,0"
-                                  ToolTip="Ngôn ngữ nguồn (sl)"
-                                  FontSize="11"
-                                  SelectionChanged="LangComboBox_SelectionChanged" />
+                <TextBlock Text="→"
+                           Foreground="#00E5FF"
+                           VerticalAlignment="Center"
+                           Margin="2,0,4,0"
+                           FontWeight="Bold"
+                           FontSize="12" />
 
-                        <TextBlock Text="→"
-                                   Foreground="#00E5FF"
-                                   VerticalAlignment="Center"
-                                   Margin="2,0,4,0"
-                                   FontWeight="Bold"
-                                   FontSize="12" />
+                <ComboBox x:Name="TargetLangComboBox"
+                          MinWidth="110"
+                          Height="26"
+                          Margin="0,0,6,0"
+                          ToolTip="Ngôn ngữ đích (tl)"
+                          FontSize="11"
+                          SelectionChanged="LangComboBox_SelectionChanged" />
 
-                        <ComboBox x:Name="TargetLangComboBox"
-                                  Width="136"
-                                  Height="24"
-                                  Margin="0,0,6,0"
-                                  ToolTip="Ngôn ngữ đích (tl)"
-                                  FontSize="11"
-                                  SelectionChanged="LangComboBox_SelectionChanged" />
+                <ComboBox x:Name="OutputModeComboBox"
+                          MinWidth="130"
+                          Height="26"
+                          Margin="0,0,6,0"
+                          ToolTip="Cách hiển thị kết quả sau khi dịch"
+                          FontSize="11"
+                          SelectionChanged="OutputModeComboBox_SelectionChanged">
+                    <ComboBoxItem Content="Mở bằng App Ảnh" Tag="viewer" />
+                    <ComboBoxItem Content="Cửa sổ Web riêng" Tag="web" />
+                </ComboBox>
 
-                        <ComboBox x:Name="OutputModeComboBox"
-                                  Width="122"
-                                  Height="24"
-                                  Margin="0,0,6,0"
-                                  SelectedIndex="0"
-                                  ToolTip="Cách hiển thị kết quả sau khi dịch"
-                                  FontSize="11"
-                                  SelectionChanged="OutputModeComboBox_SelectionChanged">
-                            <ComboBoxItem Content="Cửa sổ Web riêng" Tag="web" />
-                            <ComboBoxItem Content="Mở bằng App Ảnh" Tag="viewer" />
-                        </ComboBox>
+                <Button x:Name="SelectRegionButton"
+                        Content="CHỌN VÙNG"
+                        Height="26"
+                        Padding="10,0"
+                        Margin="0,0,6,0"
+                        Background="#00C853"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="Bold"
+                        FontSize="11"
+                        Cursor="Hand"
+                        Click="SelectRegionButton_Click" />
 
-                        <Button x:Name="ToggleButton"
-                                Content="BẮT ĐẦU"
-                                Height="24"
-                                Padding="10,0"
-                                Margin="0,0,6,0"
-                                Background="#00C853"
-                                Foreground="White"
-                                BorderThickness="0"
-                                FontWeight="Bold"
-                                FontSize="11"
-                                Cursor="Hand"
-                                Click="ToggleButton_Click" />
+                <Button x:Name="RescanButton"
+                        Content="QUÉT LẠI"
+                        Height="26"
+                        Padding="10,0"
+                        Margin="0,0,6,0"
+                        Background="#0091EA"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="Bold"
+                        FontSize="11"
+                        Cursor="Hand"
+                        Visibility="Collapsed"
+                        Click="RescanButton_Click" />
 
-                        <Button x:Name="ShowWebResultButton"
-                                Content="MỞ WEB KQ"
-                                Height="24"
-                                Padding="8,0"
-                                Margin="0,0,6,0"
-                                Background="#37474F"
-                                Foreground="White"
-                                BorderThickness="0"
-                                FontWeight="SemiBold"
-                                FontSize="11"
-                                Cursor="Hand"
-                                Visibility="Collapsed"
-                                Click="ShowWebResultButton_Click" />
+                <Button x:Name="ShowWebResultButton"
+                        Content="MỞ WEB KQ"
+                        Height="26"
+                        Padding="8,0"
+                        Margin="0,0,6,0"
+                        Background="#37474F"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        FontSize="11"
+                        Cursor="Hand"
+                        Visibility="Collapsed"
+                        Click="ShowWebResultButton_Click" />
 
-                        <Button Content="✕"
-                                Width="24"
-                                Height="24"
-                                Background="#D50000"
-                                Foreground="White"
-                                BorderThickness="0"
-                                FontWeight="Bold"
-                                Cursor="Hand"
-                                Click="CloseButton_Click" />
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+                <Button Content="✕"
+                        Width="26"
+                        Height="26"
+                        Background="#D50000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        Click="CloseButton_Click" />
+            </StackPanel>
 
-            <!-- Vùng khung ngắm luôn trong suốt 100% -->
-            <Border Grid.Row="1" Background="Transparent" />
+            <!-- Thanh tiến trình & trạng thái -->
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-            <!-- Thanh trạng thái -->
-            <Border Grid.Row="2"
-                    Background="#E6161D27"
-                    CornerRadius="0,0,8,8"
-                    Padding="10,4">
+                <ProgressBar x:Name="TranslateProgressBar"
+                             Grid.Column="0"
+                             Height="8"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="0"
+                             Foreground="#00E5FF"
+                             Background="#263238"
+                             BorderThickness="0"
+                             VerticalAlignment="Center"
+                             Margin="0,0,8,0" />
+
                 <TextBlock x:Name="StatusTextBlock"
-                           Text="Khung ngắm luôn trong suốt. Đặt lên vùng chữ cần dịch, chọn ngôn ngữ rồi bấm BẮT ĐẦU."
+                           Grid.Column="1"
+                           Text="Bấm CHỌN VÙNG để kéo khoanh vùng cần dịch."
                            Foreground="#B0BEC5"
-                           FontSize="11" />
-            </Border>
-        </Grid>
+                           FontSize="11"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </StackPanel>
     </Border>
 </Window>

@@ -12,6 +12,7 @@ namespace ModernKey
     {
         private bool _isWebViewReady;
         private bool _allowClose;
+        private TaskCompletionSource<string> _pendingDownloadTcs;
 
         public LensResultWindow()
         {
@@ -23,7 +24,6 @@ namespace ModernKey
         {
             if (!_allowClose)
             {
-                // Ẩn thay vì hủy để giữ phiên WebView2 chạy nhanh cho lần dịch sau
                 e.Cancel = true;
                 Hide();
             }
@@ -47,39 +47,39 @@ namespace ModernKey
             string targetUrl,
             string base64Png,
             bool openInViewer,
-            Action<string> onStatus)
+            Action<int, string> onProgress)
         {
-            if (onStatus != null) onStatus("Đang kết nối Google Dịch Ảnh...");
+            if (onProgress != null) onProgress(35, "Đang kết nối Google Dịch Ảnh...");
             await EnsureWebViewAndNavigateAsync(targetUrl);
 
-            if (onStatus != null) onStatus("Đang gửi ảnh lên Google để dịch...");
+            if (onProgress != null) onProgress(55, "Đang tải ảnh lên Google...");
             bool injected = await InjectImageToGoogleTranslateAsync(base64Png);
 
             if (!injected)
             {
                 ShowResultWindow();
-                if (onStatus != null) onStatus("Không tự nạp được ảnh vào trang, bạn có thể dán (Ctrl+V) trực tiếp.");
+                if (onProgress != null) onProgress(100, "Không tự nạp được ảnh, hãy dán (Ctrl+V) vào khung Web.");
                 return false;
             }
 
             if (openInViewer)
             {
-                if (onStatus != null) onStatus("Đang chờ ảnh kết quả từ Google để mở bằng App xem ảnh...");
-                string savedImagePath = await WaitAndSaveTranslatedImageAsync();
-                if (!string.IsNullOrEmpty(savedImagePath))
+                if (onProgress != null) onProgress(75, "Đang chờ Google dịch & tải ảnh kết quả...");
+                string savedImagePath = await WaitAndDownloadTranslatedImageAsync(onProgress);
+                if (!string.IsNullOrEmpty(savedImagePath) && File.Exists(savedImagePath))
                 {
+                    if (onProgress != null) onProgress(100, "Hoàn tất! Đang mở bằng ứng dụng xem ảnh...");
                     Process.Start(new ProcessStartInfo(savedImagePath) { UseShellExecute = true });
-                    if (onStatus != null) onStatus("Đã mở ảnh dịch bằng ứng dụng mặc định!");
                     return true;
                 }
 
                 ShowResultWindow();
-                if (onStatus != null) onStatus("Chưa lấy được file ảnh trực tiếp, đã mở Cửa sổ Web riêng.");
+                if (onProgress != null) onProgress(100, "Không tải được ảnh tự động, đã mở Cửa sổ Web.");
                 return true;
             }
 
             ShowResultWindow();
-            if (onStatus != null) onStatus("Đã dịch xong! Bạn có thể thao tác trực tiếp trên Cửa sổ Web.");
+            if (onProgress != null) onProgress(100, "Đã dịch xong trên Cửa sổ Web!");
             return true;
         }
 
@@ -96,17 +96,24 @@ namespace ModernKey
         {
             if (!_isWebViewReady)
             {
-                // Phải đảm bảo HWND đã tạo trước khi EnsureCoreWebView2Async khi chạy ẩn
                 if (!IsLoaded)
                 {
+                    // Tạo HWND ẩn ngoài màn hình tạm thời để EnsureCoreWebView2Async hoạt động không nháy
+                    double oldLeft = Left;
+                    double oldTop = Top;
+                    Left = -32000;
+                    Top = -32000;
                     Show();
                     Hide();
+                    Left = oldLeft;
+                    Top = oldTop;
                 }
 
                 string userDataDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "webview2_lens");
                 Directory.CreateDirectory(userDataDir);
                 CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
                 await ResultWebView.EnsureCoreWebView2Async(env);
+                ResultWebView.CoreWebView2.DownloadStarting += CoreWebView2_DownloadStarting;
                 _isWebViewReady = true;
             }
 
@@ -124,6 +131,33 @@ namespace ModernKey
             await Task.Delay(700);
             await ResultWebView.CoreWebView2.ExecuteScriptAsync(
                 "var st=document.createElement('style');st.innerHTML='header{display:none!important;}';document.head.appendChild(st);");
+        }
+
+        private void CoreWebView2_DownloadStarting(object sender, CoreWebView2DownloadStartingEventArgs e)
+        {
+            if (_pendingDownloadTcs == null) return;
+
+            string cacheDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "lens_cache");
+            Directory.CreateDirectory(cacheDir);
+            string filePath = Path.Combine(cacheDir, "translated_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
+
+            e.ResultFilePath = filePath;
+            e.Handled = true;
+
+            CoreWebView2DownloadOperation op = e.DownloadOperation;
+            op.StateChanged += (s, args) =>
+            {
+                if (op.State == CoreWebView2DownloadState.Completed)
+                {
+                    if (_pendingDownloadTcs != null)
+                        _pendingDownloadTcs.TrySetResult(filePath);
+                }
+                else if (op.State == CoreWebView2DownloadState.Interrupted)
+                {
+                    if (_pendingDownloadTcs != null)
+                        _pendingDownloadTcs.TrySetResult(null);
+                }
+            };
         }
 
         private async Task<bool> InjectImageToGoogleTranslateAsync(string base64Png)
@@ -172,60 +206,51 @@ namespace ModernKey
             return false;
         }
 
-        private async Task<string> WaitAndSaveTranslatedImageAsync()
+        private async Task<string> WaitAndDownloadTranslatedImageAsync(Action<int, string> onProgress)
         {
-            string fetchScript = @"
-(async function() {
-    var imgs = Array.from(document.querySelectorAll('img[src^=""blob:""]'));
-    if (imgs.length === 0) return '';
-    var target = imgs[imgs.length - 1];
-    try {
-        var resp = await fetch(target.src);
-        var blob = await resp.blob();
-        return await new Promise(function(resolve) {
-            var reader = new FileReader();
-            reader.onloadend = function() { resolve(reader.result || ''); };
-            reader.readAsDataURL(blob);
-        });
-    } catch (e) {
-        return '';
+            string clickDownloadScript = @"
+(function() {
+    var btns = Array.from(document.querySelectorAll('button, a'));
+    for (var i = 0; i < btns.length; i++) {
+        var txt = (btns[i].innerText || '').toLowerCase();
+        var aria = (btns[i].getAttribute('aria-label') || '').toLowerCase();
+        if (txt.indexOf('download translation') !== -1 ||
+            txt.indexOf('tải bản dịch') !== -1 ||
+            aria.indexOf('download translation') !== -1 ||
+            aria.indexOf('tải bản dịch') !== -1) {
+            if (!btns[i].disabled && btns[i].offsetParent !== null) {
+                btns[i].click();
+                return true;
+            }
+        }
     }
+    return false;
 })();";
 
-            for (int attempt = 0; attempt < 25; attempt++)
+            _pendingDownloadTcs = new TaskCompletionSource<string>();
+            try
             {
-                await Task.Delay(500);
-                string countStr = await ResultWebView.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('img[src^=\"blob:\"]').length");
-                int count;
-                if (int.TryParse(countStr, out count) && count >= 2)
+                for (int attempt = 0; attempt < 24; attempt++)
                 {
-                    string dataUrlJson = await ResultWebView.CoreWebView2.ExecuteScriptAsync(fetchScript);
-                    string dataUrl = UnquoteJsonString(dataUrlJson);
-                    if (!string.IsNullOrEmpty(dataUrl))
+                    await Task.Delay(500);
+
+                    string clicked = await ResultWebView.CoreWebView2.ExecuteScriptAsync(clickDownloadScript);
+                    if (string.Equals(clicked, "true", StringComparison.OrdinalIgnoreCase))
                     {
-                        int commaIdx = dataUrl.IndexOf(',');
-                        if (commaIdx > 0)
-                        {
-                            byte[] bytes = Convert.FromBase64String(dataUrl.Substring(commaIdx + 1));
-                            string cacheDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "lens_cache");
-                            Directory.CreateDirectory(cacheDir);
-                            string filePath = Path.Combine(cacheDir, "translated_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
-                            File.WriteAllBytes(filePath, bytes);
-                            return filePath;
-                        }
+                        if (onProgress != null) onProgress(90, "Đang lưu ảnh đã dịch...");
+                        Task completed = await Task.WhenAny(_pendingDownloadTcs.Task, Task.Delay(6000));
+                        if (completed == _pendingDownloadTcs.Task && !string.IsNullOrEmpty(_pendingDownloadTcs.Task.Result))
+                            return _pendingDownloadTcs.Task.Result;
+                        break;
                     }
                 }
             }
+            finally
+            {
+                _pendingDownloadTcs = null;
+            }
 
             return null;
-        }
-
-        private static string UnquoteJsonString(string jsonStr)
-        {
-            if (string.IsNullOrEmpty(jsonStr) || jsonStr == "null") return string.Empty;
-            if (jsonStr.Length >= 2 && jsonStr[0] == '"' && jsonStr[jsonStr.Length - 1] == '"')
-                return jsonStr.Substring(1, jsonStr.Length - 2).Replace("\\/", "/");
-            return jsonStr;
         }
     }
 }

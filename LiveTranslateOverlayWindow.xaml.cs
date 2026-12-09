@@ -30,13 +30,14 @@ namespace ModernKey
 
         private readonly string _prefsPath;
         private LensResultWindow _resultWindow;
+        private Rectangle? _lastSelectedRect;
         private bool _isBusy;
         private bool _sourceShowAll;
         private bool _targetShowAll;
         private bool _suppressSelectionChanged;
         private string _lastSourceCode = "auto";
-        private string _lastTargetCode = "en";
-        private string _lastOutputMode = "web";
+        private string _lastTargetCode = "vi";
+        private string _lastOutputMode = "viewer";
 
         public LiveTranslateOverlayWindow()
         {
@@ -205,7 +206,7 @@ namespace ModernKey
             else _lastTargetCode = selected.Code;
 
             SavePreferences();
-            StatusTextBlock.Text = "Link dịch: " + BuildTranslateUrl(_lastSourceCode, _lastTargetCode);
+            UpdateProgress(0, "Đã lưu: " + _lastSourceCode + " → " + _lastTargetCode);
         }
 
         private void OutputModeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -215,11 +216,42 @@ namespace ModernKey
             SavePreferences();
         }
 
-        private async void ToggleButton_Click(object sender, RoutedEventArgs e)
+        private async void SelectRegionButton_Click(object sender, RoutedEventArgs e)
         {
             if (_isBusy) return;
+
+            Hide();
+            await Task.Delay(120);
+
+            RegionSelectorWindow selector = new RegionSelectorWindow();
+            bool? ok = selector.ShowDialog();
+
+            Show();
+            Activate();
+
+            if (ok == true && selector.SelectedScreenRect.HasValue)
+            {
+                _lastSelectedRect = selector.SelectedScreenRect.Value;
+                RescanButton.Visibility = Visibility.Visible;
+                await TranslateRectAsync(_lastSelectedRect.Value);
+            }
+            else
+            {
+                UpdateProgress(0, "Đã hủy chọn vùng.");
+            }
+        }
+
+        private async void RescanButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy || !_lastSelectedRect.HasValue) return;
+            await TranslateRectAsync(_lastSelectedRect.Value);
+        }
+
+        private async Task TranslateRectAsync(Rectangle captureRect)
+        {
             _isBusy = true;
-            ToggleButton.IsEnabled = false;
+            SelectRegionButton.IsEnabled = false;
+            RescanButton.IsEnabled = false;
 
             try
             {
@@ -227,15 +259,7 @@ namespace ModernKey
                 string tl = _lastTargetCode;
                 bool openInViewer = string.Equals(GetSelectedOutputMode(), "viewer", StringComparison.OrdinalIgnoreCase);
 
-                // 1. Chụp ngầm vùng màn hình bên dưới khung trong suốt
-                StatusTextBlock.Text = "Đang chụp vùng màn hình...";
-                System.Drawing.Rectangle captureRect = GetCaptureRectangle();
-                if (captureRect.Width < 20 || captureRect.Height < 20)
-                {
-                    StatusTextBlock.Text = "Khung quá nhỏ để chụp.";
-                    return;
-                }
-
+                UpdateProgress(15, "Đang chụp vùng màn hình...");
                 string base64Png = await Task.Run(() =>
                 {
                     using (Bitmap bmp = CaptureScreenRegion(captureRect))
@@ -246,7 +270,6 @@ namespace ModernKey
                     }
                 });
 
-                // 2. Đẩy sang cửa sổ kết quả riêng (AllowsTransparency=False) để tránh xung đột WebView2
                 if (_resultWindow == null)
                     _resultWindow = new LensResultWindow();
 
@@ -255,19 +278,26 @@ namespace ModernKey
                     targetUrl,
                     base64Png,
                     openInViewer,
-                    msg => StatusTextBlock.Text = msg);
+                    (pct, msg) => Dispatcher.Invoke(() => UpdateProgress(pct, msg)));
 
                 ShowWebResultButton.Visibility = Visibility.Visible;
             }
             catch (Exception ex)
             {
-                StatusTextBlock.Text = "Lỗi: " + ex.Message;
+                UpdateProgress(0, "Lỗi: " + ex.Message);
             }
             finally
             {
                 _isBusy = false;
-                ToggleButton.IsEnabled = true;
+                SelectRegionButton.IsEnabled = true;
+                RescanButton.IsEnabled = true;
             }
+        }
+
+        private void UpdateProgress(int percent, string status)
+        {
+            TranslateProgressBar.Value = percent;
+            StatusTextBlock.Text = status;
         }
 
         private static string BuildTranslateUrl(string sl, string tl)
@@ -276,26 +306,7 @@ namespace ModernKey
                    "&tl=" + Uri.EscapeDataString(tl) + "&op=images";
         }
 
-        private System.Drawing.Rectangle GetCaptureRectangle()
-        {
-            PresentationSource source = PresentationSource.FromVisual(this);
-            double dpiX = 1.0;
-            double dpiY = 1.0;
-            if (source != null && source.CompositionTarget != null)
-            {
-                dpiX = source.CompositionTarget.TransformToDevice.M11;
-                dpiY = source.CompositionTarget.TransformToDevice.M22;
-            }
-
-            int x = (int)Math.Round(Left * dpiX);
-            int y = (int)Math.Round((Top + 40) * dpiY);
-            int w = (int)Math.Round(ActualWidth * dpiX);
-            int h = (int)Math.Round(Math.Max(20, ActualHeight - 66) * dpiY);
-
-            return new System.Drawing.Rectangle(x, y, w, h);
-        }
-
-        private static Bitmap CaptureScreenRegion(System.Drawing.Rectangle rect)
+        private static Bitmap CaptureScreenRegion(Rectangle rect)
         {
             Bitmap bmp = new Bitmap(rect.Width, rect.Height, PixelFormat.Format24bppRgb);
             using (Graphics g = Graphics.FromImage(bmp))
@@ -308,7 +319,7 @@ namespace ModernKey
         private string GetSelectedOutputMode()
         {
             ComboBoxItem item = OutputModeComboBox.SelectedItem as ComboBoxItem;
-            return item != null && item.Tag != null ? item.Tag.ToString() : "web";
+            return item != null && item.Tag != null ? item.Tag.ToString() : "viewer";
         }
 
         private void ShowWebResultButton_Click(object sender, RoutedEventArgs e)
