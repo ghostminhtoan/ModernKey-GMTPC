@@ -1,19 +1,14 @@
 using System;
-using System.Collections;
 using System.Drawing;
-using System.Net.Http;
+using System.Drawing.Imaging;
+using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media;
-using System.Windows.Threading;
-using ModernKey.Core;
+using Microsoft.Web.WebView2.Core;
 
 namespace ModernKey
 {
@@ -24,27 +19,13 @@ namespace ModernKey
         [DllImport("user32.dll")]
         private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint dwAffinity);
 
-        private static readonly HttpClient TranslateHttp = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(10)
-        };
-
-        private readonly OcrMaterialManager _ocrManager = new OcrMaterialManager();
-        private readonly DispatcherTimer _scanTimer;
-        private CancellationTokenSource _cts;
-        private bool _isRunning;
-        private bool _isProcessing;
-        private string _lastOcrText = string.Empty;
+        private bool _isWebViewReady;
+        private bool _isBusy;
+        private string _currentTargetLang = string.Empty;
 
         public LiveTranslateOverlayWindow()
         {
             InitializeComponent();
-
-            _scanTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromMilliseconds(500)
-            };
-            _scanTimer.Tick += ScanTimer_Tick;
             SourceInitialized += LiveTranslateOverlayWindow_SourceInitialized;
             Closed += LiveTranslateOverlayWindow_Closed;
         }
@@ -64,49 +45,53 @@ namespace ModernKey
 
         private async void ToggleButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isRunning)
-            {
-                StopLiveTranslate();
-                return;
-            }
-
-            await StartLiveTranslateAsync();
-        }
-
-        private async Task StartLiveTranslateAsync()
-        {
-            string lang = GetSelectedLang();
+            if (_isBusy) return;
+            _isBusy = true;
             ToggleButton.IsEnabled = false;
-            _cts = new CancellationTokenSource();
 
             try
             {
-                if (!_ocrManager.IsMaterialReady(lang))
-                {
-                    StatusTextBlock.Text = "Đang tải OCR từ release material...";
-                    bool ok = await _ocrManager.EnsureMaterialAsync(
-                        lang,
-                        msg => Dispatcher.Invoke(() => StatusTextBlock.Text = msg),
-                        _cts.Token);
+                string targetLang = GetSelectedTargetLang();
 
-                    if (!ok)
-                    {
-                        StatusTextBlock.Text = "Không tải được dữ liệu OCR. Kiểm tra release material.";
-                        return;
-                    }
+                // 1. Chụp ngầm vùng màn hình bên dưới khung trong suốt (cửa sổ tự ẩn khỏi capture nhờ WDA_EXCLUDEFROMCAPTURE)
+                StatusTextBlock.Text = "Đang chụp vùng màn hình...";
+                System.Drawing.Rectangle captureRect = GetCaptureRectangle();
+                if (captureRect.Width < 20 || captureRect.Height < 20)
+                {
+                    StatusTextBlock.Text = "Khung quá nhỏ để chụp.";
+                    return;
                 }
 
-                _isRunning = true;
-                _lastOcrText = string.Empty;
-                TranslatedTextBlock.Text = string.Empty;
-                ToggleButton.Content = "DỪNG";
-                ToggleButton.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 145, 0));
-                StatusTextBlock.Text = "Đang dịch thời gian thực (500ms/lần)...";
-                _scanTimer.Start();
-            }
-            catch (OperationCanceledException)
-            {
-                StatusTextBlock.Text = "Đã hủy.";
+                string base64Png = await Task.Run(() =>
+                {
+                    using (Bitmap bmp = CaptureScreenRegion(captureRect))
+                    using (MemoryStream ms = new MemoryStream())
+                    {
+                        bmp.Save(ms, ImageFormat.Png);
+                        return Convert.ToBase64String(ms.ToArray());
+                    }
+                });
+
+                // 2. Khởi tạo WebView2 ngầm nếu chưa sẵn sàng
+                StatusTextBlock.Text = "Đang kết nối Google Lens / Dịch Ảnh...";
+                await EnsureWebViewReadyAsync(targetLang);
+
+                // 3. Bơm ảnh vào input[type=file] của Google Translate Images
+                StatusTextBlock.Text = "Đang gửi ảnh lên Google để dịch...";
+                bool injected = await InjectImageToGoogleTranslateAsync(base64Png);
+
+                if (injected)
+                {
+                    LensWebView.Visibility = Visibility.Visible;
+                    ClearViewButton.Visibility = Visibility.Visible;
+                    StatusTextBlock.Text = "Đã gửi ảnh lên Google! Kết quả đang hiển thị bên trên.";
+                }
+                else
+                {
+                    LensWebView.Visibility = Visibility.Visible;
+                    ClearViewButton.Visibility = Visibility.Visible;
+                    StatusTextBlock.Text = "Không tự nạp được ảnh vào trang, bạn có thể dán (Ctrl+V) trực tiếp vào khung.";
+                }
             }
             catch (Exception ex)
             {
@@ -114,71 +99,77 @@ namespace ModernKey
             }
             finally
             {
+                _isBusy = false;
                 ToggleButton.IsEnabled = true;
             }
         }
 
-        private void StopLiveTranslate()
+        private async Task EnsureWebViewReadyAsync(string targetLang)
         {
-            _isRunning = false;
-            _scanTimer.Stop();
-            if (_cts != null)
+            if (!_isWebViewReady)
             {
-                _cts.Cancel();
-                _cts.Dispose();
-                _cts = null;
+                string userDataDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "webview2_lens");
+                Directory.CreateDirectory(userDataDir);
+                CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+                await LensWebView.EnsureCoreWebView2Async(env);
+                _isWebViewReady = true;
             }
 
-            ToggleButton.Content = "BẮT ĐẦU";
-            ToggleButton.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 200, 83));
-            StatusTextBlock.Text = "Đã dừng";
+            string targetUrl = "https://translate.google.com/?sl=auto&tl=" + Uri.EscapeDataString(targetLang) + "&op=images";
+            if (!string.Equals(_currentTargetLang, targetLang, StringComparison.OrdinalIgnoreCase) ||
+                LensWebView.CoreWebView2.Source == null ||
+                !LensWebView.CoreWebView2.Source.StartsWith("https://translate.google.com/", StringComparison.OrdinalIgnoreCase))
+            {
+                TaskCompletionSource<bool> navDone = new TaskCompletionSource<bool>();
+                EventHandler<CoreWebView2NavigationCompletedEventArgs> handler = null;
+                handler = (s, args) =>
+                {
+                    LensWebView.CoreWebView2.NavigationCompleted -= handler;
+                    navDone.TrySetResult(args.IsSuccess);
+                };
+
+                LensWebView.CoreWebView2.NavigationCompleted += handler;
+                _currentTargetLang = targetLang;
+                LensWebView.CoreWebView2.Navigate(targetUrl);
+                await navDone.Task;
+                await Task.Delay(600);
+            }
         }
 
-        private async void ScanTimer_Tick(object sender, EventArgs e)
+        private async Task<bool> InjectImageToGoogleTranslateAsync(string base64Png)
         {
-            if (!_isRunning || _isProcessing) return;
-            _isProcessing = true;
+            string script = @"
+(function() {
+    try {
+        var b64 = '" + base64Png + @"';
+        var bin = atob(b64);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        var file = new File([arr], 'capture.png', { type: 'image/png' });
+        var inputs = document.querySelectorAll('input[type=""file""]');
+        for (var j = 0; j < inputs.length; j++) {
+            var dt = new DataTransfer();
+            dt.items.add(file);
+            inputs[j].files = dt.files;
+            inputs[j].dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+        }
+        return false;
+    } catch (e) {
+        return false;
+    }
+})();";
 
-            try
+            for (int attempt = 0; attempt < 6; attempt++)
             {
-                System.Drawing.Rectangle captureRect = GetCaptureRectangle();
-                if (captureRect.Width < 20 || captureRect.Height < 20)
-                    return;
+                string result = await LensWebView.CoreWebView2.ExecuteScriptAsync(script);
+                if (string.Equals(result, "true", StringComparison.OrdinalIgnoreCase))
+                    return true;
 
-                string lang = GetSelectedLang();
-                string ocrText = await Task.Run(() =>
-                {
-                    using (Bitmap bmp = CaptureScreenRegion(captureRect))
-                    {
-                        return _ocrManager.RecognizeText(bmp, lang);
-                    }
-                });
-
-                if (string.IsNullOrWhiteSpace(ocrText) ||
-                    string.Equals(ocrText, _lastOcrText, StringComparison.Ordinal))
-                {
-                    return;
-                }
-
-                _lastOcrText = ocrText;
-                StatusTextBlock.Text = "Đang dịch...";
-
-                string targetLang = GetSelectedTargetLang();
-                string translated = await TranslateTextAsync(ocrText, targetLang);
-                if (!string.IsNullOrWhiteSpace(translated))
-                {
-                    TranslatedTextBlock.Text = translated;
-                    StatusTextBlock.Text = "Đã cập nhật lúc " + DateTime.Now.ToString("HH:mm:ss");
-                }
+                await Task.Delay(400);
             }
-            catch (Exception ex)
-            {
-                StatusTextBlock.Text = "Lỗi OCR/Dịch: " + ex.Message;
-            }
-            finally
-            {
-                _isProcessing = false;
-            }
+
+            return false;
         }
 
         private System.Drawing.Rectangle GetCaptureRectangle()
@@ -200,9 +191,9 @@ namespace ModernKey
             return new System.Drawing.Rectangle(x, y, w, h);
         }
 
-        private Bitmap CaptureScreenRegion(System.Drawing.Rectangle rect)
+        private static Bitmap CaptureScreenRegion(System.Drawing.Rectangle rect)
         {
-            Bitmap bmp = new Bitmap(rect.Width, rect.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+            Bitmap bmp = new Bitmap(rect.Width, rect.Height, PixelFormat.Format24bppRgb);
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.CopyFromScreen(rect.Location, System.Drawing.Point.Empty, rect.Size);
@@ -210,43 +201,17 @@ namespace ModernKey
             return bmp;
         }
 
-        private static async Task<string> TranslateTextAsync(string text, string targetLang)
-        {
-            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-                         Uri.EscapeDataString(targetLang) + "&dt=t&q=" +
-                         Uri.EscapeDataString(text);
-
-            string json = await TranslateHttp.GetStringAsync(url).ConfigureAwait(false);
-            JavaScriptSerializer serializer = new JavaScriptSerializer();
-            object parsed = serializer.DeserializeObject(json);
-
-            object[] root = parsed as object[];
-            if (root == null || root.Length == 0) return text;
-
-            object[] sentences = root[0] as object[];
-            if (sentences == null) return text;
-
-            StringBuilder sb = new StringBuilder();
-            foreach (object item in sentences)
-            {
-                object[] pair = item as object[];
-                if (pair != null && pair.Length > 0 && pair[0] != null)
-                    sb.Append(pair[0].ToString());
-            }
-
-            return sb.ToString().Trim();
-        }
-
-        private string GetSelectedLang()
-        {
-            ComboBoxItem item = LangComboBox.SelectedItem as ComboBoxItem;
-            return item != null && item.Content != null ? item.Content.ToString() : "eng";
-        }
-
         private string GetSelectedTargetLang()
         {
             ComboBoxItem item = TargetLangComboBox.SelectedItem as ComboBoxItem;
-            return item != null && item.Content != null ? item.Content.ToString() : "vi";
+            return item != null && item.Tag != null ? item.Tag.ToString() : "en";
+        }
+
+        private void ClearViewButton_Click(object sender, RoutedEventArgs e)
+        {
+            LensWebView.Visibility = Visibility.Collapsed;
+            ClearViewButton.Visibility = Visibility.Collapsed;
+            StatusTextBlock.Text = "Đặt khung trong suốt lên vùng chữ cần dịch rồi bấm BẮT ĐẦU.";
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
@@ -256,8 +221,14 @@ namespace ModernKey
 
         private void LiveTranslateOverlayWindow_Closed(object sender, EventArgs e)
         {
-            StopLiveTranslate();
-            _ocrManager.Dispose();
+            try
+            {
+                LensWebView.Dispose();
+            }
+            catch
+            {
+                // Bỏ qua lỗi dispose WebView2 khi đóng cửa sổ
+            }
         }
     }
 }

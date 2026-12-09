@@ -1,11 +1,12 @@
 <Window x:Class="ModernKey.LiveTranslateOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GhostKeyVN - Live Screen Translator"
-        Width="520"
-        Height="280"
-        MinWidth="320"
-        MinHeight="180"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="GhostKeyVN - Live Google Lens Translator"
+        Width="620"
+        Height="400"
+        MinWidth="360"
+        MinHeight="220"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -14,8 +15,8 @@
         ShowInTaskbar="False">
     <Border CornerRadius="10"
             BorderBrush="#00E5FF"
-            BorderThickness="1.5"
-            Background="#CC0F141B">
+            BorderThickness="2"
+            Background="Transparent">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="36" />
@@ -29,7 +30,7 @@
                     CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <DockPanel Margin="10,0">
-                    <TextBlock Text="LIVE TRANSLATE (CAPTURE2TEXT)"
+                    <TextBlock Text="LIVE TRANSLATE (GOOGLE LENS)"
                                Foreground="#00E5FF"
                                FontWeight="Bold"
                                FontSize="12"
@@ -39,38 +40,24 @@
                     <StackPanel Orientation="Horizontal"
                                 DockPanel.Dock="Right"
                                 VerticalAlignment="Center">
-                        <ComboBox x:Name="LangComboBox"
-                                  Width="64"
-                                  Height="24"
-                                  Margin="0,0,4,0"
-                                  SelectedIndex="0"
-                                  ToolTip="Ngôn ngữ gốc (OCR)"
-                                  FontSize="11">
-                            <ComboBoxItem Content="eng" />
-                            <ComboBoxItem Content="vie" />
-                            <ComboBoxItem Content="jpn" />
-                            <ComboBoxItem Content="chi_sim" />
-                            <ComboBoxItem Content="kor" />
-                        </ComboBox>
-
-                        <TextBlock Text="→"
+                        <TextBlock Text="Dịch sang:"
                                    Foreground="#90A4AE"
                                    VerticalAlignment="Center"
-                                   Margin="0,0,4,0"
+                                   Margin="0,0,6,0"
                                    FontSize="11" />
 
                         <ComboBox x:Name="TargetLangComboBox"
-                                  Width="58"
+                                  Width="82"
                                   Height="24"
                                   Margin="0,0,6,0"
                                   SelectedIndex="0"
-                                  ToolTip="Ngôn ngữ đích (Dịch sang)"
+                                  ToolTip="Ngôn ngữ đích"
                                   FontSize="11">
-                            <ComboBoxItem Content="vi" />
-                            <ComboBoxItem Content="en" />
-                            <ComboBoxItem Content="ja" />
-                            <ComboBoxItem Content="zh-CN" />
-                            <ComboBoxItem Content="ko" />
+                            <ComboBoxItem Content="Tiếng Anh" Tag="en" />
+                            <ComboBoxItem Content="Tiếng Việt" Tag="vi" />
+                            <ComboBoxItem Content="Tiếng Nhật" Tag="ja" />
+                            <ComboBoxItem Content="Tiếng Trung" Tag="zh-CN" />
+                            <ComboBoxItem Content="Tiếng Hàn" Tag="ko" />
                         </ComboBox>
 
                         <Button x:Name="ToggleButton"
@@ -86,6 +73,20 @@
                                 Cursor="Hand"
                                 Click="ToggleButton_Click" />
 
+                        <Button x:Name="ClearViewButton"
+                                Content="TRONG SUỐT"
+                                Height="24"
+                                Padding="8,0"
+                                Margin="0,0,6,0"
+                                Background="#37474F"
+                                Foreground="White"
+                                BorderThickness="0"
+                                FontWeight="SemiBold"
+                                FontSize="11"
+                                Cursor="Hand"
+                                Visibility="Collapsed"
+                                Click="ClearViewButton_Click" />
+
                         <Button Content="✕"
                                 Width="24"
                                 Height="24"
@@ -99,17 +100,11 @@
                 </DockPanel>
             </Border>
 
-            <!-- Vùng hiển thị bản dịch -->
-            <ScrollViewer Grid.Row="1"
-                          Margin="12,8"
-                          VerticalScrollBarVisibility="Auto">
-                <TextBlock x:Name="TranslatedTextBlock"
-                           Text="Đặt khung này đè lên vùng chữ cần dịch rồi bấm BẮT ĐẦU. Khi dùng lần đầu, app sẽ tự tải dữ liệu OCR từ release material vào .portable\capture2text\."
-                           Foreground="#F5F7FA"
-                           FontSize="14"
-                           TextWrapping="Wrap"
-                           LineHeight="21" />
-            </ScrollViewer>
+            <!-- Vùng khung ngắm trong suốt & kết quả WebView2 -->
+            <Grid Grid.Row="1" Background="Transparent">
+                <wv2:WebView2 x:Name="LensWebView"
+                              Visibility="Collapsed" />
+            </Grid>
 
             <!-- Thanh trạng thái -->
             <Border Grid.Row="2"
@@ -117,8 +112,8 @@
                     CornerRadius="0,0,8,8"
                     Padding="10,4">
                 <TextBlock x:Name="StatusTextBlock"
-                           Text="Sẵn sàng"
-                           Foreground="#90A4AE"
+                           Text="Đặt khung trong suốt lên vùng chữ cần dịch rồi bấm BẮT ĐẦU."
+                           Foreground="#B0BEC5"
                            FontSize="11" />
             </Border>
         </Grid>

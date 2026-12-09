@@ -1,0 +1,992 @@
+{
+  ".portable/clipboard/clipboard_history.json": {
+    "mtime": 1796269876.8888073,
+    "seen": 1796620229.045706,
+    "ast_hash": "b1631fd50f18bd20bcc0d642a16e7edd",
+    "semantic_hash": "b1631fd50f18bd20bcc0d642a16e7edd"
+  },
+  ".portable/typing_stats.json": {
+    "mtime": 1793715838.23788,
+    "seen": 1796620229.045706,
+    "ast_hash": "debeb02623709faabba5c995391ce1c2",
+    "semantic_hash": "debeb02623709faabba5c995391ce1c2"
+  },
+  ".vscode/c_cpp_properties.json": {
+    "mtime": 1789279702.3512921,
+    "seen": 1796620229.045706,
+    "ast_hash": "197116088df9d2eba4e4cf5a41bdbaef",
+    "semantic_hash": "197116088df9d2eba4e4cf5a41bdbaef"
+  },
+  ".vscode/launch.json": {
+    "mtime": 1789279702.337295,
+    "seen": 1796620229.045706,
+    "ast_hash": "78d60bef6935c677e32f7cb983b471db",
+    "semantic_hash": "78d60bef6935c677e32f7cb983b471db"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1789280894.2283342,
+    "seen": 1796620229.045706,
+    "ast_hash": "7dc716655896226999496b63c0424bf0",
+    "semantic_hash": "7dc716655896226999496b63c0424bf0"
+  },
+  "Modernkey WPF GMTPC/AiCookieManagerWindow.xaml": {
+    "mtime": 1795488960.134753,
+    "seen": 1796620229.045706,
+    "ast_hash": "b0a3fc26318a1f09595becdc60d0f81c",
+    "semantic_hash": "b0a3fc26318a1f09595becdc60d0f81c"
+  },
+  "Modernkey WPF GMTPC/AiCookieManagerWindow.xaml.cs": {
+    "mtime": 1795488960.3807225,
+    "seen": 1796620229.045706,
+    "ast_hash": "b14cc7038610ffd658303b6f5b88e933",
+    "semantic_hash": "b14cc7038610ffd658303b6f5b88e933"
+  },
+  "Modernkey WPF GMTPC/App.xaml": {
+    "mtime": 1795230922.0110698,
+    "seen": 1796620229.045706,
+    "ast_hash": "4eddd249f48c33cf6041bed8665673af",
+    "semantic_hash": "4eddd249f48c33cf6041bed8665673af"
+  },
+  "Modernkey WPF GMTPC/App.xaml.cs": {
+    "mtime": 1795353186.7532723,
+    "seen": 1796620229.045706,
+    "ast_hash": "6b5971f892728082787293d8dbf8ca47",
+    "semantic_hash": "6b5971f892728082787293d8dbf8ca47"
+  },
+  "Modernkey WPF GMTPC/AudioDeviceOsdWindow.xaml": {
+    "mtime": 1792578977.8394873,
+    "seen": 1796620229.045706,
+    "ast_hash": "1f4ad0c79b9ace3ef1b27b286c3d8d13",
+    "semantic_hash": "1f4ad0c79b9ace3ef1b27b286c3d8d13"
+  },
+  "Modernkey WPF GMTPC/AudioDeviceOsdWindow.xaml.cs": {
+    "mtime": 1791011052.8251386,
+    "seen": 1796620229.045706,
+    "ast_hash": "1d9e08ebe339251f2b17785d2978419c",
+    "semantic_hash": "1d9e08ebe339251f2b17785d2978419c"
+  },
+  "Modernkey WPF GMTPC/CaretIndicatorWindow.xaml": {
+    "mtime": 1789361872.5079744,
+    "seen": 1796620229.045706,
+    "ast_hash": "9d4766322376b89c98210aacccb56515",
+    "semantic_hash": "9d4766322376b89c98210aacccb56515"
+  },
+  "Modernkey WPF GMTPC/CaretIndicatorWindow.xaml.cs": {
+    "mtime": 1789362820.644494,
+    "seen": 1796620229.045706,
+    "ast_hash": "400de3247f891b123386a8da3b758cf3",
+    "semantic_hash": "400de3247f891b123386a8da3b758cf3"
+  },
+  "Modernkey WPF GMTPC/ClipboardWindow.xaml": {
+    "mtime": 1795428417.0552697,
+    "seen": 1796620229.045706,
+    "ast_hash": "d0c2dfa603fec4c090a0e088e0e946e6",
+    "semantic_hash": "d0c2dfa603fec4c090a0e088e0e946e6"
+  },
+  "Modernkey WPF GMTPC/ClipboardWindow.xaml.cs": {
+    "mtime": 1795428417.5012891,
+    "seen": 1796620229.045706,
+    "ast_hash": "f26757b9bdf8221d8f674224f32d2b58",
+    "semantic_hash": "f26757b9bdf8221d8f674224f32d2b58"
+  },
+  "Modernkey WPF GMTPC/ComfortShortcutsWindow.xaml": {
+    "mtime": 1792578978.5725765,
+    "seen": 1796620229.045706,
+    "ast_hash": "ac5ff6988ebf2dd80a596337a8e0caaf",
+    "semantic_hash": "ac5ff6988ebf2dd80a596337a8e0caaf"
+  },
+  "Modernkey WPF GMTPC/ComfortShortcutsWindow.xaml.cs": {
+    "mtime": 1795345722.5934296,
+    "seen": 1796620229.045706,
+    "ast_hash": "bc723d0e751cf1dfcc2e68f39b900263",
+    "semantic_hash": "bc723d0e751cf1dfcc2e68f39b900263"
+  },
+  "Modernkey WPF GMTPC/Config/SettingsManager.cs": {
+    "mtime": 1795349305.8500621,
+    "seen": 1796620229.045706,
+    "ast_hash": "5256934e1586faf03651c799e255bbc1",
+    "semantic_hash": "5256934e1586faf03651c799e255bbc1"
+  },
+  "Modernkey WPF GMTPC/Core/CharsetConverter.cs": {
+    "mtime": 1789966663.895402,
+    "seen": 1796620229.045706,
+    "ast_hash": "46134c0fe429cb707d3d078e1820d968",
+    "semantic_hash": "46134c0fe429cb707d3d078e1820d968"
+  },
+  "Modernkey WPF GMTPC/Core/ClipboardHistoryManager.cs": {
+    "mtime": 1795349334.1007993,
+    "seen": 1796620229.045706,
+    "ast_hash": "070b9a4b197394dac711e7f9cfeed337",
+    "semantic_hash": "070b9a4b197394dac711e7f9cfeed337"
+  },
+  "Modernkey WPF GMTPC/Core/ComfortShortcutManager.cs": {
+    "mtime": 1795154378.0167103,
+    "seen": 1796620229.045706,
+    "ast_hash": "800840e0b5eb9cadb1688827efe929fd",
+    "semantic_hash": "800840e0b5eb9cadb1688827efe929fd"
+  },
+  "Modernkey WPF GMTPC/Core/EngineTester.cs": {
+    "mtime": 1795154378.2925365,
+    "seen": 1796620229.045706,
+    "ast_hash": "a69883bc27e6deb8714595a60f7cad46",
+    "semantic_hash": "a69883bc27e6deb8714595a60f7cad46"
+  },
+  "Modernkey WPF GMTPC/Core/EnglishDictionary.cs": {
+    "mtime": 1792578621.6693904,
+    "seen": 1796620229.045706,
+    "ast_hash": "f67c1dfca8927f4f7b4ee3b0a7426f35",
+    "semantic_hash": "f67c1dfca8927f4f7b4ee3b0a7426f35"
+  },
+  "Modernkey WPF GMTPC/Core/Enums.cs": {
+    "mtime": 1791453547.725747,
+    "seen": 1796620229.045706,
+    "ast_hash": "5dbfd2ce152d78608de1b6738e57900c",
+    "semantic_hash": "5dbfd2ce152d78608de1b6738e57900c"
+  },
+  "Modernkey WPF GMTPC/Core/MacroManager.cs": {
+    "mtime": 1795154378.5482018,
+    "seen": 1796620229.045706,
+    "ast_hash": "7cd37f78230428df2d9cd89dd71eb3da",
+    "semantic_hash": "7cd37f78230428df2d9cd89dd71eb3da"
+  },
+  "Modernkey WPF GMTPC/Core/MacroRecorder.cs": {
+    "mtime": 1790075474.8502822,
+    "seen": 1796620229.045706,
+    "ast_hash": "7d72bd0313a656219d6779b3156b9186",
+    "semantic_hash": "7d72bd0313a656219d6779b3156b9186"
+  },
+  "Modernkey WPF GMTPC/Core/MathEvaluator.cs": {
+    "mtime": 1789362205.47473,
+    "seen": 1796620229.045706,
+    "ast_hash": "2ab95b33fbfae06383fefd1179edd802",
+    "semantic_hash": "2ab95b33fbfae06383fefd1179edd802"
+  },
+  "Modernkey WPF GMTPC/Core/OpenKeySpelling.cs": {
+    "mtime": 1789207320.4645846,
+    "seen": 1796620229.045706,
+    "ast_hash": "5b584fcaeb320a0603ed0afd54a7ceef",
+    "semantic_hash": "5b584fcaeb320a0603ed0afd54a7ceef"
+  },
+  "Modernkey WPF GMTPC/Core/SjclDecryptor.cs": {
+    "mtime": 1795528752.8962183,
+    "seen": 1796620229.045706,
+    "ast_hash": "973c2ce86be99be95990e0eec62fbdca",
+    "semantic_hash": "973c2ce86be99be95990e0eec62fbdca"
+  },
+  "Modernkey WPF GMTPC/Core/SoundManager.cs": {
+    "mtime": 1789362216.6792848,
+    "seen": 1796620229.045706,
+    "ast_hash": "a7c9ea5623f993ea7121a3156a44200f",
+    "semantic_hash": "a7c9ea5623f993ea7121a3156a44200f"
+  },
+  "Modernkey WPF GMTPC/Core/SpellingCorrectionManager.cs": {
+    "mtime": 1792570358.961259,
+    "seen": 1796620229.045706,
+    "ast_hash": "9334ae33f02e70f4e0140bc4c077fb00",
+    "semantic_hash": "9334ae33f02e70f4e0140bc4c077fb00"
+  },
+  "Modernkey WPF GMTPC/Core/TypingStatsManager.cs": {
+    "mtime": 1789355122.6850471,
+    "seen": 1796620229.045706,
+    "ast_hash": "61c7e46eddba1f5bedd8c97f4b21372f",
+    "semantic_hash": "61c7e46eddba1f5bedd8c97f4b21372f"
+  },
+  "Modernkey WPF GMTPC/Core/VietnameseEngine.cs": {
+    "mtime": 1795154378.837907,
+    "seen": 1796620229.045706,
+    "ast_hash": "e1178efd5a2523a2163d1ce884554e13",
+    "semantic_hash": "e1178efd5a2523a2163d1ce884554e13"
+  },
+  "Modernkey WPF GMTPC/Core/VistaFolderBrowserDialog.cs": {
+    "mtime": 1795343453.782355,
+    "seen": 1796620229.045706,
+    "ast_hash": "b1e3fa61e5d6a28c39431d29e6e0b2cb",
+    "semantic_hash": "b1e3fa61e5d6a28c39431d29e6e0b2cb"
+  },
+  "Modernkey WPF GMTPC/Core/VolumeController.cs": {
+    "mtime": 1790954006.4393766,
+    "seen": 1796620229.045706,
+    "ast_hash": "e63de830890a6d3c584c40abdb669673",
+    "semantic_hash": "e63de830890a6d3c584c40abdb669673"
+  },
+  "Modernkey WPF GMTPC/CustomInputMethodWindow.xaml": {
+    "mtime": 1789114977.51658,
+    "seen": 1796620229.045706,
+    "ast_hash": "ca5039cd71df032385169a8deda15252",
+    "semantic_hash": "ca5039cd71df032385169a8deda15252"
+  },
+  "Modernkey WPF GMTPC/CustomInputMethodWindow.xaml.cs": {
+    "mtime": 1789114987.0978007,
+    "seen": 1796620229.045706,
+    "ast_hash": "c2107a79562619c634f7e613943e3b46",
+    "semantic_hash": "c2107a79562619c634f7e613943e3b46"
+  },
+  "Modernkey WPF GMTPC/EditClipboardDialog.xaml": {
+    "mtime": 1789312540.648113,
+    "seen": 1796620229.045706,
+    "ast_hash": "94144f303dbfcdef3fcfa64730aa58ad",
+    "semantic_hash": "94144f303dbfcdef3fcfa64730aa58ad"
+  },
+  "Modernkey WPF GMTPC/EditClipboardDialog.xaml.cs": {
+    "mtime": 1789312540.648113,
+    "seen": 1796620229.045706,
+    "ast_hash": "551a85295bff83706480219a3d595576",
+    "semantic_hash": "551a85295bff83706480219a3d595576"
+  },
+  "Modernkey WPF GMTPC/EditMacroDialog.xaml": {
+    "mtime": 1789528673.4883454,
+    "seen": 1796620229.045706,
+    "ast_hash": "9c2d30b89c4d4d7c9c860ef476c04d92",
+    "semantic_hash": "9c2d30b89c4d4d7c9c860ef476c04d92"
+  },
+  "Modernkey WPF GMTPC/EditMacroDialog.xaml.cs": {
+    "mtime": 1789528682.7804277,
+    "seen": 1796620229.045706,
+    "ast_hash": "9bb53909af558cf4ab6d2cc7a9d19c3a",
+    "semantic_hash": "9bb53909af558cf4ab6d2cc7a9d19c3a"
+  },
+  "Modernkey WPF GMTPC/Hook/ClipboardListener.cs": {
+    "mtime": 1794825540.1216304,
+    "seen": 1796620229.045706,
+    "ast_hash": "1439dfcab0c131879bfe0f2d7b942d61",
+    "semantic_hash": "1439dfcab0c131879bfe0f2d7b942d61"
+  },
+  "Modernkey WPF GMTPC/Hook/KeySender.cs": {
+    "mtime": 1790084092.7593193,
+    "seen": 1796620229.045706,
+    "ast_hash": "0a344899bddb8a236c4afe8050c21183",
+    "semantic_hash": "0a344899bddb8a236c4afe8050c21183"
+  },
+  "Modernkey WPF GMTPC/Hook/KeyboardHook.cs": {
+    "mtime": 1794643355.6426365,
+    "seen": 1796620229.045706,
+    "ast_hash": "00956f59c3334824a3e5c31162fd11a8",
+    "semantic_hash": "00956f59c3334824a3e5c31162fd11a8"
+  },
+  "Modernkey WPF GMTPC/KeyCombinationDialog.xaml": {
+    "mtime": 1790659058.9212577,
+    "seen": 1796620229.045706,
+    "ast_hash": "5751f56993c1232510188df7da7eb45e",
+    "semantic_hash": "5751f56993c1232510188df7da7eb45e"
+  },
+  "Modernkey WPF GMTPC/KeyCombinationDialog.xaml.cs": {
+    "mtime": 1790659058.9222572,
+    "seen": 1796620229.045706,
+    "ast_hash": "f70bd696bb805448802d88ce0d10dd62",
+    "semantic_hash": "f70bd696bb805448802d88ce0d10dd62"
+  },
+  "Modernkey WPF GMTPC/MacroQuickListWindow.xaml": {
+    "mtime": 1789530528.135368,
+    "seen": 1796620229.045706,
+    "ast_hash": "99d5eb41719f1cb38e5697a3e303ebe5",
+    "semantic_hash": "99d5eb41719f1cb38e5697a3e303ebe5"
+  },
+  "Modernkey WPF GMTPC/MacroQuickListWindow.xaml.cs": {
+    "mtime": 1789632532.610734,
+    "seen": 1796620229.045706,
+    "ast_hash": "5411a1223ced10cdc789cc221a0a48e0",
+    "semantic_hash": "5411a1223ced10cdc789cc221a0a48e0"
+  },
+  "Modernkey WPF GMTPC/MacroScriptEditorDialog.xaml": {
+    "mtime": 1790075592.429952,
+    "seen": 1796620229.045706,
+    "ast_hash": "3cac8846dca9cdd36a09e7f50b0c2837",
+    "semantic_hash": "3cac8846dca9cdd36a09e7f50b0c2837"
+  },
+  "Modernkey WPF GMTPC/MacroScriptEditorDialog.xaml.cs": {
+    "mtime": 1790075675.9296594,
+    "seen": 1796620229.045706,
+    "ast_hash": "f4688d852ed5fc8695c3ebf148d73c3b",
+    "semantic_hash": "f4688d852ed5fc8695c3ebf148d73c3b"
+  },
+  "Modernkey WPF GMTPC/MainWindow.xaml": {
+    "mtime": 1795488020.57055,
+    "seen": 1796620229.045706,
+    "ast_hash": "3786748331f90582bb583bc5a0f074bb",
+    "semantic_hash": "3786748331f90582bb583bc5a0f074bb"
+  },
+  "Modernkey WPF GMTPC/MainWindow.xaml.cs": {
+    "mtime": 1795428981.496502,
+    "seen": 1796620229.045706,
+    "ast_hash": "572e7a9a926f29da3ddc0c2edeb34e3e",
+    "semantic_hash": "572e7a9a926f29da3ddc0c2edeb34e3e"
+  },
+  "Modernkey WPF GMTPC/Models/AppSettings.cs": {
+    "mtime": 1795349196.6264129,
+    "seen": 1796620229.045706,
+    "ast_hash": "aa8ca0c03a03da5d1f2338cb205a7773",
+    "semantic_hash": "aa8ca0c03a03da5d1f2338cb205a7773"
+  },
+  "Modernkey WPF GMTPC/Models/ClipboardItem.cs": {
+    "mtime": 1790409298.93767,
+    "seen": 1796620229.045706,
+    "ast_hash": "e38e016f010008b082b48e92bc518ebd",
+    "semantic_hash": "e38e016f010008b082b48e92bc518ebd"
+  },
+  "Modernkey WPF GMTPC/Models/ComfortShortcutModels.cs": {
+    "mtime": 1790064731.4144971,
+    "seen": 1796620229.045706,
+    "ast_hash": "81df5b2707bb2a451f2032dcdfc74ae3",
+    "semantic_hash": "81df5b2707bb2a451f2032dcdfc74ae3"
+  },
+  "Modernkey WPF GMTPC/Models/CustomInputRule.cs": {
+    "mtime": 1789223240.761988,
+    "seen": 1796620229.045706,
+    "ast_hash": "1292f3a88b128436ec17159464b96f66",
+    "semantic_hash": "1292f3a88b128436ec17159464b96f66"
+  },
+  "Modernkey WPF GMTPC/Models/MacroEntry.cs": {
+    "mtime": 1789034899.2667713,
+    "seen": 1796620229.045706,
+    "ast_hash": "0fd2f7b883a9f6ecd5cbf98e48ae0516",
+    "semantic_hash": "0fd2f7b883a9f6ecd5cbf98e48ae0516"
+  },
+  "Modernkey WPF GMTPC/ModernKey.csproj": {
+    "mtime": 1795489401.6060965,
+    "seen": 1796620229.045706,
+    "ast_hash": "71c6fba7423cef7aea7160442654502f",
+    "semantic_hash": "71c6fba7423cef7aea7160442654502f"
+  },
+  "Modernkey WPF GMTPC/QuickInputDialog.xaml": {
+    "mtime": 1790064827.229403,
+    "seen": 1796620229.045706,
+    "ast_hash": "1463e7709c1e81ea94d3f24afd98d4b6",
+    "semantic_hash": "1463e7709c1e81ea94d3f24afd98d4b6"
+  },
+  "Modernkey WPF GMTPC/QuickInputDialog.xaml.cs": {
+    "mtime": 1790064834.0452404,
+    "seen": 1796620229.045706,
+    "ast_hash": "342304c88ae6a5ddef273f9a72f9d8f1",
+    "semantic_hash": "342304c88ae6a5ddef273f9a72f9d8f1"
+  },
+  "Modernkey WPF GMTPC/Resources/sjcl.min.js": {
+    "mtime": 1795488191.9165092,
+    "seen": 1796620229.045706,
+    "ast_hash": "0a5863d9b8012111d58c1e43c346416d",
+    "semantic_hash": "0a5863d9b8012111d58c1e43c346416d"
+  },
+  "Modernkey WPF GMTPC/SelectGroupDialog.xaml": {
+    "mtime": 1789312504.8430793,
+    "seen": 1796620229.045706,
+    "ast_hash": "cfc5515294633196e8ce912e44b70c0a",
+    "semantic_hash": "cfc5515294633196e8ce912e44b70c0a"
+  },
+  "Modernkey WPF GMTPC/SelectGroupDialog.xaml.cs": {
+    "mtime": 1789312504.8440337,
+    "seen": 1796620229.045706,
+    "ast_hash": "d1a2ab2cc37b84e220deaf3b96819871",
+    "semantic_hash": "d1a2ab2cc37b84e220deaf3b96819871"
+  },
+  "Modernkey WPF GMTPC/Services/GoogleAuthService.cs": {
+    "mtime": 1795347971.6667094,
+    "seen": 1796620229.045706,
+    "ast_hash": "aaa85ee76a832c06ad0c36b3cc3ab82d",
+    "semantic_hash": "aaa85ee76a832c06ad0c36b3cc3ab82d"
+  },
+  "Modernkey WPF GMTPC/Services/GoogleDriveSyncService.cs": {
+    "mtime": 1795350630.0678146,
+    "seen": 1796620229.045706,
+    "ast_hash": "5f836ebc54ee55f1445a98426cf521ed",
+    "semantic_hash": "5f836ebc54ee55f1445a98426cf521ed"
+  },
+  "Modernkey WPF GMTPC/StatusOsdWindow.xaml": {
+    "mtime": 1792578979.694264,
+    "seen": 1796620229.045706,
+    "ast_hash": "c09b8698841b91674018bf3d547de7bc",
+    "semantic_hash": "c09b8698841b91674018bf3d547de7bc"
+  },
+  "Modernkey WPF GMTPC/StatusOsdWindow.xaml.cs": {
+    "mtime": 1790951751.8612745,
+    "seen": 1796620229.045706,
+    "ast_hash": "3b78553388b1271d5b29ca8acf344cb3",
+    "semantic_hash": "3b78553388b1271d5b29ca8acf344cb3"
+  },
+  "Modernkey WPF GMTPC/StickyNoteWindow.xaml": {
+    "mtime": 1789354589.2463467,
+    "seen": 1796620229.045706,
+    "ast_hash": "5b3230847ab647475ed20a20f94825cc",
+    "semantic_hash": "5b3230847ab647475ed20a20f94825cc"
+  },
+  "Modernkey WPF GMTPC/StickyNoteWindow.xaml.cs": {
+    "mtime": 1789354596.7796614,
+    "seen": 1796620229.045706,
+    "ast_hash": "adc4ca5559d000df3466d1dbab2df17e",
+    "semantic_hash": "adc4ca5559d000df3466d1dbab2df17e"
+  },
+  "Modernkey WPF GMTPC/TextTransformWindow.xaml": {
+    "mtime": 1789354605.7484248,
+    "seen": 1796620229.045706,
+    "ast_hash": "1b20b0adeeb068a12bd08a70f95150d9",
+    "semantic_hash": "1b20b0adeeb068a12bd08a70f95150d9"
+  },
+  "Modernkey WPF GMTPC/TextTransformWindow.xaml.cs": {
+    "mtime": 1789355078.187923,
+    "seen": 1796620229.045706,
+    "ast_hash": "8f9215ae952f3945e2ff67ec4fee172f",
+    "semantic_hash": "8f9215ae952f3945e2ff67ec4fee172f"
+  },
+  "Modernkey WPF GMTPC/Tray/SystemTrayManager.cs": {
+    "mtime": 1795156024.476278,
+    "seen": 1796620229.045706,
+    "ast_hash": "4ddd0ed58233c1e57243eee21843be4c",
+    "semantic_hash": "4ddd0ed58233c1e57243eee21843be4c"
+  },
+  "Modernkey WPF GMTPC/VolumeOsdWindow.xaml": {
+    "mtime": 1792578979.8535821,
+    "seen": 1796620229.045706,
+    "ast_hash": "2e66d85bbe51ccacaca6e96c2d9790f4",
+    "semantic_hash": "2e66d85bbe51ccacaca6e96c2d9790f4"
+  },
+  "Modernkey WPF GMTPC/VolumeOsdWindow.xaml.cs": {
+    "mtime": 1791267788.3638961,
+    "seen": 1796620229.045706,
+    "ast_hash": "f443f74194e00a2d2f5a99272167dd3d",
+    "semantic_hash": "f443f74194e00a2d2f5a99272167dd3d"
+  },
+  "Modernkey WPF GMTPC/WebAiToastWindow.xaml": {
+    "mtime": 1792578980.033462,
+    "seen": 1796620229.045706,
+    "ast_hash": "94678a7bfb7f142592ed4ff2a391afc0",
+    "semantic_hash": "94678a7bfb7f142592ed4ff2a391afc0"
+  },
+  "Modernkey WPF GMTPC/WebAiToastWindow.xaml.cs": {
+    "mtime": 1789566843.074521,
+    "seen": 1796620229.045706,
+    "ast_hash": "b4d58f5eca1e2724f5782143c141a53c",
+    "semantic_hash": "b4d58f5eca1e2724f5782143c141a53c"
+  },
+  "icon_candidates/apply_chosen_icon.py": {
+    "mtime": 1791206081.1429498,
+    "seen": 1796620229.045706,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "openkey C++/.github/workflows/msbuild.yml": {
+    "mtime": 1786705326.7378154,
+    "seen": 1796620229.045706,
+    "ast_hash": "5a9c30e3e33cee36973624f53251884f",
+    "semantic_hash": "5a9c30e3e33cee36973624f53251884f"
+  },
+  "openkey C++/.vscode/c_cpp_properties.json": {
+    "mtime": 1788193629.7086213,
+    "seen": 1796620229.045706,
+    "ast_hash": "197116088df9d2eba4e4cf5a41bdbaef",
+    "semantic_hash": "197116088df9d2eba4e4cf5a41bdbaef"
+  },
+  "openkey C++/.vscode/launch.json": {
+    "mtime": 1788193629.6975546,
+    "seen": 1796620229.045706,
+    "ast_hash": "1807f76793470f0523b3233d875d0216",
+    "semantic_hash": "1807f76793470f0523b3233d875d0216"
+  },
+  "openkey C++/.vscode/settings.json": {
+    "mtime": 1788194121.7166562,
+    "seen": 1796620229.045706,
+    "ast_hash": "7dc716655896226999496b63c0424bf0",
+    "semantic_hash": "7dc716655896226999496b63c0424bf0"
+  },
+  "openkey C++/Sources/OpenKey/engine/ConvertTool.cpp": {
+    "mtime": 1786705326.740816,
+    "seen": 1796620229.045706,
+    "ast_hash": "cc1fec02243841ce05eb6e788a55703c",
+    "semantic_hash": "cc1fec02243841ce05eb6e788a55703c"
+  },
+  "openkey C++/Sources/OpenKey/engine/ConvertTool.h": {
+    "mtime": 1786705326.7418146,
+    "seen": 1796620229.045706,
+    "ast_hash": "2277c3c9f1ee436a6f6f8dabd5ca86e8",
+    "semantic_hash": "2277c3c9f1ee436a6f6f8dabd5ca86e8"
+  },
+  "openkey C++/Sources/OpenKey/engine/DataType.h": {
+    "mtime": 1788170885.0893955,
+    "seen": 1796620229.045706,
+    "ast_hash": "26548c80f6e5d4e6e640aff3f1aeffad",
+    "semantic_hash": "26548c80f6e5d4e6e640aff3f1aeffad"
+  },
+  "openkey C++/Sources/OpenKey/engine/Engine.cpp": {
+    "mtime": 1788860748.289975,
+    "seen": 1796620229.045706,
+    "ast_hash": "967feb5e28808d0b04b22aca8034aea7",
+    "semantic_hash": "967feb5e28808d0b04b22aca8034aea7"
+  },
+  "openkey C++/Sources/OpenKey/engine/Engine.h": {
+    "mtime": 1788170885.0913773,
+    "seen": 1796620229.045706,
+    "ast_hash": "00da44bc66c78249d08da67b9b5a2e77",
+    "semantic_hash": "00da44bc66c78249d08da67b9b5a2e77"
+  },
+  "openkey C++/Sources/OpenKey/engine/Macro.cpp": {
+    "mtime": 1788170885.092385,
+    "seen": 1796620229.045706,
+    "ast_hash": "41ee3de1d6d3f015f654f9d65f8007a4",
+    "semantic_hash": "41ee3de1d6d3f015f654f9d65f8007a4"
+  },
+  "openkey C++/Sources/OpenKey/engine/Macro.h": {
+    "mtime": 1788170885.092385,
+    "seen": 1796620229.045706,
+    "ast_hash": "0dd6d741174d4b104003314e97320603",
+    "semantic_hash": "0dd6d741174d4b104003314e97320603"
+  },
+  "openkey C++/Sources/OpenKey/engine/SmartSwitchKey.cpp": {
+    "mtime": 1788170885.0933855,
+    "seen": 1796620229.045706,
+    "ast_hash": "8a99424be6a21fb20bf9cf75928d5569",
+    "semantic_hash": "8a99424be6a21fb20bf9cf75928d5569"
+  },
+  "openkey C++/Sources/OpenKey/engine/SmartSwitchKey.h": {
+    "mtime": 1788170885.0943854,
+    "seen": 1796620229.045706,
+    "ast_hash": "709bd01e0faf23650725635bf1269cb3",
+    "semantic_hash": "709bd01e0faf23650725635bf1269cb3"
+  },
+  "openkey C++/Sources/OpenKey/engine/Vietnamese.cpp": {
+    "mtime": 1788170885.095375,
+    "seen": 1796620229.045706,
+    "ast_hash": "0d6d16d2cbe2447ed447963dc43d1e2a",
+    "semantic_hash": "0d6d16d2cbe2447ed447963dc43d1e2a"
+  },
+  "openkey C++/Sources/OpenKey/engine/Vietnamese.h": {
+    "mtime": 1788170885.095375,
+    "seen": 1796620229.045706,
+    "ast_hash": "41c8474b8d589181d999f9d99278af69",
+    "semantic_hash": "41c8474b8d589181d999f9d99278af69"
+  },
+  "openkey C++/Sources/OpenKey/engine/platforms/linux.h": {
+    "mtime": 1786705326.7468138,
+    "seen": 1796620229.045706,
+    "ast_hash": "2ff67d8faf97758ca0bf99031484c1a6",
+    "semantic_hash": "2ff67d8faf97758ca0bf99031484c1a6"
+  },
+  "openkey C++/Sources/OpenKey/engine/platforms/mac.h": {
+    "mtime": 1786705326.747812,
+    "seen": 1796620229.045706,
+    "ast_hash": "b1f62d5469cb18d695aca28014e375a1",
+    "semantic_hash": "b1f62d5469cb18d695aca28014e375a1"
+  },
+  "openkey C++/Sources/OpenKey/engine/platforms/win32.h": {
+    "mtime": 1788170885.096385,
+    "seen": 1796620229.045706,
+    "ast_hash": "9a0f7cd7b07c34d6fc57fa1db6b8f6f0",
+    "semantic_hash": "9a0f7cd7b07c34d6fc57fa1db6b8f6f0"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/AboutViewController.h": {
+    "mtime": 1786705326.748814,
+    "seen": 1796620229.045706,
+    "ast_hash": "6cb8b26e5b6590c81eb9a5b7438321e4",
+    "semantic_hash": "6cb8b26e5b6590c81eb9a5b7438321e4"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/AboutViewController.m": {
+    "mtime": 1786705326.7498107,
+    "seen": 1796620229.045706,
+    "ast_hash": "9b0e05f3e8f56e8d06b1dc1642c6f421",
+    "semantic_hash": "9b0e05f3e8f56e8d06b1dc1642c6f421"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/AppDelegate.h": {
+    "mtime": 1786705326.750811,
+    "seen": 1796620229.045706,
+    "ast_hash": "fb5277824e90e027fdf0dbd9f3e05a30",
+    "semantic_hash": "fb5277824e90e027fdf0dbd9f3e05a30"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/AppDelegate.m": {
+    "mtime": 1786705326.750811,
+    "seen": 1796620229.045706,
+    "ast_hash": "c5f62c535f9e4ebe8095247c00d524e5",
+    "semantic_hash": "c5f62c535f9e4ebe8095247c00d524e5"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/Assets.xcassets/Contents.json": {
+    "mtime": 1786705326.750811,
+    "seen": 1796620229.045706,
+    "ast_hash": "29ca0117626aed5febd79b50e69fed8d",
+    "semantic_hash": "29ca0117626aed5febd79b50e69fed8d"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/ConvertToolViewController.h": {
+    "mtime": 1786705326.7527947,
+    "seen": 1796620229.045706,
+    "ast_hash": "9fe11e0f98ae465df445d4d4259402a0",
+    "semantic_hash": "9fe11e0f98ae465df445d4d4259402a0"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/ConvertToolViewController.mm": {
+    "mtime": 1786705326.753809,
+    "seen": 1796620229.045706,
+    "ast_hash": "877ce153049e508ef8686e103bc6f930",
+    "semantic_hash": "877ce153049e508ef8686e103bc6f930"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MJAccessibilityUtils.h": {
+    "mtime": 1786705326.753809,
+    "seen": 1796620229.045706,
+    "ast_hash": "7d8a65595187ac796c972a6d0d2fe046",
+    "semantic_hash": "7d8a65595187ac796c972a6d0d2fe046"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MJAccessibilityUtils.m": {
+    "mtime": 1786705326.7548094,
+    "seen": 1796620229.045706,
+    "ast_hash": "d79c5bd0dd8975f56a1901cb74ec634c",
+    "semantic_hash": "d79c5bd0dd8975f56a1901cb74ec634c"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MacroViewController.h": {
+    "mtime": 1786705326.7558105,
+    "seen": 1796620229.045706,
+    "ast_hash": "a10ebdbf74a4e62c04e778b17ae37f59",
+    "semantic_hash": "a10ebdbf74a4e62c04e778b17ae37f59"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MacroViewController.mm": {
+    "mtime": 1786705326.7568083,
+    "seen": 1796620229.045706,
+    "ast_hash": "5fc87ff55feab380bcffa0da35f4fe94",
+    "semantic_hash": "5fc87ff55feab380bcffa0da35f4fe94"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MyTextField.h": {
+    "mtime": 1786705326.7568083,
+    "seen": 1796620229.045706,
+    "ast_hash": "e6452aeae33d7f8e93ee7719d358f682",
+    "semantic_hash": "e6452aeae33d7f8e93ee7719d358f682"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/MyTextField.m": {
+    "mtime": 1786705326.7578077,
+    "seen": 1796620229.045706,
+    "ast_hash": "c43f5c8abf7422741549e3f84a3fd84d",
+    "semantic_hash": "c43f5c8abf7422741549e3f84a3fd84d"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/OpenKey.mm": {
+    "mtime": 1788170885.0973778,
+    "seen": 1796620229.045706,
+    "ast_hash": "8281d6bc188bf206ae343578d00231b7",
+    "semantic_hash": "8281d6bc188bf206ae343578d00231b7"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/OpenKeyManager.h": {
+    "mtime": 1786705326.7578077,
+    "seen": 1796620229.045706,
+    "ast_hash": "37ddaaf222a32450c60528e674c599e2",
+    "semantic_hash": "37ddaaf222a32450c60528e674c599e2"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/OpenKeyManager.m": {
+    "mtime": 1786705326.7588096,
+    "seen": 1796620229.045706,
+    "ast_hash": "090307ed90098fd3194e069dfc396bf3",
+    "semantic_hash": "090307ed90098fd3194e069dfc396bf3"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/ViewController.h": {
+    "mtime": 1786705326.7668047,
+    "seen": 1796620229.045706,
+    "ast_hash": "fa41b8192fb8b7a2c6e52ba5825e26b2",
+    "semantic_hash": "fa41b8192fb8b7a2c6e52ba5825e26b2"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/ViewController.m": {
+    "mtime": 1786705326.7678058,
+    "seen": 1796620229.045706,
+    "ast_hash": "b252f4e24c419ec4768567266145e264",
+    "semantic_hash": "b252f4e24c419ec4768567266145e264"
+  },
+  "openkey C++/Sources/OpenKey/macOS/ModernKey/main.m": {
+    "mtime": 1786705326.7678058,
+    "seen": 1796620229.045706,
+    "ast_hash": "a9e44a4df1e07e8e95bfefcbd1628519",
+    "semantic_hash": "a9e44a4df1e07e8e95bfefcbd1628519"
+  },
+  "openkey C++/Sources/OpenKey/macOS/OpenKeyHelper/AppDelegate.h": {
+    "mtime": 1786705326.7808013,
+    "seen": 1796620229.045706,
+    "ast_hash": "3234adacba1c63d86e21d3d1e221edc3",
+    "semantic_hash": "3234adacba1c63d86e21d3d1e221edc3"
+  },
+  "openkey C++/Sources/OpenKey/macOS/OpenKeyHelper/AppDelegate.m": {
+    "mtime": 1786705326.7808013,
+    "seen": 1796620229.045706,
+    "ast_hash": "ef52f8ce80e0014ba36f56f97e547619",
+    "semantic_hash": "ef52f8ce80e0014ba36f56f97e547619"
+  },
+  "openkey C++/Sources/OpenKey/macOS/OpenKeyHelper/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "mtime": 1786705326.7818022,
+    "seen": 1796620229.045706,
+    "ast_hash": "e5c84c2ccf8fdd213499d73dc3dba561",
+    "semantic_hash": "e5c84c2ccf8fdd213499d73dc3dba561"
+  },
+  "openkey C++/Sources/OpenKey/macOS/OpenKeyHelper/Assets.xcassets/Contents.json": {
+    "mtime": 1786705326.7818022,
+    "seen": 1796620229.045706,
+    "ast_hash": "29ca0117626aed5febd79b50e69fed8d",
+    "semantic_hash": "29ca0117626aed5febd79b50e69fed8d"
+  },
+  "openkey C++/Sources/OpenKey/macOS/OpenKeyHelper/main.m": {
+    "mtime": 1786705326.7838,
+    "seen": 1796620229.045706,
+    "ast_hash": "4aef7157a80aad239caa306727d59f3d",
+    "semantic_hash": "4aef7157a80aad239caa306727d59f3d"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey.sln": {
+    "mtime": 1786705326.7838,
+    "seen": 1796620229.045706,
+    "ast_hash": "06c083d83848f0a0b2fe6fae67b2bef7",
+    "semantic_hash": "06c083d83848f0a0b2fe6fae67b2bef7"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/OpenKeyUpdate.cpp": {
+    "mtime": 1786705326.8057945,
+    "seen": 1796620229.045706,
+    "ast_hash": "e430aa30b1e760dbe7892f9f8f9360ac",
+    "semantic_hash": "e430aa30b1e760dbe7892f9f8f9360ac"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/OpenKeyUpdate.h": {
+    "mtime": 1786705326.8067942,
+    "seen": 1796620229.045706,
+    "ast_hash": "69644f508096b324c6e32e97b39cb467",
+    "semantic_hash": "69644f508096b324c6e32e97b39cb467"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/framework.h": {
+    "mtime": 1786705326.808777,
+    "seen": 1796620229.045706,
+    "ast_hash": "332cd6e76dcc7d7da13763b94d597ab5",
+    "semantic_hash": "332cd6e76dcc7d7da13763b94d597ab5"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/resource.h": {
+    "mtime": 1786705326.809792,
+    "seen": 1796620229.045706,
+    "ast_hash": "b317f59053065de4ac64b0b1b831192e",
+    "semantic_hash": "b317f59053065de4ac64b0b1b831192e"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKeyUpdate/targetver.h": {
+    "mtime": 1786705326.8107767,
+    "seen": 1796620229.045706,
+    "ast_hash": "0c623076e35ec9b04884b40a928eecb9",
+    "semantic_hash": "0c623076e35ec9b04884b40a928eecb9"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/AboutDialog.cpp": {
+    "mtime": 1786705326.7848017,
+    "seen": 1796620229.045706,
+    "ast_hash": "26b35891fa99792c9e4e940dcbeb1831",
+    "semantic_hash": "26b35891fa99792c9e4e940dcbeb1831"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/AboutDialog.h": {
+    "mtime": 1786705326.7848017,
+    "seen": 1796620229.045706,
+    "ast_hash": "61104343edc39664d625e2d084cf1606",
+    "semantic_hash": "61104343edc39664d625e2d084cf1606"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/AppDelegate.cpp": {
+    "mtime": 1788877214.788477,
+    "seen": 1796620229.045706,
+    "ast_hash": "1014197f8d3523745c6c07eda547399c",
+    "semantic_hash": "1014197f8d3523745c6c07eda547399c"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/AppDelegate.h": {
+    "mtime": 1788877106.775486,
+    "seen": 1796620229.045706,
+    "ast_hash": "203b003b8decca6109ac3779f9efeaae",
+    "semantic_hash": "203b003b8decca6109ac3779f9efeaae"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/BaseDialog.cpp": {
+    "mtime": 1786705326.7868006,
+    "seen": 1796620229.045706,
+    "ast_hash": "0d7ae817bfd426af2ad268fdfb9d8c53",
+    "semantic_hash": "0d7ae817bfd426af2ad268fdfb9d8c53"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/BaseDialog.h": {
+    "mtime": 1786705326.7868006,
+    "seen": 1796620229.045706,
+    "ast_hash": "0e00c6191c52f18c75ae705c0ccd4031",
+    "semantic_hash": "0e00c6191c52f18c75ae705c0ccd4031"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/ClipboardAppsDialog.cpp": {
+    "mtime": 1788854221.3222632,
+    "seen": 1796620229.045706,
+    "ast_hash": "28b2786d7863053f7747a0e42f45b110",
+    "semantic_hash": "28b2786d7863053f7747a0e42f45b110"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/ClipboardAppsDialog.h": {
+    "mtime": 1788177712.8877602,
+    "seen": 1796620229.045706,
+    "ast_hash": "a9317e661ed5d8eeff6cef280bb6df6c",
+    "semantic_hash": "a9317e661ed5d8eeff6cef280bb6df6c"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/ConvertToolDialog.cpp": {
+    "mtime": 1786705326.787799,
+    "seen": 1796620229.045706,
+    "ast_hash": "706fc559be505e838e532efa3233ada8",
+    "semantic_hash": "706fc559be505e838e532efa3233ada8"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/ConvertToolDialog.h": {
+    "mtime": 1786705326.7888045,
+    "seen": 1796620229.045706,
+    "ast_hash": "b7ad649a22ff58dd13d9737b06d0e0f7",
+    "semantic_hash": "b7ad649a22ff58dd13d9737b06d0e0f7"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/CustomInputMethodDialog.cpp": {
+    "mtime": 1788170885.1013737,
+    "seen": 1796620229.045706,
+    "ast_hash": "1e68bb87f9fe1bc8d73e85260908e629",
+    "semantic_hash": "1e68bb87f9fe1bc8d73e85260908e629"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/CustomInputMethodDialog.h": {
+    "mtime": 1788170885.102373,
+    "seen": 1796620229.045706,
+    "ast_hash": "f3fd6116e7b96df72319ae3d743c7751",
+    "semantic_hash": "f3fd6116e7b96df72319ae3d743c7751"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/MacroDialog.cpp": {
+    "mtime": 1788170885.102373,
+    "seen": 1796620229.045706,
+    "ast_hash": "d64592afaf1bbfffcef7a6c8c9c5a458",
+    "semantic_hash": "d64592afaf1bbfffcef7a6c8c9c5a458"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/MacroDialog.h": {
+    "mtime": 1788170885.103375,
+    "seen": 1796620229.045706,
+    "ast_hash": "0b940452318a39a1ae612a1fd6f94c64",
+    "semantic_hash": "0b940452318a39a1ae612a1fd6f94c64"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/MainControlDialog.cpp": {
+    "mtime": 1788177826.0331397,
+    "seen": 1796620229.045706,
+    "ast_hash": "1c19a751b5f5e2e5f3ef4d0336df3416",
+    "semantic_hash": "1c19a751b5f5e2e5f3ef4d0336df3416"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/MainControlDialog.h": {
+    "mtime": 1788170885.105383,
+    "seen": 1796620229.045706,
+    "ast_hash": "bef177082559d55ff6d4f0167ea45388",
+    "semantic_hash": "bef177082559d55ff6d4f0167ea45388"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/OpenKey.cpp": {
+    "mtime": 1788855380.7890851,
+    "seen": 1796620229.045706,
+    "ast_hash": "6f822efe63d47d6d2d763ae44be321f5",
+    "semantic_hash": "6f822efe63d47d6d2d763ae44be321f5"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/OpenKeyHelper.cpp": {
+    "mtime": 1788184454.4269998,
+    "seen": 1796620229.045706,
+    "ast_hash": "2f0807f342c70cace03d8bd1cf6997e2",
+    "semantic_hash": "2f0807f342c70cace03d8bd1cf6997e2"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/OpenKeyHelper.h": {
+    "mtime": 1788181681.3638704,
+    "seen": 1796620229.045706,
+    "ast_hash": "ee98c04d4414032bd5ffb379e6deb560",
+    "semantic_hash": "ee98c04d4414032bd5ffb379e6deb560"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/OpenKeyManager.cpp": {
+    "mtime": 1788170885.1103704,
+    "seen": 1796620229.045706,
+    "ast_hash": "b159aee7858a0a5c81a80804223ea329",
+    "semantic_hash": "b159aee7858a0a5c81a80804223ea329"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/OpenKeyManager.h": {
+    "mtime": 1786965472.7694016,
+    "seen": 1796620229.045706,
+    "ast_hash": "333652a2b0982d5a5b91f06bb5896c9f",
+    "semantic_hash": "333652a2b0982d5a5b91f06bb5896c9f"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/SystemTrayHelper.cpp": {
+    "mtime": 1788877175.8066075,
+    "seen": 1796620229.045706,
+    "ast_hash": "0b91de0ef5eedd4036528b626915d5d5",
+    "semantic_hash": "0b91de0ef5eedd4036528b626915d5d5"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/SystemTrayHelper.h": {
+    "mtime": 1786948424.5409572,
+    "seen": 1796620229.045706,
+    "ast_hash": "a6a4d80bf1c3f77838f85bb58b212dbb",
+    "semantic_hash": "a6a4d80bf1c3f77838f85bb58b212dbb"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/main.cpp": {
+    "mtime": 1786705326.803794,
+    "seen": 1796620229.045706,
+    "ast_hash": "6c8ca3262bf994c0d32a9070ed00b975",
+    "semantic_hash": "6c8ca3262bf994c0d32a9070ed00b975"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/resource.h": {
+    "mtime": 1788177797.1676314,
+    "seen": 1796620229.045706,
+    "ast_hash": "17e792cb1320bc1c0781dc63a39af23b",
+    "semantic_hash": "17e792cb1320bc1c0781dc63a39af23b"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/stdafx.cpp": {
+    "mtime": 1786705326.8047945,
+    "seen": 1796620229.045706,
+    "ast_hash": "94c0287c4c20e573b6306cdfccaebf8f",
+    "semantic_hash": "94c0287c4c20e573b6306cdfccaebf8f"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/stdafx.h": {
+    "mtime": 1788177838.5372732,
+    "seen": 1796620229.045706,
+    "ast_hash": "b0c792576661c2111dd93b5447e4c25b",
+    "semantic_hash": "b0c792576661c2111dd93b5447e4c25b"
+  },
+  "openkey C++/Sources/OpenKey/win32/OpenKey/OpenKey/targetver.h": {
+    "mtime": 1786705326.8047945,
+    "seen": 1796620229.045706,
+    "ast_hash": "dd088241f154a22ad92cfb2e137650d7",
+    "semantic_hash": "dd088241f154a22ad92cfb2e137650d7"
+  },
+  "openkey C++/auto_login_results.json": {
+    "mtime": 1787326195.1187904,
+    "seen": 1796620229.045706,
+    "ast_hash": "cbba9d92e7d40ed7e215635d89c24f51",
+    "semantic_hash": "cbba9d92e7d40ed7e215635d89c24f51"
+  },
+  "openkey C++/version.json": {
+    "mtime": 1786705326.8127844,
+    "seen": 1796620229.045706,
+    "ast_hash": "5de8cf51916760f6d3b0fe44a12fa6d5",
+    "semantic_hash": "5de8cf51916760f6d3b0fe44a12fa6d5"
+  },
+  "test_paddlenative_dll.ps1": {
+    "mtime": 1789555994.3965633,
+    "seen": 1796620229.045706,
+    "ast_hash": "8a4efdf818dcd13c7a5222742de2402b",
+    "semantic_hash": "8a4efdf818dcd13c7a5222742de2402b"
+  },
+  "Modernkey WPF GMTPC/README.md": {
+    "mtime": 1789118145.4216635,
+    "seen": 1796620229.045706,
+    "ast_hash": "cb744358b0d1522dffac58d57dd92c62",
+    "semantic_hash": "cb744358b0d1522dffac58d57dd92c62"
+  },
+  "Modernkey WPF GMTPC/spelling_correction.txt": {
+    "mtime": 1792570397.3787644,
+    "seen": 1796620229.045706,
+    "ast_hash": "d09a8650cc99735b3b4e5fb6beb4a4ba",
+    "semantic_hash": "d09a8650cc99735b3b4e5fb6beb4a4ba"
+  },
+  "Modernkey WPF GMTPC/workflow.md": {
+    "mtime": 1790659138.4920316,
+    "seen": 1796620229.045706,
+    "ast_hash": "fb448cf4c3f4f8648dc0c1fe01b72110",
+    "semantic_hash": "fb448cf4c3f4f8648dc0c1fe01b72110"
+  },
+  "openkey C++/CHANGELOG.md": {
+    "mtime": 1786705326.7388144,
+    "seen": 1796620229.045706,
+    "ast_hash": "25a23dae26248dc4307715ba2de1fea4",
+    "semantic_hash": "25a23dae26248dc4307715ba2de1fea4"
+  },
+  "openkey C++/README.md": {
+    "mtime": 1786705326.740816,
+    "seen": 1796620229.045706,
+    "ast_hash": "1a160354062f57879a7a98eb5f7789f1",
+    "semantic_hash": "1a160354062f57879a7a98eb5f7789f1"
+  },
+  "openkey C++/Sources/OpenKey/linux/README.md": {
+    "mtime": 1786705326.747812,
+    "seen": 1796620229.045706,
+    "ast_hash": "a620a9ee0eaba241fdd1ee9b2c52b7c7",
+    "semantic_hash": "a620a9ee0eaba241fdd1ee9b2c52b7c7"
+  },
+  "openkey C++/Sources/OpenKey/win32/README.md": {
+    "mtime": 1786705326.8107767,
+    "seen": 1796620229.045706,
+    "ast_hash": "b546f41d9264122fc26d74bcb443f309",
+    "semantic_hash": "b546f41d9264122fc26d74bcb443f309"
+  },
+  "openkey C++/Sources/README.md": {
+    "mtime": 1786705326.8117764,
+    "seen": 1796620229.045706,
+    "ast_hash": "76306d57ee69f0857a7bbb73ac5d20cd",
+    "semantic_hash": "76306d57ee69f0857a7bbb73ac5d20cd"
+  },
+  "openkey C++/macOS_Build.md": {
+    "mtime": 1786705326.8117764,
+    "seen": 1796620229.045706,
+    "ast_hash": "1926a53961f3874ca48d603f8b8c3743",
+    "semantic_hash": "1926a53961f3874ca48d603f8b8c3743"
+  }
+}
