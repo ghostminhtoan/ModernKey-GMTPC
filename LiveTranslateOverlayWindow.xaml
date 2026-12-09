@@ -30,7 +30,7 @@
                     CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <DockPanel Margin="10,0">
-                    <TextBlock Text="LIVE TRANSLATE (GOOGLE LENS)"
+                    <TextBlock Text="LENS TRANSLATE"
                                Foreground="#00E5FF"
                                FontWeight="Bold"
                                FontSize="12"

@@ -133,6 +133,8 @@ namespace ModernKey
                 LensWebView.CoreWebView2.Navigate(targetUrl);
                 await navDone.Task;
                 await Task.Delay(600);
+                await LensWebView.CoreWebView2.ExecuteScriptAsync(
+                    "var st=document.createElement('style');st.innerHTML='header,c-wiz>div:first-child>div:first-child>nav{display:none!important;}';document.head.appendChild(st);");
             }
         }
 
@@ -147,20 +149,30 @@ namespace ModernKey
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         var file = new File([arr], 'capture.png', { type: 'image/png' });
         var inputs = document.querySelectorAll('input[type=""file""]');
+        var targetInput = null;
         for (var j = 0; j < inputs.length; j++) {
-            var dt = new DataTransfer();
-            dt.items.add(file);
-            inputs[j].files = dt.files;
-            inputs[j].dispatchEvent(new Event('change', { bubbles: true }));
-            return true;
+            var acc = (inputs[j].getAttribute('accept') || '').toLowerCase();
+            if (acc.indexOf('image') !== -1 || acc.indexOf('png') !== -1 || acc.indexOf('jpeg') !== -1) {
+                targetInput = inputs[j];
+                break;
+            }
         }
-        return false;
+        if (!targetInput && inputs.length > 0) {
+            targetInput = inputs[inputs.length - 1];
+        }
+        if (!targetInput) return false;
+
+        var dt = new DataTransfer();
+        dt.items.add(file);
+        targetInput.files = dt.files;
+        targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
     } catch (e) {
         return false;
     }
 })();";
 
-            for (int attempt = 0; attempt < 6; attempt++)
+            for (int attempt = 0; attempt < 8; attempt++)
             {
                 string result = await LensWebView.CoreWebView2.ExecuteScriptAsync(script);
                 if (string.Equals(result, "true", StringComparison.OrdinalIgnoreCase))
