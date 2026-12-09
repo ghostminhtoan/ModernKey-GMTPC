@@ -354,6 +354,7 @@ namespace ModernKey.Hook
         public event Action ResetHookRequested;
         public event Action OpenClipboardRequested;
         public event Action OpenClipboardFavoriteRequested;
+        public event Action ToggleLiveTranslateRequested;
         public Func<int, uint, bool> CheckClipboardShortcutRequested;
         public event Action OpenTextTransformRequested;
         public event Action<string> OpenMacroQuickListRequested;
@@ -1014,6 +1015,15 @@ namespace ModernKey.Hook
                         KeySender.SuppressAltMenuActivation();
                         _engine.Reset();
                         OpenTextTransformRequested?.Invoke();
+                        return (IntPtr)1;
+                    }
+
+                    // 6.9. Phím tắt bật/tắt Live Screen Translator (Ctrl+Alt+T)
+                    if ((_modifierFlag & MASK_CTRL) != 0 && (_modifierFlag & MASK_ALT) != 0 && (_modifierFlag & (MASK_WIN | MASK_SHIFT)) == 0 && vkCode == 0x54)
+                    {
+                        KeySender.SuppressAltMenuActivation();
+                        _engine.Reset();
+                        ToggleLiveTranslateRequested?.Invoke();
                         return (IntPtr)1;
                     }
 

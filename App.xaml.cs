@@ -30,6 +30,7 @@ namespace ModernKey
         private ClipboardHistoryManager _clipboardHistory;
         private ClipboardListener _clipboardListener;
         private ClipboardWindow _clipboardWindow;
+        private LiveTranslateOverlayWindow _liveTranslateWindow;
         private CaretIndicatorWindow _caretIndicatorWindow;
         private MacroQuickListWindow _macroQuickListWindow;
         private ComfortShortcutsWindow _comfortShortcutsWindow;
@@ -348,6 +349,12 @@ namespace ModernKey
                 }));
             };
 
+            // Phím tắt Toggle Live Screen Translator (Ctrl+Alt+T)
+            _keyboardHook.ToggleLiveTranslateRequested += () =>
+            {
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Normal, new Action(ToggleLiveTranslate));
+            };
+
             // Phím tắt dán nhanh mục Clipboard cá nhân hóa (Chuẩn Comfort Keys Pro)
             _keyboardHook.CheckClipboardShortcutRequested = (mod, vk) =>
             {
@@ -582,6 +589,24 @@ namespace ModernKey
                     Debug.WriteLine("ShowClipboardWindow retry error: " + ex2.Message);
                 }
             }
+        }
+
+        public void ToggleLiveTranslate()
+        {
+            if (_liveTranslateWindow != null && _liveTranslateWindow.IsLoaded)
+            {
+                if (_liveTranslateWindow.IsVisible)
+                {
+                    _liveTranslateWindow.Close();
+                    _liveTranslateWindow = null;
+                    return;
+                }
+            }
+
+            _liveTranslateWindow = new LiveTranslateOverlayWindow();
+            _liveTranslateWindow.Closed += (s, e) => _liveTranslateWindow = null;
+            _liveTranslateWindow.Show();
+            _liveTranslateWindow.Activate();
         }
 
         public void ToggleClipboardHistory()
