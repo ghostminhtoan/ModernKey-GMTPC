@@ -152,11 +152,15 @@ namespace ModernKey
         {
             if (_pendingDownloadTcs == null) return;
 
-            string cacheDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "lens_cache");
-            Directory.CreateDirectory(cacheDir);
-            string filePath = Path.Combine(cacheDir, "translated_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
+            string tempDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "temp", "google lens");
+            Directory.CreateDirectory(tempDir);
 
-            e.ResultFilePath = filePath;
+            string origExt = Path.GetExtension(e.ResultFilePath);
+            if (string.IsNullOrWhiteSpace(origExt))
+                origExt = ".png";
+
+            string tempDownloadPath = Path.Combine(tempDir, "downloading_" + Guid.NewGuid().ToString("N") + origExt);
+            e.ResultFilePath = tempDownloadPath;
             e.Handled = true;
 
             CoreWebView2DownloadOperation op = e.DownloadOperation;
@@ -164,8 +168,28 @@ namespace ModernKey
             {
                 if (op.State == CoreWebView2DownloadState.Completed)
                 {
-                    if (_pendingDownloadTcs != null)
-                        _pendingDownloadTcs.TrySetResult(filePath);
+                    try
+                    {
+                        string timeNoteName = DateTime.Now.ToString("yyyy-MM-dd HH.mm.ss");
+                        string finalPath = Path.Combine(tempDir, timeNoteName + origExt);
+                        int counter = 2;
+                        while (File.Exists(finalPath))
+                        {
+                            finalPath = Path.Combine(tempDir, timeNoteName + " (" + counter + ")" + origExt);
+                            counter++;
+                        }
+
+                        if (File.Exists(tempDownloadPath))
+                            File.Move(tempDownloadPath, finalPath);
+
+                        if (_pendingDownloadTcs != null)
+                            _pendingDownloadTcs.TrySetResult(finalPath);
+                    }
+                    catch
+                    {
+                        if (_pendingDownloadTcs != null)
+                            _pendingDownloadTcs.TrySetResult(tempDownloadPath);
+                    }
                 }
                 else if (op.State == CoreWebView2DownloadState.Interrupted)
                 {
@@ -227,13 +251,13 @@ namespace ModernKey
 (function() {
     var btns = Array.from(document.querySelectorAll('button, a'));
     for (var i = 0; i < btns.length; i++) {
-        var txt = (btns[i].innerText || '').toLowerCase();
+        var txt = (btns[i].innerText || btns[i].textContent || '').toLowerCase();
         var aria = (btns[i].getAttribute('aria-label') || '').toLowerCase();
         if (txt.indexOf('download translation') !== -1 ||
             txt.indexOf('tải bản dịch') !== -1 ||
             aria.indexOf('download translation') !== -1 ||
             aria.indexOf('tải bản dịch') !== -1) {
-            if (!btns[i].disabled && btns[i].offsetParent !== null) {
+            if (!btns[i].disabled && btns[i].getAttribute('aria-disabled') !== 'true') {
                 btns[i].click();
                 return true;
             }
