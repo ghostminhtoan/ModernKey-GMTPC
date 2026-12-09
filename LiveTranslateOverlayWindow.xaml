@@ -70,7 +70,8 @@
                                   Margin="0,0,6,0"
                                   SelectedIndex="0"
                                   ToolTip="Cách hiển thị kết quả sau khi dịch"
-                                  FontSize="11">
+                                  FontSize="11"
+                                  SelectionChanged="OutputModeComboBox_SelectionChanged">
                             <ComboBoxItem Content="Web tương tác" Tag="web" />
                             <ComboBoxItem Content="Mở bằng App Ảnh" Tag="viewer" />
                         </ComboBox>
@@ -88,8 +89,8 @@
                                 Cursor="Hand"
                                 Click="ToggleButton_Click" />
 
-                        <Button x:Name="ClearViewButton"
-                                Content="TRONG SUỐT"
+                        <Button x:Name="ToggleWebViewButton"
+                                Content="ẨN WEB (NGẮM)"
                                 Height="24"
                                 Padding="8,0"
                                 Margin="0,0,6,0"
@@ -100,7 +101,7 @@
                                 FontSize="11"
                                 Cursor="Hand"
                                 Visibility="Collapsed"
-                                Click="ClearViewButton_Click" />
+                                Click="ToggleWebViewButton_Click" />
 
                         <Button Content="✕"
                                 Width="24"

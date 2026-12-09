@@ -6,6 +6,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -22,20 +23,37 @@ namespace ModernKey
         [DllImport("user32.dll")]
         private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint dwAffinity);
 
+        private sealed class LensPreferences
+        {
+            public string SourceLang { get; set; }
+            public string TargetLang { get; set; }
+            public string OutputMode { get; set; }
+        }
+
+        private readonly string _prefsPath;
         private bool _isWebViewReady;
+        private bool _hasWebSession;
         private bool _isBusy;
         private bool _sourceShowAll;
         private bool _targetShowAll;
         private bool _suppressSelectionChanged;
         private string _lastSourceCode = "auto";
         private string _lastTargetCode = "en";
-        private string _currentNavigatedUrl = string.Empty;
+        private string _lastOutputMode = "web";
 
         public LiveTranslateOverlayWindow()
         {
             InitializeComponent();
-            PopulateLanguageCombo(SourceLangComboBox, true, false, _lastSourceCode);
-            PopulateLanguageCombo(TargetLangComboBox, false, false, _lastTargetCode);
+            _prefsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".portable", "lens_settings.json");
+            LoadPreferences();
+
+            _sourceShowAll = !IsInPreviewList(_lastSourceCode, true);
+            _targetShowAll = !IsInPreviewList(_lastTargetCode, false);
+
+            PopulateLanguageCombo(SourceLangComboBox, true, _sourceShowAll, _lastSourceCode);
+            PopulateLanguageCombo(TargetLangComboBox, false, _targetShowAll, _lastTargetCode);
+            SelectOutputMode(_lastOutputMode);
+
             SourceInitialized += LiveTranslateOverlayWindow_SourceInitialized;
             Closed += LiveTranslateOverlayWindow_Closed;
         }
@@ -51,6 +69,84 @@ namespace ModernKey
         {
             if (e.ButtonState == MouseButtonState.Pressed)
                 DragMove();
+        }
+
+        private static bool IsInPreviewList(string code, bool includeAuto)
+        {
+            List<TranslateLanguageOption> preview = GoogleTranslateLanguages.BuildList(includeAuto, false);
+            foreach (TranslateLanguageOption opt in preview)
+            {
+                if (!opt.IsSeparator && !opt.IsShowAllTrigger &&
+                    string.Equals(opt.Code, code, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        private void LoadPreferences()
+        {
+            try
+            {
+                if (!File.Exists(_prefsPath)) return;
+                string json = File.ReadAllText(_prefsPath);
+                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                LensPreferences prefs = serializer.Deserialize<LensPreferences>(json);
+                if (prefs == null) return;
+
+                if (!string.IsNullOrWhiteSpace(prefs.SourceLang)) _lastSourceCode = prefs.SourceLang;
+                if (!string.IsNullOrWhiteSpace(prefs.TargetLang)) _lastTargetCode = prefs.TargetLang;
+                if (!string.IsNullOrWhiteSpace(prefs.OutputMode)) _lastOutputMode = prefs.OutputMode;
+            }
+            catch
+            {
+                // Dùng mặc định nếu file cấu hình hỏng
+            }
+        }
+
+        private void SavePreferences()
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(_prefsPath);
+                if (!string.IsNullOrEmpty(dir))
+                    Directory.CreateDirectory(dir);
+
+                LensPreferences prefs = new LensPreferences
+                {
+                    SourceLang = _lastSourceCode,
+                    TargetLang = _lastTargetCode,
+                    OutputMode = _lastOutputMode
+                };
+                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                File.WriteAllText(_prefsPath, serializer.Serialize(prefs));
+            }
+            catch
+            {
+                // Bỏ qua lỗi ghi file
+            }
+        }
+
+        private void SelectOutputMode(string modeTag)
+        {
+            _suppressSelectionChanged = true;
+            try
+            {
+                for (int i = 0; i < OutputModeComboBox.Items.Count; i++)
+                {
+                    ComboBoxItem item = OutputModeComboBox.Items[i] as ComboBoxItem;
+                    if (item != null && item.Tag != null &&
+                        string.Equals(item.Tag.ToString(), modeTag, StringComparison.OrdinalIgnoreCase))
+                    {
+                        OutputModeComboBox.SelectedIndex = i;
+                        return;
+                    }
+                }
+                OutputModeComboBox.SelectedIndex = 0;
+            }
+            finally
+            {
+                _suppressSelectionChanged = false;
+            }
         }
 
         private void PopulateLanguageCombo(ComboBox combo, bool includeAuto, bool showAll, string selectedCode)
@@ -111,7 +207,15 @@ namespace ModernKey
             if (isSource) _lastSourceCode = selected.Code;
             else _lastTargetCode = selected.Code;
 
+            SavePreferences();
             StatusTextBlock.Text = "Link dịch: " + BuildTranslateUrl(_lastSourceCode, _lastTargetCode);
+        }
+
+        private void OutputModeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressSelectionChanged) return;
+            _lastOutputMode = GetSelectedOutputMode();
+            SavePreferences();
         }
 
         private async void ToggleButton_Click(object sender, RoutedEventArgs e)
@@ -125,6 +229,9 @@ namespace ModernKey
                 string sl = _lastSourceCode;
                 string tl = _lastTargetCode;
                 string mode = GetSelectedOutputMode();
+
+                // Ẩn WebView trước khi chụp để khung luôn ở trạng thái trong suốt sạch sẽ
+                SetWebViewVisible(false);
 
                 // 1. Chụp ngầm vùng màn hình bên dưới khung trong suốt
                 StatusTextBlock.Text = "Đang chụp vùng màn hình...";
@@ -145,18 +252,19 @@ namespace ModernKey
                     }
                 });
 
-                // 2. Điều hướng WebView2 tới đúng URL theo sl & tl đã chọn
+                // 2. Luôn điều hướng lại URL sạch theo sl & tl để đảm bảo lần bấm sau không kẹt ảnh cũ
                 string targetUrl = BuildTranslateUrl(sl, tl);
                 StatusTextBlock.Text = "Đang kết nối " + targetUrl + " ...";
-                await EnsureWebViewReadyAsync(targetUrl);
+                await NavigateFreshGoogleTranslateAsync(targetUrl);
 
                 // 3. Bơm ảnh vào input[type=file] của Google Translate Images
                 StatusTextBlock.Text = "Đang gửi ảnh lên Google để dịch...";
                 bool injected = await InjectImageToGoogleTranslateAsync(base64Png);
+                _hasWebSession = true;
+
                 if (!injected)
                 {
-                    LensWebView.Visibility = Visibility.Visible;
-                    ClearViewButton.Visibility = Visibility.Visible;
+                    SetWebViewVisible(true);
                     StatusTextBlock.Text = "Không tự nạp được ảnh vào trang, bạn có thể dán (Ctrl+V) trực tiếp.";
                     return;
                 }
@@ -172,16 +280,14 @@ namespace ModernKey
                     }
                     else
                     {
-                        LensWebView.Visibility = Visibility.Visible;
-                        ClearViewButton.Visibility = Visibility.Visible;
+                        SetWebViewVisible(true);
                         StatusTextBlock.Text = "Chưa lấy được file ảnh trực tiếp, đã mở chế độ Web tương tác.";
                     }
                 }
                 else
                 {
-                    LensWebView.Visibility = Visibility.Visible;
-                    ClearViewButton.Visibility = Visibility.Visible;
-                    StatusTextBlock.Text = "Đã dịch xong (" + sl + " → " + tl + "). Bạn có thể thao tác trực tiếp trên web.";
+                    SetWebViewVisible(true);
+                    StatusTextBlock.Text = "Đã dịch xong (" + sl + " → " + tl + "). Bấm 'ẨN WEB (NGẮM)' để chụp vùng khác.";
                 }
             }
             catch (Exception ex)
@@ -201,7 +307,7 @@ namespace ModernKey
                    "&tl=" + Uri.EscapeDataString(tl) + "&op=images";
         }
 
-        private async Task EnsureWebViewReadyAsync(string targetUrl)
+        private async Task NavigateFreshGoogleTranslateAsync(string targetUrl)
         {
             if (!_isWebViewReady)
             {
@@ -212,26 +318,20 @@ namespace ModernKey
                 _isWebViewReady = true;
             }
 
-            if (!string.Equals(_currentNavigatedUrl, targetUrl, StringComparison.OrdinalIgnoreCase) ||
-                LensWebView.CoreWebView2.Source == null ||
-                !LensWebView.CoreWebView2.Source.StartsWith("https://translate.google.com/", StringComparison.OrdinalIgnoreCase))
+            TaskCompletionSource<bool> navDone = new TaskCompletionSource<bool>();
+            EventHandler<CoreWebView2NavigationCompletedEventArgs> handler = null;
+            handler = (s, args) =>
             {
-                TaskCompletionSource<bool> navDone = new TaskCompletionSource<bool>();
-                EventHandler<CoreWebView2NavigationCompletedEventArgs> handler = null;
-                handler = (s, args) =>
-                {
-                    LensWebView.CoreWebView2.NavigationCompleted -= handler;
-                    navDone.TrySetResult(args.IsSuccess);
-                };
+                LensWebView.CoreWebView2.NavigationCompleted -= handler;
+                navDone.TrySetResult(args.IsSuccess);
+            };
 
-                LensWebView.CoreWebView2.NavigationCompleted += handler;
-                _currentNavigatedUrl = targetUrl;
-                LensWebView.CoreWebView2.Navigate(targetUrl);
-                await navDone.Task;
-                await Task.Delay(700);
-                await LensWebView.CoreWebView2.ExecuteScriptAsync(
-                    "var st=document.createElement('style');st.innerHTML='header,c-wiz>div:first-child>div:first-child>nav{display:none!important;}';document.head.appendChild(st);");
-            }
+            LensWebView.CoreWebView2.NavigationCompleted += handler;
+            LensWebView.CoreWebView2.Navigate(targetUrl);
+            await navDone.Task;
+            await Task.Delay(700);
+            await LensWebView.CoreWebView2.ExecuteScriptAsync(
+                "var st=document.createElement('style');st.innerHTML='header,c-wiz>div:first-child>div:first-child>nav{display:none!important;}';document.head.appendChild(st);");
         }
 
         private async Task<bool> InjectImageToGoogleTranslateAsync(string base64Png)
@@ -336,6 +436,20 @@ namespace ModernKey
             return jsonStr;
         }
 
+        private void SetWebViewVisible(bool visible)
+        {
+            LensWebView.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            if (_hasWebSession)
+            {
+                ToggleWebViewButton.Visibility = Visibility.Visible;
+                ToggleWebViewButton.Content = visible ? "ẨN WEB (NGẮM)" : "XEM KẾT QUẢ";
+            }
+            else
+            {
+                ToggleWebViewButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
         private System.Drawing.Rectangle GetCaptureRectangle()
         {
             PresentationSource source = PresentationSource.FromVisual(this);
@@ -371,11 +485,13 @@ namespace ModernKey
             return item != null && item.Tag != null ? item.Tag.ToString() : "web";
         }
 
-        private void ClearViewButton_Click(object sender, RoutedEventArgs e)
+        private void ToggleWebViewButton_Click(object sender, RoutedEventArgs e)
         {
-            LensWebView.Visibility = Visibility.Collapsed;
-            ClearViewButton.Visibility = Visibility.Collapsed;
-            StatusTextBlock.Text = "Đặt khung trong suốt lên vùng chữ cần dịch, chọn ngôn ngữ rồi bấm BẮT ĐẦU.";
+            bool currentlyVisible = LensWebView.Visibility == Visibility.Visible;
+            SetWebViewVisible(!currentlyVisible);
+            StatusTextBlock.Text = currentlyVisible
+                ? "Đang ở chế độ ngắm trong suốt. Di chuyển khung rồi bấm BẮT ĐẦU hoặc bấm XEM KẾT QUẢ."
+                : "Đang hiển thị lại kết quả Web.";
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
