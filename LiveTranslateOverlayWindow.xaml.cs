@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -10,6 +11,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media.Imaging;
 using ModernKey.Core;
 
 namespace ModernKey
@@ -220,8 +222,11 @@ namespace ModernKey
         {
             if (_isBusy) return;
 
+            bool resultWasVisible = _resultWindow != null && _resultWindow.IsVisible;
+            if (resultWasVisible)
+                _resultWindow.Hide();
             Hide();
-            await Task.Delay(120);
+            await Task.Delay(140);
 
             RegionSelectorWindow selector = new RegionSelectorWindow();
             bool? ok = selector.ShowDialog();
@@ -237,6 +242,8 @@ namespace ModernKey
             }
             else
             {
+                if (resultWasVisible && _resultWindow != null)
+                    _resultWindow.ShowResultWindow();
                 UpdateProgress(0, "Đã hủy chọn vùng.");
             }
         }
@@ -247,20 +254,33 @@ namespace ModernKey
             await TranslateRectAsync(_lastSelectedRect.Value);
         }
 
+        private async void PasteClipboardButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_isBusy) return;
+
+            string base64Png = TryGetClipboardImageBase64();
+            if (string.IsNullOrEmpty(base64Png))
+            {
+                UpdateProgress(0, "Clipboard hiện không có hình ảnh nào.");
+                return;
+            }
+
+            await TranslateBase64Async(base64Png);
+        }
+
         private async Task TranslateRectAsync(Rectangle captureRect)
         {
-            _isBusy = true;
-            SelectRegionButton.IsEnabled = false;
-            RescanButton.IsEnabled = false;
+            // Ẩn tạm cả Toolbar và Cửa sổ Kết quả để chắc chắn 100% không bao giờ capture dính tool
+            bool resultWasVisible = _resultWindow != null && _resultWindow.IsVisible;
+            if (resultWasVisible)
+                _resultWindow.Hide();
+            Hide();
+            await Task.Delay(140);
 
+            string base64Png;
             try
             {
-                string sl = _lastSourceCode;
-                string tl = _lastTargetCode;
-                bool openInViewer = string.Equals(GetSelectedOutputMode(), "viewer", StringComparison.OrdinalIgnoreCase);
-
-                UpdateProgress(15, "Đang chụp vùng màn hình...");
-                string base64Png = await Task.Run(() =>
+                base64Png = await Task.Run(() =>
                 {
                     using (Bitmap bmp = CaptureScreenRegion(captureRect))
                     using (MemoryStream ms = new MemoryStream())
@@ -269,6 +289,27 @@ namespace ModernKey
                         return Convert.ToBase64String(ms.ToArray());
                     }
                 });
+            }
+            finally
+            {
+                Show();
+                Activate();
+            }
+
+            UpdateProgress(15, "Đã chụp vùng màn hình...");
+            await TranslateBase64Async(base64Png);
+        }
+
+        private async Task TranslateBase64Async(string base64Png)
+        {
+            _isBusy = true;
+            SetActionButtonsEnabled(false);
+
+            try
+            {
+                string sl = _lastSourceCode;
+                string tl = _lastTargetCode;
+                bool openInViewer = string.Equals(GetSelectedOutputMode(), "viewer", StringComparison.OrdinalIgnoreCase);
 
                 if (_resultWindow == null)
                     _resultWindow = new LensResultWindow();
@@ -289,9 +330,60 @@ namespace ModernKey
             finally
             {
                 _isBusy = false;
-                SelectRegionButton.IsEnabled = true;
-                RescanButton.IsEnabled = true;
+                SetActionButtonsEnabled(true);
             }
+        }
+
+        private void SetActionButtonsEnabled(bool enabled)
+        {
+            SelectRegionButton.IsEnabled = enabled;
+            PasteClipboardButton.IsEnabled = enabled;
+            RescanButton.IsEnabled = enabled;
+        }
+
+        private static string TryGetClipboardImageBase64()
+        {
+            try
+            {
+                if (Clipboard.ContainsImage())
+                {
+                    BitmapSource source = Clipboard.GetImage();
+                    if (source != null)
+                    {
+                        PngBitmapEncoder encoder = new PngBitmapEncoder();
+                        encoder.Frames.Add(BitmapFrame.Create(source));
+                        using (MemoryStream ms = new MemoryStream())
+                        {
+                            encoder.Save(ms);
+                            return Convert.ToBase64String(ms.ToArray());
+                        }
+                    }
+                }
+
+                if (Clipboard.ContainsFileDropList())
+                {
+                    StringCollection files = Clipboard.GetFileDropList();
+                    if (files != null && files.Count > 0)
+                    {
+                        string path = files[0];
+                        if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                        {
+                            using (System.Drawing.Image img = System.Drawing.Image.FromFile(path))
+                            using (MemoryStream ms = new MemoryStream())
+                            {
+                                img.Save(ms, ImageFormat.Png);
+                                return Convert.ToBase64String(ms.ToArray());
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Bỏ qua lỗi đọc clipboard
+            }
+
+            return null;
         }
 
         private void UpdateProgress(int percent, string status)

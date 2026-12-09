@@ -543,31 +543,37 @@ namespace ModernKey.Hook
                 return;
             }
 
-            // Gộp toàn bộ vào 1 mảng INPUT[] duy nhất
-            int emptyCharCount = (fixBrowser && backspaceCount > 0) ? 1 : 0;
-            int totalBs = backspaceCount + emptyCharCount;
+            // Tách nhịp hủy Autocomplete (0x202F + 1x VK_BACK) khỏi nhịp thay thế chữ khi bật FixRecommendBrowser
+            // Tránh lỗi Chromium (Edge/Chrome) gộp WM_PACKET(0x202F) + VK_BACK trong cùng 1 SendInput làm sót Backspace (vd: gần -> gaần)
+            if (fixBrowser && backspaceCount > 0)
+            {
+                INPUT[] breakInputs = new INPUT[4];
+                breakInputs[0] = CreateUnicodeInput((char)0x202F, 0);
+                breakInputs[1] = CreateUnicodeInput((char)0x202F, KEYEVENTF_KEYUP);
+                breakInputs[2] = CreateKeyInput(VK_BACK, 0);
+                breakInputs[3] = CreateKeyInput(VK_BACK, KEYEVENTF_KEYUP);
+                SendInput((uint)breakInputs.Length, breakInputs, Marshal.SizeOf(typeof(INPUT)));
+                Thread.Sleep(2);
+            }
+
+            int totalBs = backspaceCount;
             int textLen = string.IsNullOrEmpty(newString) ? 0 : newString.Length;
             int trailingInputs = (trailingVkCode != 0) ? 2 : 0;
 
-            int totalInputs = (emptyCharCount * 2) + (totalBs * 2) + (textLen * 2) + trailingInputs;
+            int totalInputs = (totalBs * 2) + (textLen * 2) + trailingInputs;
+            if (totalInputs <= 0) return;
+
             INPUT[] inputs = new INPUT[totalInputs];
             int idx = 0;
 
-            // 1. Phá vỡ Autocomplete Selection trên Edge, Chrome, Run dialog bằng ký tự vô hình 0x202F (Narrow No-Break Space)
-            if (emptyCharCount > 0)
-            {
-                inputs[idx++] = CreateUnicodeInput((char)0x202F, 0);
-                inputs[idx++] = CreateUnicodeInput((char)0x202F, KEYEVENTF_KEYUP);
-            }
-
-            // 2. Gửi Backspace để xóa ký tự vô hình và xóa đúng số lượng ký tự cũ
+            // 1. Gửi Backspace để xóa đúng số lượng ký tự cũ
             for (int i = 0; i < totalBs; i++)
             {
                 inputs[idx++] = CreateKeyInput(VK_BACK, 0);
                 inputs[idx++] = CreateKeyInput(VK_BACK, KEYEVENTF_KEYUP);
             }
 
-            // 3. Gửi chuỗi ký tự Unicode mới
+            // 2. Gửi chuỗi ký tự Unicode mới
             if (textLen > 0)
             {
                 for (int i = 0; i < textLen; i++)
@@ -578,14 +584,14 @@ namespace ModernKey.Hook
                 }
             }
 
-            // 4. Gửi phím vật lý thực sự (Space / Return) NGUYÊN TỬ trong cùng 1 đợt SendInput chuẩn OpenKey C++
+            // 3. Gửi phím vật lý thực sự (Space / Return) NGUYÊN TỬ trong cùng 1 đợt SendInput chuẩn OpenKey C++
             if (trailingVkCode != 0)
             {
                 inputs[idx++] = CreateKeyInput((ushort)trailingVkCode, 0);
                 inputs[idx++] = CreateKeyInput((ushort)trailingVkCode, KEYEVENTF_KEYUP);
             }
 
-            // Đẩy vào Message Queue của Windows trong 1 lần gọi SendInput nguyên tử duy nhất (Zero-Latency, không Sleep)
+            // Đẩy vào Message Queue của Windows
             SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
         }
 

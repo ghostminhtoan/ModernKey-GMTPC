@@ -2,14 +2,21 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
 
 namespace ModernKey
 {
     public partial class LensResultWindow : Window
     {
+        private const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint dwAffinity);
+
         private bool _isWebViewReady;
         private bool _allowClose;
         private TaskCompletionSource<string> _pendingDownloadTcs;
@@ -17,7 +24,15 @@ namespace ModernKey
         public LensResultWindow()
         {
             InitializeComponent();
+            SourceInitialized += LensResultWindow_SourceInitialized;
             Closing += LensResultWindow_Closing;
+        }
+
+        private void LensResultWindow_SourceInitialized(object sender, EventArgs e)
+        {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd != IntPtr.Zero)
+                SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
         }
 
         private void LensResultWindow_Closing(object sender, CancelEventArgs e)

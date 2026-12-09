@@ -14,48 +14,71 @@
             BorderBrush="#00E5FF"
             BorderThickness="1.5"
             Background="#E6161D27"
-            Padding="10,8">
+            Padding="12,9">
         <StackPanel>
-            <!-- Hàng điều khiển chính -->
+            <!-- Hàng 1: Logo + Ngôn ngữ nguồn → Ngôn ngữ đích + Nút đóng -->
+            <DockPanel Margin="0,0,0,7"
+                       MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal"
+                            DockPanel.Dock="Left"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="LENS"
+                               Foreground="#00E5FF"
+                               FontWeight="Bold"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0" />
+
+                    <ComboBox x:Name="SourceLangComboBox"
+                              MinWidth="150"
+                              Height="31"
+                              Margin="0,0,6,0"
+                              VerticalContentAlignment="Center"
+                              ToolTip="Ngôn ngữ nguồn (sl)"
+                              FontSize="12"
+                              SelectionChanged="LangComboBox_SelectionChanged" />
+
+                    <TextBlock Text="→"
+                               Foreground="#00E5FF"
+                               VerticalAlignment="Center"
+                               Margin="2,0,6,0"
+                               FontWeight="Bold"
+                               FontSize="13" />
+
+                    <ComboBox x:Name="TargetLangComboBox"
+                              MinWidth="150"
+                              Height="31"
+                              Margin="0,0,10,0"
+                              VerticalContentAlignment="Center"
+                              ToolTip="Ngôn ngữ đích (tl)"
+                              FontSize="12"
+                              SelectionChanged="LangComboBox_SelectionChanged" />
+                </StackPanel>
+
+                <Button Content="✕"
+                        Width="31"
+                        Height="31"
+                        DockPanel.Dock="Right"
+                        HorizontalAlignment="Right"
+                        Background="#D50000"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        Click="CloseButton_Click" />
+            </DockPanel>
+
+            <!-- Hàng 2: Chọn chế độ + Chọn vùng + Paste Clipboard + Quét lại + Mở Web KQ -->
             <StackPanel Orientation="Horizontal"
                         VerticalAlignment="Center"
-                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                <TextBlock Text="LENS"
-                           Foreground="#00E5FF"
-                           FontWeight="Bold"
-                           FontSize="12"
-                           VerticalAlignment="Center"
-                           Margin="0,0,8,0" />
-
-                <ComboBox x:Name="SourceLangComboBox"
-                          MinWidth="110"
-                          Height="26"
-                          Margin="0,0,4,0"
-                          ToolTip="Ngôn ngữ nguồn (sl)"
-                          FontSize="11"
-                          SelectionChanged="LangComboBox_SelectionChanged" />
-
-                <TextBlock Text="→"
-                           Foreground="#00E5FF"
-                           VerticalAlignment="Center"
-                           Margin="2,0,4,0"
-                           FontWeight="Bold"
-                           FontSize="12" />
-
-                <ComboBox x:Name="TargetLangComboBox"
-                          MinWidth="110"
-                          Height="26"
-                          Margin="0,0,6,0"
-                          ToolTip="Ngôn ngữ đích (tl)"
-                          FontSize="11"
-                          SelectionChanged="LangComboBox_SelectionChanged" />
-
+                        Margin="0,0,0,7">
                 <ComboBox x:Name="OutputModeComboBox"
-                          MinWidth="130"
-                          Height="26"
+                          MinWidth="155"
+                          Height="31"
                           Margin="0,0,6,0"
+                          VerticalContentAlignment="Center"
                           ToolTip="Cách hiển thị kết quả sau khi dịch"
-                          FontSize="11"
+                          FontSize="12"
                           SelectionChanged="OutputModeComboBox_SelectionChanged">
                     <ComboBoxItem Content="Mở bằng App Ảnh" Tag="viewer" />
                     <ComboBoxItem Content="Cửa sổ Web riêng" Tag="web" />
@@ -63,60 +86,62 @@
 
                 <Button x:Name="SelectRegionButton"
                         Content="CHỌN VÙNG"
-                        Height="26"
-                        Padding="10,0"
+                        Height="31"
+                        Padding="12,0"
                         Margin="0,0,6,0"
                         Background="#00C853"
                         Foreground="White"
                         BorderThickness="0"
                         FontWeight="Bold"
-                        FontSize="11"
+                        FontSize="11.5"
                         Cursor="Hand"
                         Click="SelectRegionButton_Click" />
 
+                <Button x:Name="PasteClipboardButton"
+                        Content="PASTE CLIPBOARD"
+                        Height="31"
+                        Padding="12,0"
+                        Margin="0,0,6,0"
+                        Background="#7C4DFF"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="Bold"
+                        FontSize="11.5"
+                        Cursor="Hand"
+                        Click="PasteClipboardButton_Click" />
+
                 <Button x:Name="RescanButton"
                         Content="QUÉT LẠI"
-                        Height="26"
-                        Padding="10,0"
+                        Height="31"
+                        Padding="12,0"
                         Margin="0,0,6,0"
                         Background="#0091EA"
                         Foreground="White"
                         BorderThickness="0"
                         FontWeight="Bold"
-                        FontSize="11"
+                        FontSize="11.5"
                         Cursor="Hand"
                         Visibility="Collapsed"
                         Click="RescanButton_Click" />
 
                 <Button x:Name="ShowWebResultButton"
                         Content="MỞ WEB KQ"
-                        Height="26"
-                        Padding="8,0"
-                        Margin="0,0,6,0"
+                        Height="31"
+                        Padding="10,0"
                         Background="#37474F"
                         Foreground="White"
                         BorderThickness="0"
                         FontWeight="SemiBold"
-                        FontSize="11"
+                        FontSize="11.5"
                         Cursor="Hand"
                         Visibility="Collapsed"
                         Click="ShowWebResultButton_Click" />
-
-                <Button Content="✕"
-                        Width="26"
-                        Height="26"
-                        Background="#D50000"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Click="CloseButton_Click" />
             </StackPanel>
 
-            <!-- Thanh tiến trình & trạng thái -->
-            <Grid Margin="0,6,0,0">
+            <!-- Hàng 3: Thanh tiến trình & trạng thái -->
+            <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="160" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
@@ -130,13 +155,13 @@
                              Background="#263238"
                              BorderThickness="0"
                              VerticalAlignment="Center"
-                             Margin="0,0,8,0" />
+                             Margin="0,0,10,0" />
 
                 <TextBlock x:Name="StatusTextBlock"
                            Grid.Column="1"
-                           Text="Bấm CHỌN VÙNG để kéo khoanh vùng cần dịch."
+                           Text="Bấm CHỌN VÙNG hoặc PASTE CLIPBOARD để dịch."
                            Foreground="#B0BEC5"
-                           FontSize="11"
+                           FontSize="11.5"
                            VerticalAlignment="Center" />
             </Grid>
         </StackPanel>
