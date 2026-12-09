@@ -83,21 +83,29 @@ namespace ModernKey
                 string portableBin = Path.Combine(baseDir, ".portable", "bin");
                 string portableBinX64 = Path.Combine(portableBin, "x64");
                 string portableBinX86 = Path.Combine(portableBin, "x86");
+                string portableBinLib = Path.Combine(portableBin, "lib");
+                string portableBinLibX64 = Path.Combine(portableBinLib, "x64");
+                string portableBinLibX86 = Path.Combine(portableBinLib, "x86");
 
-                // Tự giải nén WebView2 DLLs vào .portable\bin khi chạy 1 file .exe đơn độc (máy mới / folder test)
-                EnsurePortableWebView2Libs(libDir, portableBin);
+                // Tự giải nén toàn bộ lib vào .portable\bin\lib\ khi chạy 1 file .exe đơn độc (máy mới / folder test)
+                EnsurePortableWebView2Libs(libDir, portableBinLib);
 
-                // 1. Set Win32 DLL directory to lib or .portable\bin
+                // 1. Set Win32 DLL directory to lib or .portable\bin\lib
                 if (Directory.Exists(libDir)) { SetDllDirectory(libDir); }
+                else if (Directory.Exists(portableBinLib))
+                {
+                    string nativeDir = Environment.Is64BitProcess ? portableBinLibX64 : portableBinLibX86;
+                    SetDllDirectory(Directory.Exists(nativeDir) ? nativeDir : portableBinLib);
+                }
                 else if (Directory.Exists(portableBin))
                 {
                     string nativeDir = Environment.Is64BitProcess ? portableBinX64 : portableBinX86;
                     SetDllDirectory(Directory.Exists(nativeDir) ? nativeDir : portableBin);
                 }
 
-                // 2. Add .portable\bin directories to PATH environment variable for native DLLs
+                // 2. Add lib / .portable\bin\lib directories to PATH environment variable for native DLLs
                 string currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
-                var pathsToAdd = new[] { libDir, libDirX64, libDirX86, portableBin, portableBinX64, portableBinX86 }
+                var pathsToAdd = new[] { libDir, libDirX64, libDirX86, portableBinLib, portableBinLibX64, portableBinLibX86, portableBin, portableBinX64, portableBinX86 }
                     .Where(Directory.Exists)
                     .ToList();
 
@@ -107,7 +115,7 @@ namespace ModernKey
                     Environment.SetEnvironmentVariable("PATH", newPath);
                 }
 
-                // 3. Fallback AssemblyResolve for managed assemblies located in .portable\bin
+                // 3. Fallback AssemblyResolve for managed assemblies located in .portable\bin\lib
                 AppDomain.CurrentDomain.AssemblyResolve += (sender, args) =>
                 {
                     try
@@ -120,6 +128,9 @@ namespace ModernKey
                             libDir,
                             libDirX64,
                             libDirX86,
+                            portableBinLib,
+                            portableBinLibX64,
+                            portableBinLibX86,
                             portableBin,
                             portableBinX64,
                             portableBinX86
@@ -178,7 +189,15 @@ namespace ModernKey
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                try
+                {
+                    Directory.CreateDirectory(portableBin);
+                    File.WriteAllText(Path.Combine(portableBin, "extract_error.txt"), ex.ToString());
+                }
+                catch { }
+            }
         }
 
         protected override void OnStartup(StartupEventArgs e)
