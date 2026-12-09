@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Drawing;
 using System.Net.Http;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ModernKey.Core;
@@ -17,6 +19,11 @@ namespace ModernKey
 {
     public partial class LiveTranslateOverlayWindow : Window
     {
+        private const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowDisplayAffinity(IntPtr hwnd, uint dwAffinity);
+
         private static readonly HttpClient TranslateHttp = new HttpClient
         {
             Timeout = TimeSpan.FromSeconds(10)
@@ -38,7 +45,15 @@ namespace ModernKey
                 Interval = TimeSpan.FromMilliseconds(500)
             };
             _scanTimer.Tick += ScanTimer_Tick;
+            SourceInitialized += LiveTranslateOverlayWindow_SourceInitialized;
             Closed += LiveTranslateOverlayWindow_Closed;
+        }
+
+        private void LiveTranslateOverlayWindow_SourceInitialized(object sender, EventArgs e)
+        {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd != IntPtr.Zero)
+                SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
         }
 
         private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -83,6 +98,7 @@ namespace ModernKey
 
                 _isRunning = true;
                 _lastOcrText = string.Empty;
+                TranslatedTextBlock.Text = string.Empty;
                 ToggleButton.Content = "DỪNG";
                 ToggleButton.Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 145, 0));
                 StatusTextBlock.Text = "Đang dịch thời gian thực (500ms/lần)...";
@@ -147,7 +163,8 @@ namespace ModernKey
                 _lastOcrText = ocrText;
                 StatusTextBlock.Text = "Đang dịch...";
 
-                string translated = await TranslateToVietnameseAsync(ocrText);
+                string targetLang = GetSelectedTargetLang();
+                string translated = await TranslateTextAsync(ocrText, targetLang);
                 if (!string.IsNullOrWhiteSpace(translated))
                 {
                     TranslatedTextBlock.Text = translated;
@@ -193,9 +210,10 @@ namespace ModernKey
             return bmp;
         }
 
-        private static async Task<string> TranslateToVietnameseAsync(string text)
+        private static async Task<string> TranslateTextAsync(string text, string targetLang)
         {
-            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=" +
+            string url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+                         Uri.EscapeDataString(targetLang) + "&dt=t&q=" +
                          Uri.EscapeDataString(text);
 
             string json = await TranslateHttp.GetStringAsync(url).ConfigureAwait(false);
@@ -223,6 +241,12 @@ namespace ModernKey
         {
             ComboBoxItem item = LangComboBox.SelectedItem as ComboBoxItem;
             return item != null && item.Content != null ? item.Content.ToString() : "eng";
+        }
+
+        private string GetSelectedTargetLang()
+        {
+            ComboBoxItem item = TargetLangComboBox.SelectedItem as ComboBoxItem;
+            return item != null && item.Content != null ? item.Content.ToString() : "vi";
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)

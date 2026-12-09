@@ -40,15 +40,37 @@
                                 DockPanel.Dock="Right"
                                 VerticalAlignment="Center">
                         <ComboBox x:Name="LangComboBox"
-                                  Width="72"
+                                  Width="64"
                                   Height="24"
-                                  Margin="0,0,6,0"
+                                  Margin="0,0,4,0"
                                   SelectedIndex="0"
+                                  ToolTip="Ngôn ngữ gốc (OCR)"
                                   FontSize="11">
                             <ComboBoxItem Content="eng" />
+                            <ComboBoxItem Content="vie" />
                             <ComboBoxItem Content="jpn" />
                             <ComboBoxItem Content="chi_sim" />
                             <ComboBoxItem Content="kor" />
+                        </ComboBox>
+
+                        <TextBlock Text="→"
+                                   Foreground="#90A4AE"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,4,0"
+                                   FontSize="11" />
+
+                        <ComboBox x:Name="TargetLangComboBox"
+                                  Width="58"
+                                  Height="24"
+                                  Margin="0,0,6,0"
+                                  SelectedIndex="0"
+                                  ToolTip="Ngôn ngữ đích (Dịch sang)"
+                                  FontSize="11">
+                            <ComboBoxItem Content="vi" />
+                            <ComboBoxItem Content="en" />
+                            <ComboBoxItem Content="ja" />
+                            <ComboBoxItem Content="zh-CN" />
+                            <ComboBoxItem Content="ko" />
                         </ComboBox>
 
                         <Button x:Name="ToggleButton"
