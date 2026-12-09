@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="GhostKeyVN - Live Google Lens Translator"
-        Width="620"
-        Height="400"
-        MinWidth="360"
-        MinHeight="220"
+        Width="760"
+        Height="440"
+        MinWidth="560"
+        MinHeight="240"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -19,7 +19,7 @@
             Background="Transparent">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="36" />
+                <RowDefinition Height="38" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
@@ -30,34 +30,49 @@
                     CornerRadius="8,8,0,0"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <DockPanel Margin="10,0">
-                    <TextBlock Text="LENS TRANSLATE"
+                    <TextBlock Text="LENS"
                                Foreground="#00E5FF"
                                FontWeight="Bold"
                                FontSize="12"
                                VerticalAlignment="Center"
+                               Margin="0,0,8,0"
                                DockPanel.Dock="Left" />
 
                     <StackPanel Orientation="Horizontal"
                                 DockPanel.Dock="Right"
                                 VerticalAlignment="Center">
-                        <TextBlock Text="Dịch sang:"
-                                   Foreground="#90A4AE"
+                        <ComboBox x:Name="SourceLangComboBox"
+                                  Width="138"
+                                  Height="24"
+                                  Margin="0,0,4,0"
+                                  ToolTip="Ngôn ngữ nguồn (sl)"
+                                  FontSize="11"
+                                  SelectionChanged="LangComboBox_SelectionChanged" />
+
+                        <TextBlock Text="→"
+                                   Foreground="#00E5FF"
                                    VerticalAlignment="Center"
-                                   Margin="0,0,6,0"
-                                   FontSize="11" />
+                                   Margin="2,0,4,0"
+                                   FontWeight="Bold"
+                                   FontSize="12" />
 
                         <ComboBox x:Name="TargetLangComboBox"
-                                  Width="82"
+                                  Width="138"
+                                  Height="24"
+                                  Margin="0,0,6,0"
+                                  ToolTip="Ngôn ngữ đích (tl)"
+                                  FontSize="11"
+                                  SelectionChanged="LangComboBox_SelectionChanged" />
+
+                        <ComboBox x:Name="OutputModeComboBox"
+                                  Width="112"
                                   Height="24"
                                   Margin="0,0,6,0"
                                   SelectedIndex="0"
-                                  ToolTip="Ngôn ngữ đích"
+                                  ToolTip="Cách hiển thị kết quả sau khi dịch"
                                   FontSize="11">
-                            <ComboBoxItem Content="Tiếng Anh" Tag="en" />
-                            <ComboBoxItem Content="Tiếng Việt" Tag="vi" />
-                            <ComboBoxItem Content="Tiếng Nhật" Tag="ja" />
-                            <ComboBoxItem Content="Tiếng Trung" Tag="zh-CN" />
-                            <ComboBoxItem Content="Tiếng Hàn" Tag="ko" />
+                            <ComboBoxItem Content="Web tương tác" Tag="web" />
+                            <ComboBoxItem Content="Mở bằng App Ảnh" Tag="viewer" />
                         </ComboBox>
 
                         <Button x:Name="ToggleButton"
@@ -112,7 +127,7 @@
                     CornerRadius="0,0,8,8"
                     Padding="10,4">
                 <TextBlock x:Name="StatusTextBlock"
-                           Text="Đặt khung trong suốt lên vùng chữ cần dịch rồi bấm BẮT ĐẦU."
+                           Text="Đặt khung trong suốt lên vùng chữ cần dịch, chọn ngôn ngữ rồi bấm BẮT ĐẦU."
                            Foreground="#B0BEC5"
                            FontSize="11" />
             </Border>
