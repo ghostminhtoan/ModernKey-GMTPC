@@ -27,6 +27,7 @@
     <Resource Include="Resources\AppIcon.ico" />
     <Resource Include="Resources\StatusViet.ico" />
     <Resource Include="Resources\StatusEng.ico" />
+    <EmbeddedResource Include="Resources\webview2_libs.zip" />
     <None Update="Resources\AppIcon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

@@ -547,37 +547,6 @@ namespace ModernKey.Hook
             int textLen = string.IsNullOrEmpty(newString) ? 0 : newString.Length;
             int trailingInputs = (trailingVkCode != 0) ? 2 : 0;
 
-            // Khi bật fixBrowser và có Backspace, tách nhịp gửi Backspace và nhịp gửi chữ Unicode (cách 1ms)
-            // để Chromium / Facebook Messenger (Lexical) xử lý xong xóa ký tự trước khi chèn ký tự mới.
-            if (fixBrowser && totalBs > 0 && (textLen > 0 || trailingInputs > 0))
-            {
-                INPUT[] bsInputs = new INPUT[totalBs * 2];
-                int bIdx = 0;
-                for (int i = 0; i < totalBs; i++)
-                {
-                    bsInputs[bIdx++] = CreateKeyInput(VK_BACK, 0);
-                    bsInputs[bIdx++] = CreateKeyInput(VK_BACK, KEYEVENTF_KEYUP);
-                }
-                SendInput((uint)bsInputs.Length, bsInputs, Marshal.SizeOf(typeof(INPUT)));
-                Thread.Sleep(1);
-
-                INPUT[] charInputs = new INPUT[(textLen * 2) + trailingInputs];
-                int cIdx = 0;
-                for (int i = 0; i < textLen; i++)
-                {
-                    char ch = newString[i];
-                    charInputs[cIdx++] = CreateUnicodeInput(ch, 0);
-                    charInputs[cIdx++] = CreateUnicodeInput(ch, KEYEVENTF_KEYUP);
-                }
-                if (trailingVkCode != 0)
-                {
-                    charInputs[cIdx++] = CreateKeyInput((ushort)trailingVkCode, 0);
-                    charInputs[cIdx++] = CreateKeyInput((ushort)trailingVkCode, KEYEVENTF_KEYUP);
-                }
-                SendInput((uint)charInputs.Length, charInputs, Marshal.SizeOf(typeof(INPUT)));
-                return;
-            }
-
             int totalInputs = (totalBs * 2) + (textLen * 2) + trailingInputs;
             if (totalInputs <= 0) return;
 
@@ -609,7 +578,7 @@ namespace ModernKey.Hook
                 inputs[idx++] = CreateKeyInput((ushort)trailingVkCode, KEYEVENTF_KEYUP);
             }
 
-            // Đẩy vào Message Queue của Windows
+            // Đẩy vào Message Queue của Windows trong 1 lần gọi SendInput nguyên tử duy nhất (Zero-Latency)
             SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
         }
 

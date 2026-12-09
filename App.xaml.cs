@@ -84,10 +84,15 @@ namespace ModernKey
                 string portableBinX64 = Path.Combine(portableBin, "x64");
                 string portableBinX86 = Path.Combine(portableBin, "x86");
 
-                // 1. Set Win32 DLL directory to .portable\bin
-                if (Directory.Exists(libDir)) { SetDllDirectory(libDir); } else if (Directory.Exists(portableBin))
+                // Tự giải nén WebView2 DLLs vào .portable\bin khi chạy 1 file .exe đơn độc (máy mới / folder test)
+                EnsurePortableWebView2Libs(libDir, portableBin);
+
+                // 1. Set Win32 DLL directory to lib or .portable\bin
+                if (Directory.Exists(libDir)) { SetDllDirectory(libDir); }
+                else if (Directory.Exists(portableBin))
                 {
-                    SetDllDirectory(portableBin);
+                    string nativeDir = Environment.Is64BitProcess ? portableBinX64 : portableBinX86;
+                    SetDllDirectory(Directory.Exists(nativeDir) ? nativeDir : portableBin);
                 }
 
                 // 2. Add .portable\bin directories to PATH environment variable for native DLLs
@@ -133,6 +138,45 @@ namespace ModernKey
                     catch { }
                     return null;
                 };
+            }
+            catch { }
+        }
+
+        private static void EnsurePortableWebView2Libs(string libDir, string portableBin)
+        {
+            try
+            {
+                string libWpf = Path.Combine(libDir, "Microsoft.Web.WebView2.Wpf.dll");
+                string portableWpf = Path.Combine(portableBin, "Microsoft.Web.WebView2.Wpf.dll");
+                string portableLoader = Path.Combine(portableBin, Environment.Is64BitProcess ? "x64" : "x86", "WebView2Loader.dll");
+                if (File.Exists(libWpf) || (File.Exists(portableWpf) && File.Exists(portableLoader)))
+                    return;
+
+                using (Stream resStream = typeof(App).Assembly.GetManifestResourceStream("ModernKey.Resources.webview2_libs.zip"))
+                {
+                    if (resStream == null) return;
+                    Directory.CreateDirectory(portableBin);
+                    using (var archive = new System.IO.Compression.ZipArchive(resStream, System.IO.Compression.ZipArchiveMode.Read))
+                    {
+                        foreach (var entry in archive.Entries)
+                        {
+                            if (string.IsNullOrEmpty(entry.Name)) continue;
+                            string destPath = Path.GetFullPath(Path.Combine(portableBin, entry.FullName));
+                            string root = Path.GetFullPath(portableBin);
+                            if (!destPath.StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
+
+                            string parent = Path.GetDirectoryName(destPath);
+                            if (!string.IsNullOrEmpty(parent))
+                                Directory.CreateDirectory(parent);
+
+                            using (var entryStream = entry.Open())
+                            using (var fs = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                            {
+                                entryStream.CopyTo(fs);
+                            }
+                        }
+                    }
+                }
             }
             catch { }
         }
