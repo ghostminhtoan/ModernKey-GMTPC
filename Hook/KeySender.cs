@@ -543,19 +543,6 @@ namespace ModernKey.Hook
                 return;
             }
 
-            // Tách nhịp hủy Autocomplete (0x202F + 1x VK_BACK) khỏi nhịp thay thế chữ khi bật FixRecommendBrowser
-            // Tránh lỗi Chromium (Edge/Chrome) gộp WM_PACKET(0x202F) + VK_BACK trong cùng 1 SendInput làm sót Backspace (vd: gần -> gaần)
-            if (fixBrowser && backspaceCount > 0)
-            {
-                INPUT[] breakInputs = new INPUT[4];
-                breakInputs[0] = CreateUnicodeInput((char)0x202F, 0);
-                breakInputs[1] = CreateUnicodeInput((char)0x202F, KEYEVENTF_KEYUP);
-                breakInputs[2] = CreateKeyInput(VK_BACK, 0);
-                breakInputs[3] = CreateKeyInput(VK_BACK, KEYEVENTF_KEYUP);
-                SendInput((uint)breakInputs.Length, breakInputs, Marshal.SizeOf(typeof(INPUT)));
-                Thread.Sleep(2);
-            }
-
             int totalBs = backspaceCount;
             int textLen = string.IsNullOrEmpty(newString) ? 0 : newString.Length;
             int trailingInputs = (trailingVkCode != 0) ? 2 : 0;
@@ -566,7 +553,7 @@ namespace ModernKey.Hook
             INPUT[] inputs = new INPUT[totalInputs];
             int idx = 0;
 
-            // 1. Gửi Backspace để xóa đúng số lượng ký tự cũ
+            // 1. Gửi Backspace để xóa đúng số lượng ký tự cũ (không chèn 0x202F vì gây nuốt Backspace trên Edge/Chrome)
             for (int i = 0; i < totalBs; i++)
             {
                 inputs[idx++] = CreateKeyInput(VK_BACK, 0);

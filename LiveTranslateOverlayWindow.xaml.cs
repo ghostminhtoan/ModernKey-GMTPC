@@ -30,8 +30,8 @@ namespace ModernKey
             public string OutputMode { get; set; }
         }
 
+        private static LensResultWindow _sharedResultWindow;
         private readonly string _prefsPath;
-        private LensResultWindow _resultWindow;
         private Rectangle? _lastSelectedRect;
         private bool _isBusy;
         private bool _sourceShowAll;
@@ -56,6 +56,18 @@ namespace ModernKey
 
             SourceInitialized += LiveTranslateOverlayWindow_SourceInitialized;
             Closed += LiveTranslateOverlayWindow_Closed;
+
+            if (_sharedResultWindow != null)
+                ShowWebResultButton.Visibility = Visibility.Visible;
+        }
+
+        private void MoveToolbarButton_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                e.Handled = true;
+                DragMove();
+            }
         }
 
         private void LiveTranslateOverlayWindow_SourceInitialized(object sender, EventArgs e)
@@ -222,9 +234,9 @@ namespace ModernKey
         {
             if (_isBusy) return;
 
-            bool resultWasVisible = _resultWindow != null && _resultWindow.IsVisible;
+            bool resultWasVisible = _sharedResultWindow != null && _sharedResultWindow.IsVisible;
             if (resultWasVisible)
-                _resultWindow.Hide();
+                _sharedResultWindow.Hide();
             Hide();
             await Task.Delay(140);
 
@@ -242,8 +254,8 @@ namespace ModernKey
             }
             else
             {
-                if (resultWasVisible && _resultWindow != null)
-                    _resultWindow.ShowResultWindow();
+                if (resultWasVisible && _sharedResultWindow != null)
+                    _sharedResultWindow.ShowResultWindow();
                 UpdateProgress(0, "Đã hủy chọn vùng.");
             }
         }
@@ -271,9 +283,9 @@ namespace ModernKey
         private async Task TranslateRectAsync(Rectangle captureRect)
         {
             // Ẩn tạm cả Toolbar và Cửa sổ Kết quả để chắc chắn 100% không bao giờ capture dính tool
-            bool resultWasVisible = _resultWindow != null && _resultWindow.IsVisible;
+            bool resultWasVisible = _sharedResultWindow != null && _sharedResultWindow.IsVisible;
             if (resultWasVisible)
-                _resultWindow.Hide();
+                _sharedResultWindow.Hide();
             Hide();
             await Task.Delay(140);
 
@@ -311,11 +323,11 @@ namespace ModernKey
                 string tl = _lastTargetCode;
                 bool openInViewer = string.Equals(GetSelectedOutputMode(), "viewer", StringComparison.OrdinalIgnoreCase);
 
-                if (_resultWindow == null)
-                    _resultWindow = new LensResultWindow();
+                if (_sharedResultWindow == null)
+                    _sharedResultWindow = new LensResultWindow();
 
                 string targetUrl = BuildTranslateUrl(sl, tl);
-                await _resultWindow.TranslateCapturedImageAsync(
+                await _sharedResultWindow.TranslateCapturedImageAsync(
                     targetUrl,
                     base64Png,
                     openInViewer,
@@ -416,8 +428,8 @@ namespace ModernKey
 
         private void ShowWebResultButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_resultWindow != null)
-                _resultWindow.ShowResultWindow();
+            if (_sharedResultWindow != null)
+                _sharedResultWindow.ShowResultWindow();
         }
 
         private void CloseButton_Click(object sender, RoutedEventArgs e)
@@ -427,10 +439,15 @@ namespace ModernKey
 
         private void LiveTranslateOverlayWindow_Closed(object sender, EventArgs e)
         {
-            if (_resultWindow != null)
+            // Không đóng _sharedResultWindow khi tắt Toolbar để người dùng tiếp tục xem/thao tác WebView
+        }
+
+        public static void CleanupSharedResultWindow()
+        {
+            if (_sharedResultWindow != null)
             {
-                _resultWindow.ForceCloseAndDispose();
-                _resultWindow = null;
+                _sharedResultWindow.ForceCloseAndDispose();
+                _sharedResultWindow = null;
             }
         }
     }

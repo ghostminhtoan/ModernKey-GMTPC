@@ -55,17 +55,35 @@
                               SelectionChanged="LangComboBox_SelectionChanged" />
                 </StackPanel>
 
-                <Button Content="✕"
-                        Width="31"
-                        Height="31"
-                        DockPanel.Dock="Right"
-                        HorizontalAlignment="Right"
-                        Background="#D50000"
-                        Foreground="White"
-                        BorderThickness="0"
-                        FontWeight="Bold"
-                        Cursor="Hand"
-                        Click="CloseButton_Click" />
+                <StackPanel Orientation="Horizontal"
+                            DockPanel.Dock="Right"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button x:Name="MoveToolbarButton"
+                            Content="✥ MOVE"
+                            Height="31"
+                            Padding="10,0"
+                            Margin="0,0,6,0"
+                            Background="#263238"
+                            Foreground="#00E5FF"
+                            BorderBrush="#00E5FF"
+                            BorderThickness="1"
+                            FontWeight="Bold"
+                            FontSize="11"
+                            Cursor="SizeAll"
+                            ToolTip="Giữ chuột để di chuyển thanh công cụ"
+                            PreviewMouseLeftButtonDown="MoveToolbarButton_PreviewMouseLeftButtonDown" />
+
+                    <Button Content="✕"
+                            Width="31"
+                            Height="31"
+                            Background="#D50000"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Click="CloseButton_Click" />
+                </StackPanel>
             </DockPanel>
 
             <!-- Hàng 2: Chọn chế độ + Chọn vùng + Paste Clipboard + Quét lại + Mở Web KQ -->
